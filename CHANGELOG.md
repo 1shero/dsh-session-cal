@@ -5,6 +5,22 @@ All notable changes to `dsh-session-cal` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-17
+
+### Fixed
+
+- **Cancelled & Gapped Turn End-Time Reconstruction (`src/shared/turn-extractor.ts`)**:
+  - Seal active turns on `turn/end` (including `aborted`, `canceled`, `cancelled`, `interrupted`, `error`, `max-tokens`, `stopped`) and on new `turn/start` transitions so cancelled un-replied prompts are never merged with a later user message hours later.
+  - Prevent consecutive un-replied `user/message` merges across gaps exceeding 10 minutes even when logs omit `turn/end`, and cap delayed abnormal `turn/end` timestamps so overnight cancels cannot stretch `endTs` across idle sleep hours.
+  - Bumped derived SQLite cache to **schema v3** (`src/host/schedule-store.ts`): healthy sessions upgrade in-place with zero IPC re-scan, while sessions containing a single turn longer than 30 minutes stay queued for automatic re-extraction.
+- **Narrow-Window Topbar Date Protection (`src/client/styles.ts`, `docs/demo/index.html`)**:
+  - Progressively hide the `"净投入"` / `"Net"` label first (`scbarleft <= 440px`) and hide the entire net-duration pill on narrower layouts (`<= 370px`) so the date range title remains readable without premature truncation.
+
+### Docs
+
+- Added 1080p dual-theme (`dark` / `light`) unobstructed JPG showcase screenshots in `README.md` with automatic `<picture>` theme switching.
+- Added the LINUX DO community badge link in `README.md`.
+
 ## [0.1.0] - 2026-12-16
 
 First public open-source release of **`dsh-session-cal`** — a standalone TypeScript workspace session calendar plugin extracted and refined from [`dsh-pinocchio`](https://github.com/1shero/dsh-pinocchio).
@@ -36,4 +52,5 @@ First public open-source release of **`dsh-session-cal`** — a standalone TypeS
   - Interactive zero-backend playground (`docs/demo/index.html`) synced with all v0.1.0 features.
   - 9 Vitest test suites (43 tests), zero-BOM manifest guard (`scripts/check-manifests.mjs`), offline release packager (`scripts/build-release.mjs`), GitHub Actions CI & Release workflows, and bilingual documentation.
 
+[0.1.1]: https://github.com/1shero/dsh-session-cal/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/1shero/dsh-session-cal/releases/tag/v0.1.0

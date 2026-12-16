@@ -9,7 +9,7 @@
 <br />
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version: 0.1.0](https://img.shields.io/badge/version-0.1.0-10b981.svg)](CHANGELOG.md)
+[![Version: 0.1.1](https://img.shields.io/badge/version-0.1.1-10b981.svg)](CHANGELOG.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6.svg)](tsconfig.json)
 [![DeepSeek Harness 0.2.2 / 0.3.0](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5%20%7C%200.3.0--rc.2-0969da.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![CI](https://github.com/1shero/dsh-session-cal/actions/workflows/ci.yml/badge.svg)](https://github.com/1shero/dsh-session-cal/actions/workflows/ci.yml)
@@ -130,7 +130,7 @@ dsh plugin --profile web add github:1shero/dsh-session-cal
 
 ### 方式二：GitHub Releases 离线压缩包安装（无网络 / 兜底方式）
 
-1. 前往 [GitHub Releases](https://github.com/1shero/dsh-session-cal/releases) 下载最新离线包（例如 `dsh-session-cal-v0.1.0.zip`），解压到本地父目录（例如 `D:\Plugins\`）——压缩包内已自带顶层目录 `dsh-session-cal-0.1.0\`（内置 `dist/` 与最小化 `node_modules/sql.js/`，解压即用，请勿先建同名文件夹以免双层嵌套）。
+1. 前往 [GitHub Releases](https://github.com/1shero/dsh-session-cal/releases) 下载最新离线包（例如 `dsh-session-cal-v0.1.1.zip`），解压到本地父目录（例如 `D:\Plugins\`）——压缩包内已自带顶层目录 `dsh-session-cal-0.1.1\`（内置 `dist/` 与最小化 `node_modules/sql.js/`，解压即用，请勿先建同名文件夹以免双层嵌套）。
 2. 将直接包含 `package.json` 的目录路径交给 DSH 中的 AI 助手，请它调用 `plugin_manager` 的 `install_bundle` 安装该目录；或参照解压目录内附带的 `INSTALL.md` 手动安装。
 3. **完整退出并重新启动 DSH**。
 
