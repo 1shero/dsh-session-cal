@@ -185,18 +185,16 @@ export function renderIcon(name: ScheduleIconName, size = 14): React.ReactElemen
       )
     case 'blocks':
       return (
-        <svg {...p}>
-          <rect x="4" y="4" width="16" height="6.5" rx="1.2" />
-          <rect x="4" y="13.5" width="16" height="6.5" rx="1.2" />
+        <svg {...p} strokeWidth={1.7}>
+          <rect x="4" y="4.5" width="16" height="6" rx="1.5" />
+          <rect x="4" y="13.5" width="16" height="6" rx="1.5" />
         </svg>
       )
     case 'messages':
       return (
-        <svg {...p}>
-          <line x1="4" y1="6" x2="20" y2="6" />
-          <line x1="4" y1="10" x2="16" y2="10" />
-          <line x1="4" y1="14" x2="20" y2="14" />
-          <line x1="4" y1="18" x2="14" y2="18" />
+        <svg {...p} strokeWidth={1.8}>
+          <path d="M4 6h16M4 12h16M4 18h11" />
+          <circle cx="19" cy="18" r="1.5" fill="currentColor" stroke="none" />
         </svg>
       )
     case 'close':

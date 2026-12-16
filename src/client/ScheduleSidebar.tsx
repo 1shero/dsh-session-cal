@@ -127,8 +127,6 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
   const miniCells = React.useMemo(() => getMiniMonthCells(miniYear, miniMonth), [miniYear, miniMonth])
   const miniLabel = formatMiniMonthLabel(miniYear, miniMonth, locale)
   const visibleSet = React.useMemo(() => new Set(visibleDates), [visibleDates])
-  const rangeStart = visibleDates[0] || ''
-  const rangeEnd = visibleDates[visibleDates.length - 1] || ''
   const dowLabels = (MESSAGES[locale] || MESSAGES.zh).weekdayShort
   // Monday-first weekday labels
   const monFirstDow = [
@@ -213,7 +211,7 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
         {/* Mini-Month Section */}
         <div className="sc-mini">
           <div className="sc-mini-head">
-            <div className="sc-mini-title">
+            <div className={`sc-mini-title${miniAnimCls ? ` ${miniAnimCls}` : ''}`}>
               <span>{miniLabel.month}</span>
               <span className="sc-mini-year">{miniLabel.year}</span>
             </div>
@@ -255,17 +253,19 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
               if (ev.target === ev.currentTarget) onMiniAnimEnd()
             }}
           >
-            {miniCells.map((cell) => {
+            {miniCells.map((cell, idx) => {
               const inRange = visibleSet.has(cell.iso)
-              const isStart = cell.iso === rangeStart
-              const isEnd = cell.iso === rangeEnd
+              const prevIn = idx > 0 && idx % 7 !== 0 && visibleSet.has(miniCells[idx - 1].iso)
+              const nextIn =
+                idx < miniCells.length - 1 && idx % 7 !== 6 && visibleSet.has(miniCells[idx + 1].iso)
               const isToday = cell.iso === todayIso
               const isFocused = cell.iso === focusedDate
               const cls = ['sc-mini-cell']
               if (!cell.inMonth) cls.push('is-out')
               if (inRange) cls.push('in-range')
-              if (isStart) cls.push('range-start')
-              if (isEnd) cls.push('range-end')
+              if (inRange && !prevIn && !nextIn) cls.push('range-solo')
+              else if (inRange && !prevIn) cls.push('range-start')
+              else if (inRange && !nextIn) cls.push('range-end')
               if (isToday) cls.push('is-today')
               if (isFocused) cls.push('is-focused')
               const pips = (monthPips[cell.iso] || []).slice(0, 3)
@@ -517,12 +517,13 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
                 className={`sc-gran-btn${granularity === 'message' ? ' is-msg' : ''}`}
                 title={granularity === 'block' ? t('granularityToMessage') : t('granularityToBlock')}
                 aria-label={granularity === 'block' ? t('granularityToMessage') : t('granularityToBlock')}
+                aria-pressed={granularity === 'message'}
                 onClick={(ev) => {
                   ev.stopPropagation()
                   props.onToggleAgendaGranularity()
                 }}
               >
-                {granularity === 'message' ? t('granularityMsgBadge') : t('granularityBlockBadge')}
+                {renderIcon(granularity === 'message' ? 'messages' : 'blocks', 14)}
               </button>
             ) : null}
           </div>
