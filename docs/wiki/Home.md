@@ -1,6 +1,6 @@
 # `dsh-session-cal` 技术文档首页（Wiki Home）
 
-> **当前版本**：`0.1.1` · **定位**：DeepSeek Harness 独立、纯 Stage 0（零 Token）、TypeScript 构建的工作区会话日程表插件。
+> **当前版本**：`0.1.2` · **定位**：DeepSeek Harness 独立、纯 Stage 0（零 Token）、TypeScript 构建的工作区会话日程表插件。
 >
 > **验证平台**：Windows 10/11 × DeepSeek Harness `0.2.2-rc.5` & `0.3.0-rc.2`（代码已兼容 POSIX 路径与 `$XDG_DATA_HOME`，待社区在 macOS / Linux 实机验证）。
 

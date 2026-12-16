@@ -5,6 +5,15 @@ All notable changes to `dsh-session-cal` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-17
+
+### Changed
+
+- **Agenda Granularity Toggle Alignment (`src/client/ScheduleSidebar.tsx`, `src/client/kit.tsx`, `src/client/styles.ts`)**:
+  - Replaced text labels with crisp 14px SVG icons (`blocks` / `messages`), `32×32` circular pill sizing, tactile press scale, light-theme soft shadow, and tinted accent active styling matching the interactive demo.
+- **Mini-Month & Today Styling / Motion Alignment (`src/client/ScheduleSidebar.tsx`, `src/client/styles.ts`)**:
+  - Styled unfocused Today in blue (`--sc-accent`) and focused dates (including Today) as solid blue circular chips, aligned the main grid Today column header pill, switched the visible date range pill to neutral `--sc-range-bg` with per-row `range-start` / `range-end` / `range-solo` rounding, added smooth focus-pop & press transitions, and synchronized month-title + grid slide animations on month navigation.
+
 ## [0.1.1] - 2026-12-17
 
 ### Fixed
@@ -52,5 +61,6 @@ First public open-source release of **`dsh-session-cal`** — a standalone TypeS
   - Interactive zero-backend playground (`docs/demo/index.html`) synced with all v0.1.0 features.
   - 9 Vitest test suites (43 tests), zero-BOM manifest guard (`scripts/check-manifests.mjs`), offline release packager (`scripts/build-release.mjs`), GitHub Actions CI & Release workflows, and bilingual documentation.
 
+[0.1.2]: https://github.com/1shero/dsh-session-cal/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/1shero/dsh-session-cal/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/1shero/dsh-session-cal/releases/tag/v0.1.0
