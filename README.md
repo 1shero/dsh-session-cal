@@ -13,6 +13,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6.svg)](tsconfig.json)
 [![DeepSeek Harness 0.2.2 / 0.3.0](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5%20%7C%200.3.0--rc.2-0969da.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![CI](https://github.com/1shero/dsh-session-cal/actions/workflows/ci.yml/badge.svg)](https://github.com/1shero/dsh-session-cal/actions/workflows/ci.yml)
+[![LINUX DO](https://img.shields.io/badge/LINUX%20DO-社区-f59e0b.svg)](https://linux.do/)
 
 <p>
   <a href="https://1shero.github.io/dsh-session-cal/demo/"><b>在线交互试玩页</b></a> ·
