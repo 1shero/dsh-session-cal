@@ -46,6 +46,10 @@
 > - 在线体验（开启 GitHub Pages 后直接访问）：**[https://1shero.github.io/dsh-session-cal/demo/](https://1shero.github.io/dsh-session-cal/demo/)**（支持 `?theme=light` / `?lang=en` / `?shot=1`）
 > - 本地离线体验：克隆仓库后直接用浏览器打开 [`docs/demo/index.html`](docs/demo/index.html)（单文件零外链静态 HTML）。
 
+<p align="center">
+  <img src="docs/assets/demo-schedule.png" alt="dsh-session-cal 使用界面：左侧迷你月历与双粒度清单、右侧三天分钟级时间网格、块内用户消息分块、并行重叠卡片与定向详情浮窗" width="100%" />
+</p>
+
 ---
 
 ## 核心能力
