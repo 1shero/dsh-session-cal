@@ -1,0 +1,86 @@
+{
+  "name": "dsh-session-cal",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "Session Calendar (工作区会话日程表) — Zero-token Fantastical-style workspace & session timeline plugin for DeepSeek Harness",
+  "author": "1shero",
+  "license": "MIT",
+  "homepage": "https://1shero.github.io/dsh-session-cal/demo/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/1shero/dsh-session-cal.git"
+  },
+  "bugs": {
+    "url": "https://github.com/1shero/dsh-session-cal/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "calendar",
+    "schedule",
+    "timeline",
+    "workspace",
+    "session"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": "./dist/host/index.js",
+    "./client": "./dist/client.js",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "dist/host/index.js",
+    "dist/client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "LICENSE",
+    "README.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:manifests": "node scripts/check-manifests.mjs",
+    "check:profile": "node scripts/check-manifests.mjs --profile",
+    "fix:bom": "node scripts/check-manifests.mjs --profile --fix",
+    "install:local": "node scripts/install-local.mjs",
+    "release": "node scripts/build-release.mjs",
+    "release:coexist": "node scripts/build-release.mjs --coexist",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "external": [
+        "@deepseek-ai/dsh-client-ui-primitives"
+      ]
+    }
+  },
+  "dependencies": {
+    "sql.js": "^1.13.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "esbuild": "^0.25.5",
+    "prettier": "^3.5.3",
+    "react": "^19.1.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.4"
+  }
+}

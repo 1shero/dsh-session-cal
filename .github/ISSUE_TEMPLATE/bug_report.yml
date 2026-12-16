@@ -1,0 +1,47 @@
+name: Bug 报告 / Bug Report
+description: 反馈插件异常、界面错位、性能问题或宿主兼容性问题
+title: '[Bug]: '
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题！请尽量填写完整环境信息；如附带日志（`host-log.jsonl`）或截图，请先按 [SECURITY.md](https://github.com/1shero/dsh-session-cal/blob/main/SECURITY.md) 脱敏本机路径与私密会话内容。
+  - type: input
+    id: plugin_version
+    attributes:
+      label: dsh-session-cal 版本
+      placeholder: 例如 0.1.0 或 git commit sha
+    validations:
+      required: true
+  - type: input
+    id: dsh_version
+    attributes:
+      label: DeepSeek Harness 版本与运行模式
+      placeholder: 例如 DSH Desktop 0.3.0-rc.2 / DSH Web 0.2.2-rc.5
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 操作系统
+      options:
+        - Windows 11
+        - Windows 10
+        - macOS
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述与复现步骤
+      description: 发生了什么？预期行为是什么？如何复现？
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志或截图（可选，请先脱敏）
+      description: 可粘贴脱敏后的 `host-log.jsonl` 或浏览器控制台错误信息
+      render: text

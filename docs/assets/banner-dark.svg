@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-label="dsh-session-cal — Workspace Session Calendar for DeepSeek Harness (Dark)">
+  <defs>
+    <linearGradient id="bg-dark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#111319" />
+      <stop offset="55%" stop-color="#161922" />
+      <stop offset="100%" stop-color="#12161e" />
+    </linearGradient>
+    <radialGradient id="glow-teal" cx="22%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#3ba89c" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#3ba89c" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glow-blue" cx="80%" cy="76%" r="46%">
+      <stop offset="0%" stop-color="#0a84ff" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#0a84ff" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="card-shell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1c202a" />
+      <stop offset="100%" stop-color="#151821" />
+    </linearGradient>
+    <clipPath id="stage-clip">
+      <rect x="612" y="34" width="628" height="332" rx="16" />
+    </clipPath>
+    <filter id="soft-shadow" x="-8%" y="-8%" width="116%" height="120%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#000000" flood-opacity="0.45" />
+    </filter>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="400" rx="20" fill="url(#bg-dark)" />
+  <rect width="1280" height="400" rx="20" fill="url(#glow-teal)" />
+  <rect width="1280" height="400" rx="20" fill="url(#glow-blue)" />
+  <rect x="0.75" y="0.75" width="1278.5" height="398.5" rx="19.5" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="1.5" />
+
+  <!-- Subtle background dot matrix -->
+  <g fill="rgba(255,255,255,0.045)">
+    <circle cx="48" cy="48" r="1.4" /><circle cx="76" cy="48" r="1.4" /><circle cx="104" cy="48" r="1.4" />
+    <circle cx="48" cy="76" r="1.4" /><circle cx="76" cy="76" r="1.4" /><circle cx="104" cy="76" r="1.4" />
+    <circle cx="48" cy="348" r="1.4" /><circle cx="76" cy="348" r="1.4" /><circle cx="104" cy="348" r="1.4" />
+    <circle cx="132" cy="348" r="1.4" /><circle cx="160" cy="348" r="1.4" />
+  </g>
+
+  <!-- Left: Brand Identity -->
+  <g transform="translate(56, 76)">
+    <!-- Plugin Icon -->
+    <rect x="0" y="0" width="54" height="54" rx="14" fill="#1b2029" stroke="rgba(59,168,156,0.42)" stroke-width="1.5" />
+    <rect x="13" y="16" width="28" height="24" rx="4.5" fill="none" stroke="#3ba89c" stroke-width="2.4" />
+    <line x1="20" y1="11.5" x2="20" y2="18.5" stroke="#3ba89c" stroke-width="2.4" stroke-linecap="round" />
+    <line x1="34" y1="11.5" x2="34" y2="18.5" stroke="#3ba89c" stroke-width="2.4" stroke-linecap="round" />
+    <line x1="13" y1="24" x2="41" y2="24" stroke="#3ba89c" stroke-width="2" />
+    <rect x="18" y="29" width="7.5" height="6" rx="1.5" fill="#0a84ff" />
+    <rect x="28.5" y="29" width="7.5" height="6" rx="1.5" fill="#c8a858" />
+
+    <!-- Kicker -->
+    <text x="68" y="22" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="13" font-weight="600" letter-spacing="0.08em" fill="#3ba89c">DEEPSEEK HARNESS PLUGIN</text>
+    <text x="68" y="45" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', sans-serif" font-size="22" font-weight="700" fill="#f4f5f9">dsh-session-cal</text>
+
+    <!-- Main Headline -->
+    <text x="0" y="106" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif" font-size="36" font-weight="700" fill="#f4f5f9">工作区会话日程表</text>
+    <text x="0" y="140" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="16" fill="#9ea6ba">把你所有工作区的 AI 协作时间，按真实用户消息铺成一张零 Token 日程表</text>
+    <text x="0" y="165" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif" font-size="14" fill="#778096">Zero-Token Stage 0 Calendar · User-Message Sub-Blocks · SQLite WASM</text>
+
+    <!-- Feature Pills -->
+    <g transform="translate(0, 198)" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif" font-size="12" font-weight="600">
+      <rect x="0" y="0" width="114" height="28" rx="14" fill="rgba(59,168,156,0.14)" stroke="rgba(59,168,156,0.38)" />
+      <text x="57" y="18" text-anchor="middle" fill="#63cfc3">Stage 0 · 0 Token</text>
+
+      <rect x="124" y="0" width="108" height="28" rx="14" fill="rgba(110,127,212,0.14)" stroke="rgba(110,127,212,0.38)" />
+      <text x="178" y="18" text-anchor="middle" fill="#a2b0f2">TypeScript</text>
+
+      <rect x="242" y="0" width="118" height="28" rx="14" fill="rgba(200,168,88,0.14)" stroke="rgba(200,168,88,0.38)" />
+      <text x="301" y="18" text-anchor="middle" fill="#e1c77d">SQLite WASM</text>
+
+      <rect x="370" y="0" width="136" height="28" rx="14" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)" />
+      <text x="438" y="18" text-anchor="middle" fill="#c7cddc">DSH 0.2.2 / 0.3.0+</text>
+    </g>
+  </g>
+
+  <!-- Right: Stylized Calendar Stage Preview -->
+  <g filter="url(#soft-shadow)">
+    <rect x="612" y="34" width="628" height="332" rx="16" fill="url(#card-shell)" stroke="rgba(255,255,255,0.1)" stroke-width="1.2" />
+  </g>
+
+  <g clip-path="url(#stage-clip)">
+    <!-- Topbar (Fixed 3-col layout) -->
+    <rect x="612" y="34" width="628" height="44" fill="#191d27" />
+    <line x1="612" y1="78" x2="1240" y2="78" stroke="rgba(255,255,255,0.075)" />
+
+    <!-- Left: Range + Net -->
+    <rect x="628" y="45" width="70" height="22" rx="11" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" />
+    <text x="663" y="60" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11" font-weight="600" fill="#d7dce8">‹ 今天 ›</text>
+    <text x="710" y="60" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="12.5" font-weight="700" fill="#f4f5f9">12月14日–16日</text>
+    <text x="812" y="60" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11" fill="#838b9f">净投入</text>
+    <text x="850" y="60" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11.5" font-weight="700" fill="#f4f5f9">7h 45m</text>
+
+    <!-- Center: Fixed Day / 3-Day / Week Segmented Pill -->
+    <rect x="920" y="44" width="128" height="24" rx="12" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.1)" />
+    <rect x="962" y="46.5" width="44" height="19" rx="9.5" fill="rgba(255,255,255,0.13)" />
+    <text x="941" y="60" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11" fill="#8d96ab">日</text>
+    <text x="984" y="60" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11" font-weight="700" fill="#f4f5f9">三天</text>
+    <text x="1026" y="60" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11" fill="#8d96ab">周</text>
+
+    <!-- Right: Search + Sliders -->
+    <rect x="1084" y="45" width="112" height="22" rx="11" fill="rgba(0,0,0,0.22)" stroke="rgba(255,255,255,0.09)" />
+    <text x="1098" y="59.5" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10.5" fill="#6f788f">搜索消息 / 会话…</text>
+    <circle cx="1214" cy="56" r="11" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" />
+    <line x1="1209" y1="53.5" x2="1219" y2="53.5" stroke="#b8bfd0" stroke-width="1.3" stroke-linecap="round" />
+    <line x1="1209" y1="58.5" x2="1219" y2="58.5" stroke="#b8bfd0" stroke-width="1.3" stroke-linecap="round" />
+
+    <!-- Left Mini-Sidebar (Agenda Preview) -->
+    <rect x="612" y="78" width="154" height="288" fill="#151820" />
+    <line x1="766" y1="78" x2="766" y2="366" stroke="rgba(255,255,255,0.075)" />
+
+    <!-- Mini-Month Header + Active 3-Day Pill -->
+    <text x="626" y="99" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11.5" font-weight="700" fill="#f4f5f9">12月 <tspan fill="#ff5c53">2026年</tspan></text>
+    <rect x="624" y="112" width="60" height="18" rx="9" fill="rgba(10,132,255,0.22)" />
+    <circle cx="674" cy="121" r="8.5" fill="#ff453a" />
+    <g font-family="ui-monospace, Consolas, monospace" font-size="10" text-anchor="middle" fill="#a8b0c4">
+      <text x="634" y="124.5">14</text>
+      <text x="654" y="124.5">15</text>
+      <text x="674" y="124.5" fill="#ffffff" font-weight="700">16</text>
+      <text x="694" y="124.5">17</text>
+      <text x="714" y="124.5">18</text>
+      <text x="734" y="124.5">19</text>
+      <text x="752" y="124.5">20</text>
+    </g>
+    <!-- Pips -->
+    <circle cx="634" cy="135" r="2" fill="#3ba89c" /><circle cx="654" cy="135" r="2" fill="#6e7fd4" /><circle cx="674" cy="135" r="2" fill="#c8a858" />
+
+    <line x1="622" y1="146" x2="756" y2="146" stroke="rgba(255,255,255,0.07)" />
+
+    <!-- Agenda 2-Row Stacked Items -->
+    <text x="624" y="164" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" font-weight="700" fill="#f4f5f9">今天 · 周三</text>
+    <text x="754" y="164" text-anchor="end" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#7d869c">3h 20m</text>
+
+    <!-- Agenda item 1 (selected) -->
+    <rect x="620" y="172" width="138" height="44" rx="7" fill="rgba(10,132,255,0.16)" />
+    <rect x="624" y="178" width="3" height="32" rx="1.5" fill="#3ba89c" />
+    <text x="633" y="187" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#9ea7bc">09:30–11:15</text>
+    <text x="752" y="187" text-anchor="end" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#63cfc3">session-cal</text>
+    <text x="633" y="205" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10.5" font-weight="600" fill="#f4f5f9">实现增量尾扫与合并落盘</text>
+
+    <!-- Agenda item 2 -->
+    <rect x="624" y="226" width="3" height="32" rx="1.5" fill="#6e7fd4" />
+    <text x="633" y="235" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#838b9f">13:40–15:05</text>
+    <text x="752" y="235" text-anchor="end" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#96a4ec">design-kit</text>
+    <text x="633" y="253" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10.5" fill="#d0d6e4">对齐三栏顶栏固定居中</text>
+
+    <!-- Agenda item 3 -->
+    <rect x="624" y="272" width="3" height="32" rx="1.5" fill="#c8a858" />
+    <text x="633" y="281" font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#838b9f">15:30–16:45</text>
+    <text x="752" y="281" text-anchor="end" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#dfbe6b">docs-hub</text>
+    <text x="633" y="299" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10.5" fill="#d0d6e4">梳理开源文档与试玩页</text>
+
+    <!-- Sidebar bottom dock pill -->
+    <rect x="624" y="330" width="102" height="24" rx="12" fill="rgba(255,255,255,0.045)" stroke="rgba(255,255,255,0.09)" />
+    <rect x="626.5" y="332.5" width="49" height="19" rx="9.5" fill="rgba(255,255,255,0.13)" />
+    <text x="651" y="345.5" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10.5" font-weight="600" fill="#f4f5f9">清单</text>
+    <text x="700" y="345.5" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10.5" fill="#838b9f">筛选</text>
+    <circle cx="744" cy="342" r="11" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.1)" />
+    <line x1="739" y1="339" x2="749" y2="339" stroke="#b8bfd0" stroke-width="1.3" stroke-linecap="round" />
+    <line x1="739" y1="342" x2="749" y2="342" stroke="#b8bfd0" stroke-width="1.3" stroke-linecap="round" />
+    <line x1="739" y1="345" x2="746" y2="345" stroke="#b8bfd0" stroke-width="1.3" stroke-linecap="round" />
+
+    <!-- Right 3-Day Time Grid -->
+    <!-- Day Headers -->
+    <rect x="766" y="78" width="474" height="32" fill="#171b24" />
+    <line x1="766" y1="110" x2="1240" y2="110" stroke="rgba(255,255,255,0.075)" />
+    <line x1="806" y1="110" x2="806" y2="366" stroke="rgba(255,255,255,0.06)" />
+    <line x1="950" y1="78" x2="950" y2="366" stroke="rgba(255,255,255,0.06)" />
+    <line x1="1095" y1="78" x2="1095" y2="366" stroke="rgba(255,255,255,0.06)" />
+
+    <text x="878" y="98" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11" fill="#8f98ad">周一 <tspan fill="#e0e4ee" font-weight="700">14</tspan></text>
+    <text x="1022" y="98" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11" fill="#8f98ad">周二 <tspan fill="#e0e4ee" font-weight="700">15</tspan></text>
+    <rect x="1142" y="84" width="52" height="20" rx="10" fill="rgba(255,69,58,0.16)" />
+    <text x="1168" y="98" text-anchor="middle" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="11" font-weight="700" fill="#ff6961">周三 16</text>
+
+    <!-- Hour Lines & Labels -->
+    <g stroke="rgba(255,255,255,0.05)" stroke-width="1">
+      <line x1="806" y1="146" x2="1240" y2="146" />
+      <line x1="806" y1="196" x2="1240" y2="196" />
+      <line x1="806" y1="246" x2="1240" y2="246" />
+      <line x1="806" y1="296" x2="1240" y2="296" />
+      <line x1="806" y1="346" x2="1240" y2="346" />
+    </g>
+    <g font-family="ui-monospace, Consolas, monospace" font-size="9.5" fill="#636b80" text-anchor="end">
+      <text x="800" y="149">09:00</text>
+      <text x="800" y="199">11:00</text>
+      <text x="800" y="249">13:00</text>
+      <text x="800" y="299">15:00</text>
+      <text x="800" y="349">17:00</text>
+    </g>
+
+    <!-- Day 1 Card (Indigo) -->
+    <g transform="translate(812, 134)">
+      <rect width="132" height="92" rx="7" fill="rgba(110,127,212,0.16)" stroke="rgba(110,127,212,0.34)" stroke-width="1" />
+      <rect width="3.5" height="92" rx="2" fill="#6e7fd4" />
+      <text x="10" y="16" font-family="ui-monospace, Consolas, monospace" font-size="9" fill="#b4bfef">08:40–10:30</text>
+      <text x="72" y="16" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#9daaf0">design-kit</text>
+      <text x="10" y="34" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#e8ecf5">08:40 梳理亮暗主题色板</text>
+      <text x="10" y="52" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#cdd4e4">09:18 提取卡片内边距规范</text>
+      <text x="10" y="70" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#cdd4e4">10:02 验证小屏响应式折行</text>
+    </g>
+
+    <!-- Day 1 Afternoon Card (Terracotta) -->
+    <g transform="translate(812, 260)">
+      <rect width="132" height="66" rx="7" fill="rgba(201,116,88,0.16)" stroke="rgba(201,116,88,0.34)" stroke-width="1" />
+      <rect width="3.5" height="66" rx="2" fill="#c97458" />
+      <text x="10" y="16" font-family="ui-monospace, Consolas, monospace" font-size="9" fill="#e5b09c">13:30–14:55</text>
+      <text x="76" y="16" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#e29378">novel-lab</text>
+      <text x="10" y="34" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#e8ecf5">13:30 收紧第三章节奏线</text>
+      <text x="10" y="52" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#cdd4e4">14:22 核对人物称谓一致</text>
+    </g>
+
+    <!-- Day 2 Card (Ochre) -->
+    <g transform="translate(956, 174)">
+      <rect width="133" height="106" rx="7" fill="rgba(200,168,88,0.16)" stroke="rgba(200,168,88,0.34)" stroke-width="1" />
+      <rect width="3.5" height="106" rx="2" fill="#c8a858" />
+      <text x="10" y="16" font-family="ui-monospace, Consolas, monospace" font-size="9" fill="#e5d093">10:15–12:20</text>
+      <text x="74" y="16" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#e3c575">docs-hub</text>
+      <text x="10" y="34" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#e8ecf5">10:15 拆分架构与传输文档</text>
+      <text x="10" y="52" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#cdd4e4">10:58 补齐安全边界清单</text>
+      <text x="10" y="70" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#cdd4e4">11:36 校验离线包无 BOM</text>
+      <text x="10" y="88" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#cdd4e4">12:04 生成 CI 打包工作流</text>
+    </g>
+
+    <!-- Day 3 (Today) Selected Card (Teal) -->
+    <g transform="translate(1101, 152)">
+      <rect width="133" height="104" rx="7" fill="rgba(59,168,156,0.22)" stroke="#3ba89c" stroke-width="1.3" />
+      <rect width="3.5" height="104" rx="2" fill="#3ba89c" />
+      <text x="10" y="16" font-family="ui-monospace, Consolas, monospace" font-size="9" fill="#9de3da">09:30–11:15</text>
+      <text x="72" y="16" font-family="-apple-system, sans-serif" font-size="9.5" font-weight="700" fill="#5bd1c4">session-cal</text>
+      <text x="10" y="34" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#f4f7fa">09:30 实现增量尾扫缓存</text>
+      <text x="10" y="52" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#d8e6e4">10:08 事务合并防抖落盘</text>
+      <text x="10" y="70" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#d8e6e4">10:42 切换视图零 RPC</text>
+      <text x="10" y="88" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#d8e6e4">11:04 补齐 43 项单测</text>
+    </g>
+
+    <!-- Day 3 Live Card (Indigo) -->
+    <g transform="translate(1101, 276)">
+      <rect width="133" height="66" rx="7" fill="rgba(110,127,212,0.17)" stroke="rgba(110,127,212,0.45)" stroke-dasharray="3 2" stroke-width="1" />
+      <rect width="3.5" height="66" rx="2" fill="#6e7fd4" />
+      <circle cx="13" cy="13" r="3" fill="#30d158" />
+      <text x="20" y="16" font-family="ui-monospace, Consolas, monospace" font-size="9" fill="#b4bfef">14:20–进行中</text>
+      <text x="10" y="35" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#f0f3fa">14:20 准备 GitHub 开源</text>
+      <text x="10" y="53" font-family="-apple-system, 'PingFang SC', sans-serif" font-size="10" fill="#cdd4e4">15:05 同步交互式试玩页</text>
+    </g>
+
+    <!-- Current-Time Coral Line on Today -->
+    <circle cx="1095" cy="316" r="3.5" fill="#ff453a" />
+    <line x1="1095" y1="316" x2="1238" y2="316" stroke="#ff453a" stroke-width="1.5" />
+  </g>
+</svg>

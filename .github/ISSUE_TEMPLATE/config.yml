@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 在线交互试玩页（Interactive Playground）
+    url: https://1shero.github.io/dsh-session-cal/demo/
+    about: 零后端在线体验全部日程交互、亮暗主题与排除规则
+  - name: 技术文档与排查手册（Wiki）
+    url: https://github.com/1shero/dsh-session-cal/blob/main/docs/wiki/Home.md
+    about: 查看架构设计、Host RPC 契约、使用指南与常见问题
+  - name: 安全漏洞私密报告（Security Advisories）
+    url: https://github.com/1shero/dsh-session-cal/security/advisories/new
+    about: 请勿在公开 Issue 中披露安全漏洞，通过私密渠道提交报告

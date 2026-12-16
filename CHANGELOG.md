@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to `dsh-session-cal` will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.1.0] - 2026-12-16
+
+First public open-source release of **`dsh-session-cal`** — a standalone TypeScript workspace session calendar plugin extracted and refined from [`dsh-pinocchio`](https://github.com/1shero/dsh-pinocchio).
+
+### Added
+
+- **Pure Stage 0 Zero-Token Calendar Engine (`src/shared/`)**:
+  - Deterministic Stage 0 turn extraction from native DSH session events (`user_message`, `assistant_message`, tool calls, file edits) with zero LLM calls and zero token consumption.
+  - Automatic folding of system continuations (`task_notification`, `auto_continue`, `system_continuation`) onto the preceding human turn, while surfacing external `cron` triggers and live in-flight status.
+  - Configurable silent-gap splitting (`15m` / `30m` / `60m`), midnight cross-day half-open slicing, parallel overlap deduplication for net focus duration, and Fork Active Mainline Priority deduplication.
+- **Fantastical-Inspired Interactive UI (`src/client/`)**:
+  - Day / 3-Day / Week time grids with a fixed 3-column CSS grid topbar that keeps the view switcher centered regardless of date range or net-duration text width.
+  - Multi-message time-block cards showing chronological user prompts directly inside each block, with click-to-unlock in-card scrolling and zero-rerender hover tooltips.
+  - Synchronized 3-way navigation across Mini-Month Calendar, Agenda Sidebar, and Time Grid, supporting unbounded historical/future manual scrolling.
+  - Dual-granularity Agenda Sidebar toggling seamlessly between **per-block** and **per-message** listings, aligned with the 2-row stacked card layout and sticky daily summaries.
+  - 8-swatch mineral workspace palette with deterministic path-hash defaults, custom per-workspace color overrides, sorting (`updatedAt` / `createdAt` / `name`), temporary visibility checkboxes, and Solo filter.
+  - Directional detail popover with drag repositioning, native session jump (`uiWorkspace.openSession`), native DSH right-sidebar file preview (`sidebarRight.openResource`), OS file open (`desktopFiles.open`), path copy, and native session archive/unarchive.
+  - Native DSH Settings section (`settings.section`, `order: 62`) plus quick-access modal from the Options popover.
+- **Host-Level Exclusion & Workspace Membership Truth (`src/host/`)**:
+  - Strictly aligns visible sessions with DSH sidebar `workspace.sessionIds[]` membership so detached/orphan background sessions do not pollute the calendar, while preserving native Sidechat and subagent descendants when toggled on.
+  - Permanent Host-level exclusion stored in `<DATA_DIR>/settings.json`: hide specific workspace IDs, directory path prefixes, or case-insensitive title/opening-message keywords, plus automatic internal-workspace detection (`internal-workspace/*`).
+- **High-Performance WASM SQLite Indexing Pipeline**:
+  - Pure WebAssembly `sql.js` derived cache (`<DATA_DIR>/schedule-index.db`, schema v2) with in-place v1 → v2 migration and automatic corrupt-DB backup + rebuild.
+  - Incremental tail scanning via `stopAtSeq`, batched SQLite transactions with 500ms debounced atomic disk flushes, 4-wide light-session concurrency with isolated heavy-session slot (`> 3000` seq), visible-window prioritization + background drain, fast-path SQLite detail reads, fingerprint-aware 10-minute corrupt-log backoff, lazy orphan row pruning, warm response caching, and zero-RPC in-window client view switching.
+- **Security & Dual-Version DSH Compatibility**:
+  - Single authenticated endpoint `POST /api/session-cal/rpc` with Fail-Closed Owner-Only authorization compatible with both **DeepSeek Harness `0.2.2-rc.5`** and **`0.3.0-rc.2`**, 256 KB body cap (`413`), and strict local path validation (`isValidLocalOpenPath`) before OS open.
+  - Full coexistence isolation with `dsh-pinocchio` (dedicated route, `.sc-*` CSS namespace, `dsh.session-cal.ui.v1` localStorage key, and `%LOCALAPPDATA%\dsh-session-cal\` data directory).
+- **Open-Source Tooling & Documentation**:
+  - Interactive zero-backend playground (`docs/demo/index.html`) synced with all v0.1.0 features.
+  - 9 Vitest test suites (43 tests), zero-BOM manifest guard (`scripts/check-manifests.mjs`), offline release packager (`scripts/build-release.mjs`), GitHub Actions CI & Release workflows, and bilingual documentation.
+
+[0.1.0]: https://github.com/1shero/dsh-session-cal/releases/tag/v0.1.0

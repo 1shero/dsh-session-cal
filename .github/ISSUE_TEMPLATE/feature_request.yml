@@ -1,0 +1,28 @@
+name: 功能建议 / Feature Request
+description: 提出新功能想法、交互优化或跨平台适配建议
+title: '[Feature]: '
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `dsh-session-cal` 聚焦于 **纯 Stage 0（零 Token）工作区会话日程表**。欢迎分享你的使用场景与改进建议！
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景与痛点
+      description: 你希望解决什么问题？当前流程有哪些不便？
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望方案或交互设想
+      description: 你希望它如何工作？（如不影响零 Token 定位请简述边界）
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 补充参考（可选）
+      description: 线框图、截图或其他日历工具的参考体验

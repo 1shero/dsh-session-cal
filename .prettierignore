@@ -1,0 +1,8 @@
+dist/
+node_modules/
+release/
+docs/
+.github/
+*.md
+LICENSE
+package-lock.json

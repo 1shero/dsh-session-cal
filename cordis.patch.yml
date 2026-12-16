@@ -1,0 +1,4 @@
+- insert:
+    - id: session-cal
+      name: 'dsh-session-cal'
+      config: {}

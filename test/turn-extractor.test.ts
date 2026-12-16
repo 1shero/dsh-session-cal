@@ -1,0 +1,153 @@
+import { describe, expect, it } from 'vitest'
+import { extractTurnsFromEventRecords } from '../src/shared/turn-extractor'
+
+describe('extractTurnsFromEventRecords', () => {
+  it('reconstructs canonical seq-anchored turns, joins multi-part replies, and records touched files', () => {
+    const records = [
+      { seq: 1, type: 'turn/start', time: 1000, data: { turn: 1 } },
+      {
+        seq: 2,
+        type: 'user/message',
+        time: 1000,
+        data: { source: { kind: 'user' }, content: [{ type: 'text', text: 'Add calendar view' }] },
+      },
+      {
+        seq: 3,
+        type: 'tool/call',
+        time: 2000,
+        data: { callId: 'c1', name: 'write_file', arguments: { path: 'src/view.tsx' } },
+      },
+      { seq: 4, type: 'tool/result', time: 2500, data: { callId: 'c1', output: 'ok' } },
+      {
+        seq: 5,
+        type: 'assistant/message',
+        time: 3000,
+        data: {
+          message: {
+            role: 'assistant',
+            content: [
+              { type: 'text', text: 'First paragraph.' },
+              { type: 'tool-call', id: 'c2', name: 'edit_file', input: { file_path: 'src/styles.ts' } },
+              { type: 'text', text: 'Second paragraph.' },
+            ],
+          },
+        },
+      },
+      { seq: 6, type: 'turn/end', time: 3100, data: { reason: { kind: 'done' } } },
+    ]
+
+    const turns = extractTurnsFromEventRecords(records)
+    expect(turns).toHaveLength(1)
+    expect(turns[0]).toMatchObject({
+      turn: 1,
+      startSeq: 2,
+      seq: 5,
+      endSeq: 5,
+      ts: 1000,
+      endTs: 3000,
+      triggerKind: 'human',
+      userText: 'Add calendar view',
+      fullText: 'First paragraph.\n\nSecond paragraph.',
+      files: ['src/view.tsx', 'src/styles.ts'],
+      fileCount: 2,
+      isInFlight: false,
+    })
+  })
+
+  it('skips compaction/prune replayed tool/result events so old turns keep original endSeq/endTs (Pitfall #44)', () => {
+    const records = [
+      { seq: 10, type: 'user/message', time: 10_000, data: { content: 'Fix bug' } },
+      {
+        seq: 11,
+        type: 'tool/call',
+        time: 11_000,
+        data: { callId: 'call-old', name: 'edit', arguments: { path: 'a.ts' } },
+      },
+      { seq: 12, type: 'tool/result', time: 12_000, data: { callId: 'call-old', output: 'done' } },
+      {
+        seq: 13,
+        type: 'assistant/message',
+        time: 13_000,
+        data: { message: { role: 'assistant', content: [{ type: 'text', text: 'Fixed.' }] } },
+      },
+      // Later compaction replays pruned tool/result with future seq/time
+      { seq: 500, type: 'compaction/prune', time: 999_000, data: { toolCallIds: ['call-old'] } },
+      { seq: 501, type: 'tool/result', time: 999_100, data: { callId: 'call-old', output: '[pruned]' } },
+    ]
+
+    const turns = extractTurnsFromEventRecords(records)
+    expect(turns).toHaveLength(1)
+    expect(turns[0].endSeq).toBe(13)
+    expect(turns[0].endTs).toBe(13_000)
+  })
+
+  it('ignores silent internal user/message kinds and preserves triggerKind for wakeups & cron', () => {
+    const records = [
+      {
+        seq: 1,
+        type: 'user/message',
+        time: 1000,
+        data: { source: { kind: 'runtime-context' }, content: 'noise' },
+      },
+      {
+        seq: 2,
+        type: 'user/message',
+        time: 2000,
+        data: { source: { kind: 'user' }, content: 'Real prompt' },
+      },
+      {
+        seq: 3,
+        type: 'assistant/message',
+        time: 3000,
+        data: { message: { role: 'assistant', content: [{ type: 'text', text: 'Started subagent' }] } },
+      },
+      {
+        seq: 4,
+        type: 'user/message',
+        time: 4000,
+        data: { source: { kind: 'subagent-settled' }, content: 'Subagent done' },
+      },
+      {
+        seq: 5,
+        type: 'assistant/message',
+        time: 5000,
+        data: { message: { role: 'assistant', content: [{ type: 'text', text: 'Summarized result' }] } },
+      },
+      {
+        seq: 6,
+        type: 'user/message',
+        time: 6000,
+        data: { source: { kind: 'cron' }, content: 'Daily digest' },
+      },
+      {
+        seq: 7,
+        type: 'assistant/message',
+        time: 7000,
+        data: { message: { role: 'assistant', content: [{ type: 'text', text: 'Digest ready' }] } },
+      },
+    ]
+
+    const turns = extractTurnsFromEventRecords(records)
+    expect(turns).toHaveLength(3)
+    expect(turns.map((t) => t.triggerKind)).toEqual(['human', 'subagent-settled', 'cron'])
+  })
+
+  it('includes trailing in-flight turn only when includeInFlight is true', () => {
+    const records = [
+      { seq: 1, type: 'user/message', time: 1000, data: { content: 'Done turn' } },
+      {
+        seq: 2,
+        type: 'assistant/message',
+        time: 2000,
+        data: { message: { role: 'assistant', content: [{ type: 'text', text: 'Ok' }] } },
+      },
+      { seq: 3, type: 'user/message', time: 5000, data: { content: 'Currently streaming...' } },
+    ]
+
+    expect(extractTurnsFromEventRecords(records, { includeInFlight: false })).toHaveLength(1)
+    const withTail = extractTurnsFromEventRecords(records, { includeInFlight: true })
+    expect(withTail).toHaveLength(2)
+    expect(withTail[1].isInFlight).toBe(true)
+    expect(withTail[1].userText).toBe('Currently streaming...')
+  })
+})
