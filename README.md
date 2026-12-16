@@ -46,9 +46,17 @@
 > - 在线体验（开启 GitHub Pages 后直接访问）：**[https://1shero.github.io/dsh-session-cal/demo/](https://1shero.github.io/dsh-session-cal/demo/)**（支持 `?theme=light` / `?lang=en` / `?shot=1`）
 > - 本地离线体验：克隆仓库后直接用浏览器打开 [`docs/demo/index.html`](docs/demo/index.html)（单文件零外链静态 HTML）。
 
-<p align="center">
-  <img src="docs/assets/demo-schedule.png" alt="dsh-session-cal 使用界面：左侧迷你月历与双粒度清单、右侧三天分钟级时间网格、块内用户消息分块、并行重叠卡片与定向详情浮窗" width="100%" />
-</p>
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-schedule-dark.jpg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/demo-schedule-light.jpg" />
+  <img alt="dsh-session-cal 1080p 使用界面（自动适配亮暗主题）：左侧迷你月历与双粒度清单、右侧三天分钟级时间网格、块内用户消息分块与并行重叠卡片" src="docs/assets/demo-schedule-light.jpg" width="100%" />
+</picture>
+
+<sub>自动随 GitHub 亮暗主题切换 · 独立查看 1080p 原图：<a href="docs/assets/demo-schedule-dark.jpg">暗色主题</a> · <a href="docs/assets/demo-schedule-light.jpg">亮色主题</a></sub>
+
+</div>
 
 ---
 
@@ -187,7 +195,7 @@ dsh-session-cal/
 
 所有本地状态均存放在独立数据目录中（可通过环境变量 `DSH_SESSION_CAL_DATA_DIR` 覆盖）：
 
-- `schedule-index.db` — 纯 WASM SQLite（schema v2）派生索引缓存，仅保存单轮时间、截断预览与触及文件列表，可随时在设置页一键「重建索引缓存」或直接删除。
+- `schedule-index.db` — 纯 WASM SQLite（schema v3）派生索引缓存，仅保存单轮时间、截断预览与触及文件列表，可随时在设置页一键「重建索引缓存」或直接删除。
 - `settings.json` — Host 级永久隐藏工作区 ID、路径前缀与标题关键词规则（原子临时文件替换写入）。
 - `host-log.jsonl` — 结构化诊断日志（超过 200 KB 自动轮转为 `host-log.jsonl.1`）。
 

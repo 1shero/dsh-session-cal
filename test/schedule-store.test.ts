@@ -199,6 +199,13 @@ describe('schedule-store (real sql.js WASM)', () => {
     legacy.run(
       `INSERT INTO schedule_turn_index VALUES ('s-v1', 20, 11, 20, 2, 1500, 2000, 'human', 'V1 second prompt', 'R2', 0, '[]', 0)`,
     )
+    // Add a suspect session with an 18h merged turn that must stay at v2 for automatic re-extraction
+    legacy.run(
+      `INSERT INTO schedule_session_meta VALUES ('s-suspect', 'd:/p', 30, 1, 1000, 67000000, 0, 2, 5000)`,
+    )
+    legacy.run(
+      `INSERT INTO schedule_turn_index VALUES ('s-suspect', 30, 1, 30, 1, 1000, 67000000, 'human', 'Merged cancelled turn', 'R', 0, '[]', 0)`,
+    )
     // Add 22 dead/orphaned sessions to verify orphan pruning
     for (let i = 0; i < 22; i += 1) {
       legacy.run(
@@ -210,10 +217,11 @@ describe('schedule-store (real sql.js WASM)', () => {
 
     const store = createScheduleStore({ dataDir: dir })
     try {
-      // 1. v1 -> v2 migrated in-place without re-scanning
-      const metas = await store.getSessionMetas(['s-v1'])
-      expect(metas.get('s-v1')?.schemaVersion).toBe(2)
+      // 1. v1 -> v3 migrated in-place for healthy sessions; suspect >30m turn session held at v2 for re-scan
+      const metas = await store.getSessionMetas(['s-v1', 's-suspect'])
+      expect(metas.get('s-v1')?.schemaVersion).toBe(3)
       expect(metas.get('s-v1')?.openingPrompt).toBe('V1 opening prompt')
+      expect(metas.get('s-suspect')?.schemaVersion).toBe(2)
 
       // 2. Last turn anchor & incremental tail upsert preserves turn 1 and replaces/appends from seq 11
       const anchors = await store.getSessionLastTurns(['s-v1'])
@@ -260,10 +268,10 @@ describe('schedule-store (real sql.js WASM)', () => {
       expect(updatedMeta?.turnCount).toBe(3)
       expect(updatedMeta?.openingPrompt).toBe('V1 opening prompt')
 
-      // 3. Orphan pruning removes the 22 dead sessions while keeping s-v1
-      const pruned = await store.pruneOrphanedSessions(new Set(['s-v1']))
+      // 3. Orphan pruning removes the 22 dead sessions while keeping s-v1 and s-suspect
+      const pruned = await store.pruneOrphanedSessions(new Set(['s-v1', 's-suspect']))
       expect(pruned).toBe(22)
-      expect((await store.getStats()).sessionCount).toBe(1)
+      expect((await store.getStats()).sessionCount).toBe(2)
     } finally {
       await store.close()
     }

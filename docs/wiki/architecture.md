@@ -90,9 +90,9 @@ flowchart LR
 
 核心机制一览：
 
-1. **SQLite Schema v2（`schedule-store.ts`）**：
+1. **SQLite Schema v3（`schedule-store.ts`）**：
    - 仅维护两张派生表：`schedule_session_meta`（含 `as_of_seq`、`opening_prompt`、`has_in_flight`、`schema_version`）与 `schedule_turn_index`（含单轮起止 `seq` / 时间戳、`trigger_kind`、截断至 200/280 字符的预览与最多 24 个触及文件）。
-   - 启动时自动执行 `v1 → v2` 原地列迁移与 `PRAGMA quick_check` 健康校验；若文件损坏则 Fail-Closed 备份旧库并重建空库。
+   - 启动时自动执行 `v1 → v2` 原地回填与 `v2 → v3` 选择性迁移（正常会话零 IPC 升级，仅对含异常 >30 分钟单轮的会话自动触发重新提取），并经 `PRAGMA quick_check` 健康校验；若文件损坏则 Fail-Closed 备份旧库并重建空库。
 2. **增量尾扫（`stopAtSeq`）**：
    - 会话追加新消息（`liveAsOfSeq > meta.asOfSeq`）时，仅从最新事件反向分页至已知最后一个轮次的起始 `seq`（`stopAtSeq`），将数万事件会话的 40+ 页全量扫描缩减为 **1 页**增量合并。
    - 严格守卫：仅当事件分页返回 `complete === true`（未被截断或超时）时才写入索引，绝不持久化半截数据。

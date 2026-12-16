@@ -1008,8 +1008,16 @@ ${b("fileOpenSidebarTitle")}`,onClick:()=>e.onPreviewFile(n,v)},$("file",12),C.d
   border-radius: 99px;
   white-space: nowrap;
 }
-@container scbarleft (max-width: 360px) {
+@container scbarleft (max-width: 440px) {
   .sc-net-lbl {
+    display: none;
+  }
+  .sc-net-stat {
+    padding: 3px 7px;
+  }
+}
+@container scbarleft (max-width: 370px) {
+  .sc-net-stat {
     display: none;
   }
 }

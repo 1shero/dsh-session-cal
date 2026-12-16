@@ -32,6 +32,27 @@ const SUBAGENT_TOOL_NAMES: Readonly<Record<string, true>> = Object.freeze({
 })
 
 const MAX_FILES_PER_TURN = 24
+/**
+ * Maximum silent gap allowed when merging two consecutive `user/message` events
+ * into the same un-replied turn (for logs that omit `turn/end` / `turn/start`).
+ */
+const CONSECUTIVE_USER_MERGE_MAX_GAP_MS = 10 * 60_000
+/**
+ * Maximum silent gap allowed for an abnormal `turn/end` (abort/cancel/error)
+ * to extend `active.endTs`, avoiding multi-hour idle sleep stretches when a user
+ * cancels a long-paused prompt hours later.
+ */
+const CANCEL_END_TS_MAX_GAP_MS = 10 * 60_000
+
+const ABNORMAL_TURN_END_KINDS: Readonly<Record<string, true>> = Object.freeze({
+  error: true,
+  aborted: true,
+  canceled: true,
+  cancelled: true,
+  interrupted: true,
+  'max-tokens': true,
+  stopped: true,
+})
 
 function extractBlocksText(content: unknown): string {
   if (typeof content === 'string') return content
@@ -64,6 +85,7 @@ interface InternalSegment {
   nonSplittable: boolean
   userText: string
   hasVisibleText: boolean
+  turnEnded: boolean
   fullText: string
   createdFiles: string[]
   modifiedFiles: string[]
@@ -229,6 +251,7 @@ export function extractTurnsFromEventRecords(
     nonSplittable: Boolean(params.nonSplittable),
     userText: String(params.userText || ''),
     hasVisibleText: false,
+    turnEnded: false,
     fullText: '',
     createdFiles: [],
     modifiedFiles: [],
@@ -236,12 +259,24 @@ export function extractTurnsFromEventRecords(
     subagentDispatches: 0,
   })
 
+  const finalizeActive = (): void => {
+    if (!active) return
+    if (active.hasVisibleText || active.toolCount > 0) {
+      active.turnEnded = true
+      segments.push(active)
+    }
+    active = null
+  }
+
   const ensureActive = (seq: number, ts: number, hostTurn: number): InternalSegment => {
+    if (active && active.turnEnded) {
+      finalizeActive()
+    }
     if (!active) {
       active = createSegment({
         startSeq: seq,
         ts,
-        hostTurn,
+        hostTurn: hostTurn || openHostTurn,
         triggerKind: 'human',
         nonSplittable: false,
         userText: '',
@@ -265,6 +300,12 @@ export function extractTurnsFromEventRecords(
     if (pruneTracker.shouldSkip(evType, data)) continue
 
     if (evType === 'turn/start') {
+      if (
+        active &&
+        (active.turnEnded || (explicitTurn > 0 && active.hostTurn > 0 && explicitTurn !== active.hostTurn))
+      ) {
+        finalizeActive()
+      }
       if (explicitTurn > 0) {
         openHostTurn = explicitTurn
         turnStartSeq = seq
@@ -291,7 +332,7 @@ export function extractTurnsFromEventRecords(
       if (callId && settledToolCallIds.has(callId)) continue
       if (callId) settledToolCallIds.add(callId)
       if (openHostTurn > 0) turnHasProcessEvidence = true
-      if (active) {
+      if (active && !active.turnEnded) {
         active.toolCount += 1
         if (seq > active.endSeq) active.endSeq = seq
         if (ts > 0 && ts > active.endTs) active.endTs = ts
@@ -331,8 +372,8 @@ export function extractTurnsFromEventRecords(
         const isMidTurn = openHostTurn > 0 && (turnHasProcessEvidence || currentStep > 1)
         const waking = claimedByNextTurn || idleSteer || (!hasInboxClaims && !isMidTurn)
         if (!waking) {
-          if (active && seq > active.endSeq) active.endSeq = seq
-          if (active && ts > 0 && ts > active.endTs) active.endTs = ts
+          if (active && !active.turnEnded && seq > active.endSeq) active.endSeq = seq
+          if (active && !active.turnEnded && ts > 0 && ts > active.endTs) active.endTs = ts
           continue
         }
         turnHasProcessEvidence = false
@@ -342,8 +383,16 @@ export function extractTurnsFromEventRecords(
         data.message && typeof data.message === 'object' ? (data.message as Record<string, unknown>) : null
       const text = extractBlocksText(data.content) || String(data.text || (msgObj && msgObj.text) || '')
       const trigKind = isHuman ? 'human' : sourceKind
+      const effectiveHostTurn = explicitTurn || openHostTurn
+      const canMergeIntoActive = Boolean(
+        active &&
+        !active.hasVisibleText &&
+        !active.turnEnded &&
+        !(effectiveHostTurn > 0 && active.hostTurn > 0 && effectiveHostTurn !== active.hostTurn) &&
+        !(ts > 0 && active.endTs > 0 && ts - active.endTs > CONSECUTIVE_USER_MERGE_MAX_GAP_MS),
+      )
 
-      if (active && !active.hasVisibleText) {
+      if (active && canMergeIntoActive) {
         if (isHuman && active.triggerKind === 'human') {
           active.userText = [active.userText, text].filter(Boolean).join('\n\n')
         } else if (isHuman) {
@@ -359,11 +408,11 @@ export function extractTurnsFromEventRecords(
         if (!active.ts && ts > 0) active.ts = ts
         if (ts > 0 && ts > active.endTs) active.endTs = ts
       } else {
-        if (active) segments.push(active)
+        finalizeActive()
         active = createSegment({
           startSeq: seq,
           ts,
-          hostTurn: explicitTurn,
+          hostTurn: effectiveHostTurn,
           triggerKind: trigKind,
           nonSplittable: isNonSplittable,
           userText: text,
@@ -420,25 +469,29 @@ export function extractTurnsFromEventRecords(
       turnHasProcessEvidence = false
       const reason =
         data.reason && typeof data.reason === 'object' ? (data.reason as Record<string, unknown>) : null
-      const reasonKind = reason ? String(reason.kind || '') : ''
-      if (
-        active &&
-        (reasonKind === 'error' ||
-          reasonKind === 'aborted' ||
-          reasonKind === 'interrupted' ||
-          reasonKind === 'max-tokens')
-      ) {
-        if (seq > active.endSeq) active.endSeq = seq
-        if (ts > 0 && ts > active.endTs) active.endTs = ts
+      const reasonKind = reason ? String(reason.kind || '').toLowerCase() : ''
+      if (active) {
+        if (ABNORMAL_TURN_END_KINDS[reasonKind]) {
+          if (seq > active.endSeq) active.endSeq = seq
+          if (
+            ts > 0 &&
+            ts > active.endTs &&
+            (!active.endTs || ts - active.endTs <= CANCEL_END_TS_MAX_GAP_MS)
+          ) {
+            active.endTs = ts
+          }
+        }
+        active.turnEnded = true
       }
     }
   }
 
-  if (
-    active &&
-    (active.hasVisibleText || (includeInFlight && (active.userText.trim() || active.toolCount > 0)))
-  ) {
-    segments.push(active)
+  if (active) {
+    if (active.hasVisibleText || (active.turnEnded && active.toolCount > 0)) {
+      segments.push(active)
+    } else if (includeInFlight && !active.turnEnded && (active.userText.trim() || active.toolCount > 0)) {
+      segments.push(active)
+    }
   }
 
   return segments.map((entry, idx) => {
@@ -467,7 +520,7 @@ export function extractTurnsFromEventRecords(
       modifiedFiles: entry.modifiedFiles,
       files: mergedFiles,
       fileCount: mergedFiles.length,
-      isInFlight: !entry.hasVisibleText,
+      isInFlight: !entry.hasVisibleText && !entry.turnEnded,
       subagentDispatches: entry.subagentDispatches,
     }
   })

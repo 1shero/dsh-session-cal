@@ -864,6 +864,17 @@ var SUBAGENT_TOOL_NAMES = Object.freeze({
   spawn_agent: true
 });
 var MAX_FILES_PER_TURN = 24;
+var CONSECUTIVE_USER_MERGE_MAX_GAP_MS = 10 * 6e4;
+var CANCEL_END_TS_MAX_GAP_MS = 10 * 6e4;
+var ABNORMAL_TURN_END_KINDS = Object.freeze({
+  error: true,
+  aborted: true,
+  canceled: true,
+  cancelled: true,
+  interrupted: true,
+  "max-tokens": true,
+  stopped: true
+});
 function extractBlocksText(content) {
   if (typeof content === "string") return content;
   if (!Array.isArray(content)) return "";
@@ -981,18 +992,30 @@ function extractTurnsFromEventRecords(records, opts = {}) {
     nonSplittable: Boolean(params.nonSplittable),
     userText: String(params.userText || ""),
     hasVisibleText: false,
+    turnEnded: false,
     fullText: "",
     createdFiles: [],
     modifiedFiles: [],
     toolCount: 0,
     subagentDispatches: 0
   });
+  const finalizeActive = () => {
+    if (!active) return;
+    if (active.hasVisibleText || active.toolCount > 0) {
+      active.turnEnded = true;
+      segments.push(active);
+    }
+    active = null;
+  };
   const ensureActive = (seq, ts, hostTurn) => {
+    if (active && active.turnEnded) {
+      finalizeActive();
+    }
     if (!active) {
       active = createSegment({
         startSeq: seq,
         ts,
-        hostTurn,
+        hostTurn: hostTurn || openHostTurn,
         triggerKind: "human",
         nonSplittable: false,
         userText: ""
@@ -1013,6 +1036,9 @@ function extractTurnsFromEventRecords(records, opts = {}) {
     const explicitTurn = Math.floor(Number(ev.turn ?? data.turn ?? rec.turn) || 0);
     if (pruneTracker.shouldSkip(evType, data)) continue;
     if (evType === "turn/start") {
+      if (active && (active.turnEnded || explicitTurn > 0 && active.hostTurn > 0 && explicitTurn !== active.hostTurn)) {
+        finalizeActive();
+      }
       if (explicitTurn > 0) {
         openHostTurn = explicitTurn;
         turnStartSeq = seq;
@@ -1036,7 +1062,7 @@ function extractTurnsFromEventRecords(records, opts = {}) {
       if (callId && settledToolCallIds.has(callId)) continue;
       if (callId) settledToolCallIds.add(callId);
       if (openHostTurn > 0) turnHasProcessEvidence = true;
-      if (active) {
+      if (active && !active.turnEnded) {
         active.toolCount += 1;
         if (seq > active.endSeq) active.endSeq = seq;
         if (ts > 0 && ts > active.endTs) active.endTs = ts;
@@ -1065,8 +1091,8 @@ function extractTurnsFromEventRecords(records, opts = {}) {
         const isMidTurn = openHostTurn > 0 && (turnHasProcessEvidence || currentStep > 1);
         const waking = claimedByNextTurn || idleSteer || !hasInboxClaims && !isMidTurn;
         if (!waking) {
-          if (active && seq > active.endSeq) active.endSeq = seq;
-          if (active && ts > 0 && ts > active.endTs) active.endTs = ts;
+          if (active && !active.turnEnded && seq > active.endSeq) active.endSeq = seq;
+          if (active && !active.turnEnded && ts > 0 && ts > active.endTs) active.endTs = ts;
           continue;
         }
         turnHasProcessEvidence = false;
@@ -1074,7 +1100,11 @@ function extractTurnsFromEventRecords(records, opts = {}) {
       const msgObj = data.message && typeof data.message === "object" ? data.message : null;
       const text = extractBlocksText(data.content) || String(data.text || msgObj && msgObj.text || "");
       const trigKind = isHuman ? "human" : sourceKind;
-      if (active && !active.hasVisibleText) {
+      const effectiveHostTurn = explicitTurn || openHostTurn;
+      const canMergeIntoActive = Boolean(
+        active && !active.hasVisibleText && !active.turnEnded && !(effectiveHostTurn > 0 && active.hostTurn > 0 && effectiveHostTurn !== active.hostTurn) && !(ts > 0 && active.endTs > 0 && ts - active.endTs > CONSECUTIVE_USER_MERGE_MAX_GAP_MS)
+      );
+      if (active && canMergeIntoActive) {
         if (isHuman && active.triggerKind === "human") {
           active.userText = [active.userText, text].filter(Boolean).join("\n\n");
         } else if (isHuman) {
@@ -1090,11 +1120,11 @@ function extractTurnsFromEventRecords(records, opts = {}) {
         if (!active.ts && ts > 0) active.ts = ts;
         if (ts > 0 && ts > active.endTs) active.endTs = ts;
       } else {
-        if (active) segments.push(active);
+        finalizeActive();
         active = createSegment({
           startSeq: seq,
           ts,
-          hostTurn: explicitTurn,
+          hostTurn: effectiveHostTurn,
           triggerKind: trigKind,
           nonSplittable: isNonSplittable,
           userText: text
@@ -1145,15 +1175,24 @@ function extractTurnsFromEventRecords(records, opts = {}) {
       currentStep = 0;
       turnHasProcessEvidence = false;
       const reason = data.reason && typeof data.reason === "object" ? data.reason : null;
-      const reasonKind = reason ? String(reason.kind || "") : "";
-      if (active && (reasonKind === "error" || reasonKind === "aborted" || reasonKind === "interrupted" || reasonKind === "max-tokens")) {
-        if (seq > active.endSeq) active.endSeq = seq;
-        if (ts > 0 && ts > active.endTs) active.endTs = ts;
+      const reasonKind = reason ? String(reason.kind || "").toLowerCase() : "";
+      if (active) {
+        if (ABNORMAL_TURN_END_KINDS[reasonKind]) {
+          if (seq > active.endSeq) active.endSeq = seq;
+          if (ts > 0 && ts > active.endTs && (!active.endTs || ts - active.endTs <= CANCEL_END_TS_MAX_GAP_MS)) {
+            active.endTs = ts;
+          }
+        }
+        active.turnEnded = true;
       }
     }
   }
-  if (active && (active.hasVisibleText || includeInFlight && (active.userText.trim() || active.toolCount > 0))) {
-    segments.push(active);
+  if (active) {
+    if (active.hasVisibleText || active.turnEnded && active.toolCount > 0) {
+      segments.push(active);
+    } else if (includeInFlight && !active.turnEnded && (active.userText.trim() || active.toolCount > 0)) {
+      segments.push(active);
+    }
   }
   return segments.map((entry, idx) => {
     const startSeq = entry.startSeq || entry.replySeq || entry.endSeq || 0;
@@ -1181,7 +1220,7 @@ function extractTurnsFromEventRecords(records, opts = {}) {
       modifiedFiles: entry.modifiedFiles,
       files: mergedFiles,
       fileCount: mergedFiles.length,
-      isInFlight: !entry.hasVisibleText,
+      isInFlight: !entry.hasVisibleText && !entry.turnEnded,
       subagentDispatches: entry.subagentDispatches
     };
   });
@@ -1411,7 +1450,8 @@ async function atomicWriteFile(filePath, data, encoding) {
 
 // src/host/schedule-store.ts
 var DB_FILENAME = "schedule-index.db";
-var SCHEDULE_INDEX_SCHEMA_VERSION = 2;
+var SCHEDULE_INDEX_SCHEMA_VERSION = 3;
+var SUSPECT_LONG_TURN_MS = 30 * 6e4;
 var SQL_CHUNK = 200;
 var USER_PREVIEW_MAX = 200;
 var REPLY_PREVIEW_MAX = 280;
@@ -1477,7 +1517,7 @@ function initSchema(db) {
       max_ts          INTEGER NOT NULL DEFAULT 0,
       opening_prompt  TEXT NOT NULL DEFAULT '',
       has_in_flight   INTEGER NOT NULL DEFAULT 0,
-      schema_version  INTEGER NOT NULL DEFAULT 2,
+      schema_version  INTEGER NOT NULL DEFAULT 3,
       updated_at      INTEGER NOT NULL
     );
 
@@ -1536,9 +1576,16 @@ function initSchema(db) {
            ''
          )
        END,
-       schema_version = ?
+       schema_version = CASE
+         WHEN EXISTS (
+           SELECT 1 FROM schedule_turn_index t
+           WHERE t.session_id = schedule_session_meta.session_id
+             AND (t.end_ts - t.start_ts) > ?
+         ) THEN 2
+         ELSE ?
+       END
        WHERE schema_version < ?`,
-      [SCHEDULE_INDEX_SCHEMA_VERSION, SCHEDULE_INDEX_SCHEMA_VERSION]
+      [SUSPECT_LONG_TURN_MS, SCHEDULE_INDEX_SCHEMA_VERSION, SCHEDULE_INDEX_SCHEMA_VERSION]
     );
     migrated = true;
   }

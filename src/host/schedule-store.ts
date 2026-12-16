@@ -19,7 +19,8 @@ import type { CacheStats, IndexedTurnRow, ScheduleSessionMeta } from '../shared/
 import { atomicWriteFile } from './atomic-write'
 
 const DB_FILENAME = 'schedule-index.db'
-export const SCHEDULE_INDEX_SCHEMA_VERSION = 2
+export const SCHEDULE_INDEX_SCHEMA_VERSION = 3
+const SUSPECT_LONG_TURN_MS = 30 * 60_000
 
 const SQL_CHUNK = 200
 export const USER_PREVIEW_MAX = 200
@@ -114,7 +115,7 @@ function initSchema(db: SqlDatabase): boolean {
       max_ts          INTEGER NOT NULL DEFAULT 0,
       opening_prompt  TEXT NOT NULL DEFAULT '',
       has_in_flight   INTEGER NOT NULL DEFAULT 0,
-      schema_version  INTEGER NOT NULL DEFAULT 2,
+      schema_version  INTEGER NOT NULL DEFAULT 3,
       updated_at      INTEGER NOT NULL
     );
 
@@ -153,7 +154,9 @@ function initSchema(db: SqlDatabase): boolean {
     migrated = true
   }
 
-  // Upgrade v1 -> v2 in-place from already-indexed turns (avoids full re-scan over DSH IPC)
+  // Upgrade v1 -> v2 in-place (backfill opening_prompt) and v2 -> v3 selectively:
+  // normal sessions advance to v3 with zero IPC re-scan, while sessions containing a
+  // >30-min single turn stay at v2 so the fixed turn-extractor re-scans them automatically.
   const legacyRow = queryOne(
     db,
     'SELECT COUNT(*) AS cnt FROM schedule_session_meta WHERE schema_version < ?',
@@ -176,9 +179,16 @@ function initSchema(db: SqlDatabase): boolean {
            ''
          )
        END,
-       schema_version = ?
+       schema_version = CASE
+         WHEN EXISTS (
+           SELECT 1 FROM schedule_turn_index t
+           WHERE t.session_id = schedule_session_meta.session_id
+             AND (t.end_ts - t.start_ts) > ?
+         ) THEN 2
+         ELSE ?
+       END
        WHERE schema_version < ?`,
-      [SCHEDULE_INDEX_SCHEMA_VERSION, SCHEDULE_INDEX_SCHEMA_VERSION],
+      [SUSPECT_LONG_TURN_MS, SCHEDULE_INDEX_SCHEMA_VERSION, SCHEDULE_INDEX_SCHEMA_VERSION],
     )
     migrated = true
   }

@@ -1044,7 +1044,12 @@ html[data-dsh-theme="light"] .sc-gran-btn { box-shadow: 0 8px 22px rgba(15, 23, 
   cursor: help;
 }
 .sc-net-stat strong { color: var(--sc-ink-2); font-weight: 600; }
-@container scbarleft (max-width: 345px) { .sc-net-lbl { display: none; } }
+@container scbarleft (max-width: 430px) {
+  .sc-net-lbl { display: none; }
+}
+@container scbarleft (max-width: 360px) {
+  .sc-net-stat { display: none; }
+}
 
 .sc-glass-seg {
   position: relative;
