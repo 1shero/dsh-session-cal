@@ -3128,13 +3128,13 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     const f = dates[0].split('-').map(Number);
     const l = dates[dates.length - 1].split('-').map(Number);
     if (S.lang === 'zh') {
-      if (dates.length === 1) return `${f[0]}年${f[1]}月${f[2]}日`;
-      if (f[0] === l[0] && f[1] === l[1]) return `${f[1]}月 ${f[2]}日 – ${l[2]}日, ${f[0]}`;
-      return `${f[1]}月${f[2]}日 – ${l[1]}月${l[2]}日, ${l[0]}`;
+      if (dates.length === 1) return `${f[1]}月${f[2]}日`;
+      if (f[0] === l[0] && f[1] === l[1]) return `${f[1]}月 ${f[2]}日 – ${l[2]}日`;
+      return `${f[1]}月${f[2]}日 – ${l[1]}月${l[2]}日`;
     }
-    if (dates.length === 1) return `${MONTHS_EN[f[1] - 1]} ${f[2]}, ${f[0]}`;
-    if (f[0] === l[0] && f[1] === l[1]) return `${MONTHS_EN[f[1] - 1]} ${f[2]} – ${l[2]}, ${f[0]}`;
-    return `${MONTHS_EN[f[1] - 1]} ${f[2]} – ${MONTHS_EN[l[1] - 1]} ${l[2]}, ${l[0]}`;
+    if (dates.length === 1) return `${MONTHS_EN[f[1] - 1]} ${f[2]}`;
+    if (f[0] === l[0] && f[1] === l[1]) return `${MONTHS_EN[f[1] - 1]} ${f[2]} – ${l[2]}`;
+    return `${MONTHS_EN[f[1] - 1]} ${f[2]} – ${MONTHS_EN[l[1] - 1]} ${l[2]}`;
   }
 
   function formatAgendaDayLabel(iso) {
