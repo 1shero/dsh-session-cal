@@ -967,6 +967,8 @@ html[data-dsh-theme="light"] .sc-gran-btn { box-shadow: 0 8px 22px rgba(15, 23, 
 }
 .sc-bar-center { display: inline-flex; align-items: center; justify-content: center; }
 .sc-bar-right { display: inline-flex; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; }
+.sc-bar-actions { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.sc-bar-sep { width: 1px; height: 14px; background: var(--sc-rule-mid); flex: 0 0 auto; }
 
 .sc-icon-btn {
   flex: 0 0 auto;
@@ -2110,6 +2112,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       netTooltip: (raw, ov) => `含并行累计 ${raw}${ov ? `（并行重叠 ${ov}）` : ''}`,
       searchPlaceholder: '搜索消息 / 会话 / 工作区…',
       optionsTitle: '日程选项',
+      closePanelTitle: '关闭并返回对话 (Esc)',
       gapTitle: '静默拆段间隔',
       optArchived: '显示已归档会话',
       optHideShort: '隐藏极短对话（1轮≤2分）',
@@ -2227,6 +2230,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       netTooltip: (raw, ov) => `Cumulative ${raw}${ov ? ` (parallel overlap ${ov})` : ''}`,
       searchPlaceholder: 'Search messages / sessions / workspaces…',
       optionsTitle: 'Schedule Options',
+      closePanelTitle: 'Close & return to conversation (Esc)',
       gapTitle: 'Silent Gap Split',
       optArchived: 'Show archived sessions',
       optHideShort: 'Hide very short blocks (1 turn ≤ 2m)',
@@ -3600,7 +3604,11 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                 <input type="text" class="sc-search" id="sc-search-input" placeholder="${esc(tr.searchPlaceholder)}" value="${esc(S.query)}" />
                 <button type="button" class="sc-search-clear" id="sc-search-clear" data-action="clear-search" style="display:${S.query ? 'inline-flex' : 'none'}">×</button>
               </div>
-              <div class="sc-pop-anchor" id="sc-opts-slot"></div>
+              <div class="sc-bar-actions">
+                <div class="sc-pop-anchor" id="sc-opts-slot"></div>
+                <span class="sc-bar-sep" aria-hidden="true"></span>
+                <button type="button" class="sc-icon-btn" data-action="close-panel" title="${esc(tr.closePanelTitle)}" aria-label="${esc(tr.closePanelTitle)}">${iconSvg('close', 13)}</button>
+              </div>
             </div>
           </div>
           <div id="sc-night-slot"></div>
@@ -4831,6 +4839,16 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
         return;
       }
       if (act === 'toggle-options') { S.optionsOpen = !S.optionsOpen; S.sortOpen = false; S.swatchOpenFor = ''; render(); return; }
+      if (act === 'close-panel') {
+        closePopovers();
+        S.optionsOpen = false;
+        S.sortOpen = false;
+        S.swatchOpenFor = '';
+        S.fileCtxMenu = null;
+        S.activeRail = 'chat';
+        render();
+        return;
+      }
       if (act === 'set-gap') {
         S.ui.gapMinutes = Number(actEl.getAttribute('data-gap')) || 30;
         closePopovers();
@@ -5032,9 +5050,9 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     }
   });
 
-  // Strict Escape priority cascade
+  // Strict layered Escape priority cascade
   window.addEventListener('keydown', (ev) => {
-    if (ev.key !== 'Escape') return;
+    if (ev.key !== 'Escape' || ev.defaultPrevented || ev.isComposing) return;
     if (S.fileCtxMenu) { S.fileCtxMenu = null; render(); return; }
     if (S.settingsModalOpen) { S.settingsModalOpen = false; render(); return; }
     if (S.optionsOpen || S.sortOpen || S.swatchOpenFor) {
@@ -5046,6 +5064,19 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     }
     if (S.selectedBlockId) {
       closePopovers();
+      render();
+      return;
+    }
+    const active = document.activeElement;
+    const isEditable = (el) => {
+      if (!(el instanceof Element)) return false;
+      const tag = el.tagName ? el.tagName.toUpperCase() : '';
+      return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(el.isContentEditable);
+    };
+    if (isEditable(ev.target) || isEditable(active)) return;
+    if (S.activeRail === 'session-cal') {
+      ev.preventDefault();
+      S.activeRail = 'chat';
       render();
     }
   });

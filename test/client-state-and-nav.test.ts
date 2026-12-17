@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   buildDshSessionFileUri,
+  canCloseSchedulePanel,
+  closeSchedulePanelInHost,
   openFileInDshSidebarPreview,
   resolveAbsoluteFilePath,
 } from '../src/client/host-nav'
@@ -138,6 +140,61 @@ describe('client host navigation & sidebarRight file preview', () => {
     })
     expect(res).toEqual({ ok: true, via: 'hostOpenPath' })
     expect(fallbackOpenPath).toHaveBeenCalledWith('D:\\dsh-session-cal\\README.md')
+  })
+
+  it('closes schedule panel back to Conversation via layout.selectPanel(null) on DSH 0.3.0+ and falls back to "conversation" on DSH 0.2.2', () => {
+    expect(canCloseSchedulePanel({ get: () => null })).toBe(false)
+    expect(closeSchedulePanelInHost({ get: () => null })).toBe(false)
+
+    // DSH 0.3.0+: selectPanel(null) switches activePanelId to null while preserving active Session
+    let activePanel: string | null = 'session-cal'
+    const selectPanel030 = vi.fn((id: string | null) => {
+      activePanel = id
+    })
+    const ctx030 = {
+      get: (name: string) =>
+        name === 'layout'
+          ? {
+              selectPanel: selectPanel030,
+              panelInfo: { getSnapshot: () => ({ activePanelId: activePanel }) },
+            }
+          : null,
+    }
+    expect(canCloseSchedulePanel(ctx030)).toBe(true)
+    expect(closeSchedulePanelInHost(ctx030)).toBe(true)
+    expect(selectPanel030).toHaveBeenCalledTimes(1)
+    expect(selectPanel030).toHaveBeenCalledWith(null)
+    expect(activePanel).toBeNull()
+
+    // DSH 0.2.2 throwing on null: falls back to selectPanel('conversation')
+    const selectPanel022Throw = vi.fn((id: string | null) => {
+      if (id === null) throw new Error('null unsupported')
+    })
+    const ctx022Throw = {
+      get: (name: string) => (name === 'layout' ? { selectPanel: selectPanel022Throw } : null),
+    }
+    expect(closeSchedulePanelInHost(ctx022Throw)).toBe(true)
+    expect(selectPanel022Throw).toHaveBeenNthCalledWith(1, null)
+    expect(selectPanel022Throw).toHaveBeenNthCalledWith(2, 'conversation')
+
+    // DSH 0.2.2 silently ignoring null: detects activePanelId still 'session-cal' and retries 'conversation'
+    let legacyPanel: string | null = 'session-cal'
+    const selectPanel022Silent = vi.fn((id: string | null) => {
+      if (id !== null) legacyPanel = id
+    })
+    const ctx022Silent = {
+      get: (name: string) =>
+        name === 'layout'
+          ? {
+              selectPanel: selectPanel022Silent,
+              panelInfo: { getSnapshot: () => ({ activePanelId: legacyPanel }) },
+            }
+          : null,
+    }
+    expect(closeSchedulePanelInHost(ctx022Silent)).toBe(true)
+    expect(selectPanel022Silent).toHaveBeenNthCalledWith(1, null)
+    expect(selectPanel022Silent).toHaveBeenNthCalledWith(2, 'conversation')
+    expect(legacyPanel).toBe('conversation')
   })
 })
 

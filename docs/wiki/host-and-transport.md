@@ -70,6 +70,7 @@
 - **`settings.section`**：`id: 'session-cal'`、`order: 62`，在原生 DSH 设置页挂载 `<SettingsPanel />`。
 
 跨面板导航（`src/client/host-nav.ts`）：
+- **关闭并返回原对话**：点击顶栏最右侧 `×` 按钮（或在无浮窗、未聚焦输入框时按 `Esc`）调用 `closeSchedulePanelInHost(ctx)` —— 优先执行 DSH `0.3.0+` 原生 `layout.selectPanel(null)` 切回对话页且保持打开插件前的活跃会话、右侧栏与窗口标题完好无损（DSH `0.2.2` 自动兼容回退 `layout.selectPanel('conversation')`）。
 - **跳转对话页**：调用宿主 `uiWorkspace.openSession(sessionId)`（带版本兼容方法签名检测）。
 - **右侧栏文件预览**：先切换到对应 `sessionId` 上下文，再调用宿主 `sidebarRight.openResource(filePath)` 在原生右侧预览栏打开文档；若当前宿主版本未暴露右侧栏预览接口，则优雅回退提示用户通过右键菜单调用 `desktopFiles.open` 在系统中打开。
 - **主题同步**：样式表全部基于 DSH 原生语义 Token（`--dsw-alias-bg-*`、`--dsw-alias-border-*`、`--dsw-alias-label-*`、`--dsw-alias-brand`），自动跟随 DSH 亮/暗主题切换且无需硬编码覆盖宿主样式。

@@ -952,6 +952,24 @@ export const SESSION_CAL_CSS = `
   min-width: 0;
   width: 100%;
 }
+.sc-bar-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+}
+.sc-bar-sep {
+  width: 1px;
+  height: 15px;
+  background: var(--sc-bd-1);
+  flex: 0 0 auto;
+}
+.sc-close-btn {
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, transform 110ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sc-close-btn:active {
+  transform: scale(0.92);
+}
 .sc-icon-btn {
   width: 28px;
   height: 28px;
@@ -2346,5 +2364,10 @@ export const SESSION_CAL_CSS = `
   font-size: 12.5px;
   color: var(--sc-ink-3);
   line-height: 1.5;
+}
+.sc-unavailable-actions {
+  margin-top: 6px;
+  display: flex;
+  justify-content: center;
 }
 `

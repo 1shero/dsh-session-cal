@@ -17,6 +17,11 @@ interface UiWorkspaceLike {
   openSession?: (sessionId: string) => unknown
 }
 
+interface LayoutServiceLike {
+  selectPanel?: (panelId: string | null) => unknown
+  panelInfo?: SubscribableSnapshot<{ activePanelId?: string | null }>
+}
+
 interface SubscribableSnapshot<T> {
   getSnapshot?: () => T
   subscribe?: (listener: (val?: T) => void) => (() => void) | void
@@ -99,6 +104,43 @@ export function openSessionInHost(ctx: ClientContextLike | null | undefined, ses
     return true
   } catch {
     return false
+  }
+}
+
+export function canCloseSchedulePanel(ctx: ClientContextLike | null | undefined): boolean {
+  const layout = clientGet<LayoutServiceLike>(ctx, 'layout')
+  return Boolean(layout && typeof layout.selectPanel === 'function')
+}
+
+/**
+ * Close the `session-cal` main panel and return directly to DSH's Conversation
+ * view while keeping the user's original active Session intact.
+ *
+ * - DSH 0.3.0+: `layout.selectPanel(null)` returns to Conversation without
+ *   altering `uiWorkspace` session selection (and preserves rightbar/title);
+ * - DSH 0.2.2 fallback: retries `layout.selectPanel('conversation')` if `null`
+ *   throws or leaves `session-cal` active.
+ */
+export function closeSchedulePanelInHost(ctx: ClientContextLike | null | undefined): boolean {
+  const layout = clientGet<LayoutServiceLike>(ctx, 'layout')
+  if (!layout || typeof layout.selectPanel !== 'function') return false
+  try {
+    layout.selectPanel(null)
+    const activeAfterNull =
+      layout.panelInfo && typeof layout.panelInfo.getSnapshot === 'function'
+        ? layout.panelInfo.getSnapshot()?.activePanelId
+        : undefined
+    if (activeAfterNull === 'session-cal') {
+      layout.selectPanel('conversation')
+    }
+    return true
+  } catch {
+    try {
+      layout.selectPanel('conversation')
+      return true
+    } catch {
+      return false
+    }
   }
 }
 

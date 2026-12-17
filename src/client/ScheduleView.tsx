@@ -11,7 +11,7 @@
  * - Zero spurious grid/thumb animations on in-bucket focus or clicks;
  * - 15s visibility-gated polling + `partial: true` 300ms continuation + monotonic request seq guard;
  * - Dual Settings access: shortcut modal from toolbar Options + live sync with native DSH Settings;
- * - Strict `Esc` priority cascade (`settingsModal -> popovers -> detailPopover`).
+ * - Strict `Esc` priority cascade (`ctxMenu -> settingsModal -> popovers -> detailPopover -> closePanel`).
  *
  * Zero module-level mutable state.
  */
@@ -54,6 +54,8 @@ import type {
 } from '../shared/types'
 import type { RpcClient } from './bridge'
 import {
+  canCloseSchedulePanel,
+  closeSchedulePanelInHost,
   openFileInDshSidebarPreview,
   openSessionInHost,
   resolveAbsoluteFilePath,
@@ -82,6 +84,23 @@ function tzGmtLabel(): string {
   const sign = offMin >= 0 ? '+' : '-'
   const absH = Math.floor(Math.abs(offMin) / 60)
   return `GMT${sign}${absH}`
+}
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!target || typeof Element === 'undefined' || !(target instanceof Element)) return false
+  const tag = target.tagName ? target.tagName.toUpperCase() : ''
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true
+  if ((target as HTMLElement).isContentEditable) return true
+  return Boolean(target.closest && target.closest('[contenteditable="true"]'))
+}
+
+function hasExternalModalDialog(root: HTMLElement | null): boolean {
+  if (typeof document === 'undefined') return false
+  const dialogs = document.querySelectorAll('[role="dialog"], [aria-modal="true"]')
+  for (const dlg of dialogs) {
+    if (!root || !root.contains(dlg)) return true
+  }
+  return false
 }
 
 function isoYearMonth(iso: string): { year: number; month0: number } {
@@ -452,10 +471,16 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
     localRefreshSeq,
   ])
 
-  // Strict Escape priority cascade
+  // Strict layered Escape cascade:
+  // ctxMenu (capture in SchedulePopover) -> settingsModal -> popovers -> detailPopover -> close panel
+  const canClosePanel = canCloseSchedulePanel(ctx)
+  const handleClosePanel = React.useCallback(() => {
+    closeSchedulePanelInHost(ctx)
+  }, [ctx])
+
   React.useEffect(() => {
     const onKeyDown = (ev: KeyboardEvent) => {
-      if (ev.key !== 'Escape') return
+      if (ev.key !== 'Escape' || ev.defaultPrevented || ev.isComposing) return
       if (settingsModalOpen) {
         setSettingsModalOpen(false)
         return
@@ -468,11 +493,18 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
       }
       if (selectedBlockId) {
         dismissDetailPopover()
+        return
+      }
+      const activeEl = typeof document !== 'undefined' ? document.activeElement : null
+      if (isEditableElement(ev.target) || isEditableElement(activeEl)) return
+      if (hasExternalModalDialog(rootRef.current)) return
+      if (closeSchedulePanelInHost(ctx)) {
+        ev.preventDefault()
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [settingsModalOpen, optionsOpen, sortOpen, swatchOpenFor, selectedBlockId, dismissDetailPopover])
+  }, [ctx, settingsModalOpen, optionsOpen, sortOpen, swatchOpenFor, selectedBlockId, dismissDetailPopover])
 
   // Exact untransformed `offsetTop + subOffset` Agenda scroll alignment (Pitfalls #56 & #57)
   const scrollAgendaToDate = (iso: string, opts: { subOffset?: number; guardMs?: number } = {}): boolean => {
@@ -955,6 +987,13 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
           <div className="sc-unavailable-card">
             <div className="sc-unavailable-title">{t('unavailableTitle')}</div>
             <div className="sc-unavailable-desc">{t('unavailableDesc')}</div>
+            {canClosePanel ? (
+              <div className="sc-unavailable-actions">
+                <button type="button" className="sc-btn sc-btn-primary" onClick={handleClosePanel}>
+                  {t('closePanelAction')}
+                </button>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>
@@ -1280,90 +1319,110 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
                 />
               </div>
 
-              <div className="sc-pop-anchor">
-                <button
-                  type="button"
-                  className={`sc-icon-btn${optionsOpen ? ' on' : ''}`}
-                  title={t('options')}
-                  aria-label={t('options')}
-                  onClick={(ev) => {
-                    ev.stopPropagation()
-                    setSortOpen(false)
-                    setSwatchOpenFor('')
-                    setOptionsOpen((v) => !v)
-                  }}
-                >
-                  {renderIcon('sliders', 13)}
-                </button>
+              <div className="sc-bar-actions">
+                <div className="sc-pop-anchor">
+                  <button
+                    type="button"
+                    className={`sc-icon-btn${optionsOpen ? ' on' : ''}`}
+                    title={t('options')}
+                    aria-label={t('options')}
+                    onClick={(ev) => {
+                      ev.stopPropagation()
+                      setSortOpen(false)
+                      setSwatchOpenFor('')
+                      setOptionsOpen((v) => !v)
+                    }}
+                  >
+                    {renderIcon('sliders', 13)}
+                  </button>
 
-                {optionsOpen ? (
-                  <div className="sc-opts-pop" onClick={(ev) => ev.stopPropagation()}>
-                    <div>
-                      <div className="sc-opts-title">{t('optionsGapTitle')}</div>
-                      <div ref={gapSegRef} className="sc-seg compact">
-                        <span ref={gapThumbRef} className="sc-seg-thumb" aria-hidden="true" />
-                        {([15, 30, 60] as GapMinutes[]).map((g) => (
-                          <button
-                            key={g}
-                            type="button"
-                            className={scheduleUi.gapMinutes === g ? 'on' : ''}
-                            onClick={() => patchUi({ gapMinutes: g })}
-                          >
-                            {g}m
-                          </button>
-                        ))}
+                  {optionsOpen ? (
+                    <div className="sc-opts-pop" onClick={(ev) => ev.stopPropagation()}>
+                      <div>
+                        <div className="sc-opts-title">{t('optionsGapTitle')}</div>
+                        <div ref={gapSegRef} className="sc-seg compact">
+                          <span ref={gapThumbRef} className="sc-seg-thumb" aria-hidden="true" />
+                          {([15, 30, 60] as GapMinutes[]).map((g) => (
+                            <button
+                              key={g}
+                              type="button"
+                              className={scheduleUi.gapMinutes === g ? 'on' : ''}
+                              onClick={() => patchUi({ gapMinutes: g })}
+                            >
+                              {g}m
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    <div>
-                      <div className="sc-opts-title">{t('optionsDisplayTitle')}</div>
-                      {(
-                        [
-                          { key: 'includeArchived', label: t('optIncludeArchived') },
-                          { key: 'hideShortBlocks', label: t('optHideShortBlocks') },
-                          { key: 'showTurnBadge', label: t('optShowTurnBadge') },
-                          { key: 'includeSidechat', label: t('optIncludeSidechat') },
-                          { key: 'includeSubagent', label: t('optIncludeSubagent') },
-                          { key: 'includeInternal', label: t('optIncludeInternal') },
-                          { key: 'showNight', label: t('optShowNight') },
-                        ] as const
-                      ).map((opt) => {
-                        const isChecked =
-                          opt.key === 'includeInternal'
-                            ? effectiveIncludeInternal
-                            : Boolean(scheduleUi[opt.key])
-                        return (
-                          <label key={opt.key} className="sc-opts-check">
-                            <span>{opt.label}</span>
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={() =>
-                                patchUi(
-                                  opt.key === 'includeInternal'
-                                    ? { includeInternal: !effectiveIncludeInternal }
-                                    : { [opt.key]: !scheduleUi[opt.key] },
-                                )
-                              }
-                            />
-                          </label>
-                        )
-                      })}
-                    </div>
+                      <div>
+                        <div className="sc-opts-title">{t('optionsDisplayTitle')}</div>
+                        {(
+                          [
+                            { key: 'includeArchived', label: t('optIncludeArchived') },
+                            { key: 'hideShortBlocks', label: t('optHideShortBlocks') },
+                            { key: 'showTurnBadge', label: t('optShowTurnBadge') },
+                            { key: 'includeSidechat', label: t('optIncludeSidechat') },
+                            { key: 'includeSubagent', label: t('optIncludeSubagent') },
+                            { key: 'includeInternal', label: t('optIncludeInternal') },
+                            { key: 'showNight', label: t('optShowNight') },
+                          ] as const
+                        ).map((opt) => {
+                          const isChecked =
+                            opt.key === 'includeInternal'
+                              ? effectiveIncludeInternal
+                              : Boolean(scheduleUi[opt.key])
+                          return (
+                            <label key={opt.key} className="sc-opts-check">
+                              <span>{opt.label}</span>
+                              <input
+                                type="checkbox"
+                                checked={isChecked}
+                                onChange={() =>
+                                  patchUi(
+                                    opt.key === 'includeInternal'
+                                      ? { includeInternal: !effectiveIncludeInternal }
+                                      : { [opt.key]: !scheduleUi[opt.key] },
+                                  )
+                                }
+                              />
+                            </label>
+                          )
+                        })}
+                      </div>
 
-                    <div className="sc-opts-divider" />
+                      <div className="sc-opts-divider" />
+                      <button
+                        type="button"
+                        className="sc-opts-settings-btn"
+                        onClick={() => {
+                          setOptionsOpen(false)
+                          setSettingsModalOpen(true)
+                        }}
+                      >
+                        {renderIcon('settings', 13)}
+                        <span>{t('manageHiddenWorkspaces')}</span>
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+
+                {canClosePanel ? (
+                  <>
+                    <span className="sc-bar-sep" aria-hidden="true" />
                     <button
                       type="button"
-                      className="sc-opts-settings-btn"
-                      onClick={() => {
-                        setOptionsOpen(false)
-                        setSettingsModalOpen(true)
+                      className="sc-icon-btn sc-close-btn"
+                      title={t('closePanelTitle')}
+                      aria-label={t('closePanelTitle')}
+                      onClick={(ev) => {
+                        ev.stopPropagation()
+                        handleClosePanel()
                       }}
                     >
-                      {renderIcon('settings', 13)}
-                      <span>{t('manageHiddenWorkspaces')}</span>
+                      {renderIcon('close', 13)}
                     </button>
-                  </div>
+                  </>
                 ) : null}
               </div>
             </div>
