@@ -5,25 +5,33 @@
  * color/phase options. Zero module-level mutable state.
  */
 
-import { SCHEDULE_WS_SWATCH_KEYS } from '../shared/schedule-engine'
+import { normalizeWsColorValue } from '../shared/schedule-model'
 import type {
   AgendaGranularity,
   GapMinutes,
+  ScheduleLayoutMode,
   ScheduleSpan,
   ScheduleUiState,
   SideTab,
+  WsColorValue,
   WsSortDir,
   WsSortKey,
-  WsSwatchKey,
 } from '../shared/types'
 
 export const SESSION_CAL_UI_KEY = 'dsh.session-cal.ui.v1'
+
+export const MIN_TRANSPOSED_TABLE_WIDTH = 240
+export const MAX_TRANSPOSED_TABLE_WIDTH = 560
+export const DEFAULT_TRANSPOSED_TABLE_WIDTH = 360
 
 const MAX_WS_COLOR_ENTRIES = 200
 const MAX_HIDDEN_WS_ENTRIES = 200
 
 export const DEFAULT_SCHEDULE_UI: Readonly<ScheduleUiState> = Object.freeze({
   span: '3day',
+  layoutMode: 'vertical',
+  transposedTableWidth: DEFAULT_TRANSPOSED_TABLE_WIDTH,
+  hiddenWeekdays: Object.freeze([]) as unknown as number[],
   gapMinutes: 30,
   showNight: false,
   includeArchived: true,
@@ -40,9 +48,29 @@ export const DEFAULT_SCHEDULE_UI: Readonly<ScheduleUiState> = Object.freeze({
   wsSortKey: 'updatedAt',
   wsSortDir: 'desc',
   wsShowAll: false,
-  wsColorMap: Object.freeze({}) as Record<string, WsSwatchKey>,
+  wsColorMap: Object.freeze({}) as Record<string, WsColorValue>,
   hiddenWorkspaceIds: Object.freeze([]) as unknown as string[],
 })
+
+function sanitizeHiddenWeekdays(raw: unknown): number[] {
+  if (!Array.isArray(raw)) return []
+  const seen = new Set<number>()
+  for (const item of raw) {
+    const n =
+      typeof item === 'number' ? item : typeof item === 'string' && item.trim() !== '' ? Number(item) : NaN
+    if (!Number.isInteger(n) || n < 0 || n > 6) continue
+    seen.add(n)
+    // Guarantee at least 1 weekday always remains visible in Week view
+    if (seen.size >= 6) break
+  }
+  return Array.from(seen).sort((a, b) => a - b)
+}
+
+function sanitizeTransposedTableWidth(raw: unknown): number {
+  const n = Number(raw)
+  if (!Number.isFinite(n) || n <= 0) return DEFAULT_TRANSPOSED_TABLE_WIDTH
+  return Math.max(MIN_TRANSPOSED_TABLE_WIDTH, Math.min(MAX_TRANSPOSED_TABLE_WIDTH, Math.round(n)))
+}
 
 function sanitizeHiddenWorkspaceIds(raw: unknown): string[] {
   if (!Array.isArray(raw)) return []
@@ -58,8 +86,8 @@ function sanitizeHiddenWorkspaceIds(raw: unknown): string[] {
   return out
 }
 
-function sanitizeWsColorMap(raw: unknown): Record<string, WsSwatchKey> {
-  const out: Record<string, WsSwatchKey> = {}
+function sanitizeWsColorMap(raw: unknown): Record<string, WsColorValue> {
+  const out: Record<string, WsColorValue> = {}
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out
   const src = raw as Record<string, unknown>
   let count = 0
@@ -67,10 +95,8 @@ function sanitizeWsColorMap(raw: unknown): Record<string, WsSwatchKey> {
     if (count >= MAX_WS_COLOR_ENTRIES) break
     const cleanKey = String(key || '').trim()
     if (!cleanKey) continue
-    const val = String(src[key] || '')
-      .trim()
-      .toLowerCase() as WsSwatchKey
-    if (!SCHEDULE_WS_SWATCH_KEYS.includes(val)) continue
+    const val = normalizeWsColorValue(src[key])
+    if (!val) continue
     out[cleanKey] = val
     count += 1
   }
@@ -82,6 +108,9 @@ export function sanitizeScheduleUi(raw: unknown): ScheduleUiState {
   const gapNum = Math.floor(Number(src.gapMinutes) || 0)
   const span: ScheduleSpan =
     src.span === 'day' || src.span === 'week' || src.span === '3day' ? src.span : '3day'
+  const layoutMode: ScheduleLayoutMode = src.layoutMode === 'transposed' ? 'transposed' : 'vertical'
+  const transposedTableWidth = sanitizeTransposedTableWidth(src.transposedTableWidth)
+  const hiddenWeekdays = sanitizeHiddenWeekdays(src.hiddenWeekdays)
   const gapMinutes: GapMinutes = gapNum === 15 || gapNum === 60 ? gapNum : 30
   const sideTab: SideTab = src.sideTab === 'filter' ? 'filter' : 'agenda'
   const agendaGranularity: AgendaGranularity = src.agendaGranularity === 'message' ? 'message' : 'block'
@@ -93,6 +122,9 @@ export function sanitizeScheduleUi(raw: unknown): ScheduleUiState {
 
   return {
     span,
+    layoutMode,
+    transposedTableWidth,
+    hiddenWeekdays,
     gapMinutes,
     showNight: src.showNight === true,
     includeArchived: src.includeArchived !== false,

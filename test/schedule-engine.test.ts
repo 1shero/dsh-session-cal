@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  SCHEDULE_WS_SWATCH_KEYS,
   analyzeCrossSessionTurnOwnership,
+  assignCollisionFreeSwatches,
   buildMonthPips,
   buildSessionScheduleBlocks,
   computeDurationStats,
@@ -39,10 +41,40 @@ function makeTurn(overrides: Partial<IndexedTurnRow>): IndexedTurnRow {
 }
 
 describe('schedule-engine', () => {
-  it('assigns deterministic 8-color mineral swatches via FNV-1a', () => {
+  it('assigns deterministic 16-color mineral swatches via FNV-1a and collision-free createdAt ordering', () => {
+    expect(SCHEDULE_WS_SWATCH_KEYS).toHaveLength(16)
+    expect(SCHEDULE_WS_SWATCH_KEYS.slice(0, 8)).toEqual([
+      'teal',
+      'ochre',
+      'indigo',
+      'terracotta',
+      'moss',
+      'plum',
+      'umber',
+      'steel',
+    ])
     const a = defaultSwatchForWorkspaceKey('d:/proj-alpha')
     const b = defaultSwatchForWorkspaceKey('D:/PROJ-ALPHA')
     expect(a).toBe(b)
+
+    // 16 distinct workspaces get 16 unique colors with zero collisions
+    const ws16 = Array.from({ length: 16 }, (_, i) => ({
+      id: `ws-${i}`,
+      path: `d:/proj-${String(15 - i).padStart(2, '0')}`,
+      createdAt: 1_700_000_000_000 + i * 1000,
+    }))
+    const assigned16 = assignCollisionFreeSwatches(ws16)
+    expect(new Set(assigned16.values()).size).toBe(16)
+
+    // Adding a 17th newer workspace must NEVER shift any existing workspace's assigned swatch
+    const assigned17 = assignCollisionFreeSwatches([
+      ...ws16,
+      { id: 'ws-new', path: 'd:/aaa-brand-new', createdAt: 1_700_000_999_000 },
+    ])
+    for (const w of ws16) {
+      expect(assigned17.get(w.id)).toBe(assigned16.get(w.id))
+    }
+    expect(assigned17.get('ws-new')).toBe(SCHEDULE_WS_SWATCH_KEYS[0])
   })
 
   it('splits overnight spans cleanly across local midnight with partIdx/partTotal', () => {

@@ -1,6 +1,6 @@
 /**
  * Pure Stage 0 Workspace Schedule engine:
- * - Deterministic 8-color low-saturation mineral workspace palette (FNV-1a);
+ * - Deterministic 16-color low-saturation mineral workspace palette (collision-free + FNV-1a fallback);
  * - Cross-midnight overnight splitting (tzOffsetMin aware);
  * - Silent-gap clustering (`15 | 30 | 60` min);
  * - Active Mainline Priority cross-session fork deduplication + native lineage fallback;
@@ -36,6 +36,14 @@ export const SCHEDULE_WS_SWATCH_KEYS: ReadonlyArray<WsSwatchKey> = Object.freeze
   'plum',
   'umber',
   'steel',
+  'coral',
+  'jade',
+  'cyan',
+  'violet',
+  'amber',
+  'rose',
+  'olive',
+  'slate',
 ])
 
 export const DEFAULT_GAP_MINUTES = 30
@@ -57,7 +65,7 @@ export function clampGapMinutes(raw: unknown): 15 | 30 | 60 {
   return DEFAULT_GAP_MINUTES
 }
 
-/** Deterministic FNV-1a workspace swatch key from the 8-color mineral palette. */
+/** Deterministic FNV-1a fallback swatch key from the 16-color mineral palette. */
 export function defaultSwatchForWorkspaceKey(key: string): WsSwatchKey {
   const s = String(key || '')
     .trim()
@@ -69,6 +77,49 @@ export function defaultSwatchForWorkspaceKey(key: string): WsSwatchKey {
   }
   const idx = (h >>> 0) % SCHEDULE_WS_SWATCH_KEYS.length
   return SCHEDULE_WS_SWATCH_KEYS[idx]
+}
+
+/**
+ * Deterministic collision-free 16-color assignment across all known workspaces:
+ * sorts by `(createdAt asc [positive timestamps first], normalized path/id asc, id asc)`
+ * BEFORE permanent-exclusion filtering so:
+ * - <= 16 workspaces receive 16 strictly distinct maximally-spaced hues;
+ * - creating a brand-new workspace never shifts existing workspaces' colors;
+ * - hiding/restoring any workspace in Settings never drifts remaining workspaces' colors.
+ */
+export function assignCollisionFreeSwatches(
+  workspaces: ReadonlyArray<{ id: string; path?: string; createdAt?: number }>,
+): Map<string, WsSwatchKey> {
+  const out = new Map<string, WsSwatchKey>()
+  if (!Array.isArray(workspaces) || workspaces.length === 0) return out
+
+  const sorted = workspaces
+    .filter((w) => Boolean(w && w.id))
+    .slice()
+    .sort((a, b) => {
+      const aTs =
+        Number.isFinite(Number(a.createdAt)) && Number(a.createdAt) > 0
+          ? Number(a.createdAt)
+          : Number.POSITIVE_INFINITY
+      const bTs =
+        Number.isFinite(Number(b.createdAt)) && Number(b.createdAt) > 0
+          ? Number(b.createdAt)
+          : Number.POSITIVE_INFINITY
+      if (aTs !== bTs) return aTs - bTs
+      const aKey = String(a.path || a.id)
+        .trim()
+        .toLowerCase()
+      const bKey = String(b.path || b.id)
+        .trim()
+        .toLowerCase()
+      if (aKey !== bKey) return aKey < bKey ? -1 : 1
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+    })
+
+  for (let i = 0; i < sorted.length; i += 1) {
+    out.set(sorted[i].id, SCHEDULE_WS_SWATCH_KEYS[i % SCHEDULE_WS_SWATCH_KEYS.length])
+  }
+  return out
 }
 
 export function oneLineTrim(text: unknown, maxChars: number): string {

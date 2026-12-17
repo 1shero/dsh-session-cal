@@ -36,6 +36,7 @@ export type ScheduleIconName =
   | 'close'
   | 'plus'
   | 'trash'
+  | 'transpose'
 
 export function renderIcon(name: ScheduleIconName, size = 14): React.ReactElement | null {
   const p = {
@@ -216,6 +217,14 @@ export function renderIcon(name: ScheduleIconName, size = 14): React.ReactElemen
         <svg {...p}>
           <polyline points="3 6 5 6 21 6" />
           <path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 20L5 6" />
+        </svg>
+      )
+    case 'transpose':
+      return (
+        <svg {...p}>
+          <rect x="3.5" y="4" width="17" height="16" rx="2.2" />
+          <path d="M9.5 4v16" />
+          <path d="M12.5 9h5M12.5 13h3.5M12.5 17h4.2" />
         </svg>
       )
     default:

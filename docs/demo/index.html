@@ -24,7 +24,7 @@
 /* ============================================================================
  * dsh-session-cal — Interactive Prototype & Playable Demo
  * Zero external dependencies · Fantastical 4.2 Flat Craft + Native DSH Shell
- * Pure Stage 0 · User-Message Sub-blocks · 8-Swatch Mineral Workspace Palette
+ * Pure Stage 0 · User-Message Sub-blocks · 16-Swatch Mineral Workspace Palette + Custom Color
  * ========================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
 html, body {
@@ -67,23 +67,39 @@ html[data-dsh-theme="dark"] {
   --sc-match-bg: rgba(245, 158, 11, .22);
   --sc-match-bd: rgba(245, 158, 11, .52);
 
-  /* 8-Color Low-Saturation Mineral Workspace Palette (Dark) */
-  --sc-ws-teal: #3ba89c;
-  --sc-ws-teal-bg: rgba(59, 168, 156, .20);
-  --sc-ws-ochre: #c8a858;
-  --sc-ws-ochre-bg: rgba(200, 168, 88, .20);
-  --sc-ws-indigo: #7b8cde;
-  --sc-ws-indigo-bg: rgba(123, 140, 222, .20);
-  --sc-ws-terracotta: #d07a62;
-  --sc-ws-terracotta-bg: rgba(208, 122, 98, .20);
-  --sc-ws-moss: #91a85c;
-  --sc-ws-moss-bg: rgba(145, 168, 92, .20);
-  --sc-ws-plum: #b97ea3;
-  --sc-ws-plum-bg: rgba(185, 126, 163, .20);
-  --sc-ws-umber: #a6846d;
-  --sc-ws-umber-bg: rgba(166, 132, 109, .20);
-  --sc-ws-steel: #7693a6;
-  --sc-ws-steel-bg: rgba(118, 147, 166, .20);
+  /* 16-Color Low-Saturation Mineral Workspace Palette (Dark) */
+  --sc-ws-teal: #5da89a;
+  --sc-ws-teal-bg: rgba(93, 168, 154, .19);
+  --sc-ws-ochre: #d49c54;
+  --sc-ws-ochre-bg: rgba(212, 156, 84, .19);
+  --sc-ws-indigo: #7c92e6;
+  --sc-ws-indigo-bg: rgba(124, 146, 230, .20);
+  --sc-ws-terracotta: #d47b66;
+  --sc-ws-terracotta-bg: rgba(212, 123, 102, .20);
+  --sc-ws-moss: #84b36d;
+  --sc-ws-moss-bg: rgba(132, 179, 109, .19);
+  --sc-ws-plum: #b482cc;
+  --sc-ws-plum-bg: rgba(180, 130, 204, .20);
+  --sc-ws-umber: #b38e72;
+  --sc-ws-umber-bg: rgba(179, 142, 114, .20);
+  --sc-ws-steel: #7ba3c4;
+  --sc-ws-steel-bg: rgba(123, 163, 196, .20);
+  --sc-ws-coral: #db7485;
+  --sc-ws-coral-bg: rgba(219, 116, 133, .20);
+  --sc-ws-jade: #54b080;
+  --sc-ws-jade-bg: rgba(84, 176, 128, .19);
+  --sc-ws-cyan: #54aac2;
+  --sc-ws-cyan-bg: rgba(84, 170, 194, .20);
+  --sc-ws-violet: #9982e0;
+  --sc-ws-violet-bg: rgba(153, 130, 224, .20);
+  --sc-ws-amber: #cbb34c;
+  --sc-ws-amber-bg: rgba(203, 179, 76, .19);
+  --sc-ws-rose: #cf7ba8;
+  --sc-ws-rose-bg: rgba(207, 123, 168, .20);
+  --sc-ws-olive: #9fb255;
+  --sc-ws-olive-bg: rgba(159, 178, 85, .19);
+  --sc-ws-slate: #909ba8;
+  --sc-ws-slate-bg: rgba(144, 155, 168, .20);
 
   --sc-side-bg: #181a21;
   --sc-main-bg: #13151a;
@@ -93,6 +109,8 @@ html[data-dsh-theme="dark"] {
   --sc-panel-solid: #1e212a;
   --sc-drawer-bg: #1f222b;
   --sc-hover: rgba(255, 255, 255, .075);
+  --sc-bg-row-hl: rgba(255, 255, 255, .042);
+  --sc-scrub-hl-bg: rgba(10, 132, 255, .16);
   --sc-sel: rgba(10, 132, 255, .18);
   --sc-input-bg: #111318;
   --sc-pill-bg: #232630;
@@ -141,23 +159,39 @@ html[data-dsh-theme="light"] {
   --sc-match-bg: rgba(245, 158, 11, .16);
   --sc-match-bd: rgba(217, 119, 6, .45);
 
-  /* 8-Color Low-Saturation Mineral Workspace Palette (Light) */
-  --sc-ws-teal: #1f7a70;
-  --sc-ws-teal-bg: rgba(31, 122, 112, .11);
-  --sc-ws-ochre: #9a7826;
-  --sc-ws-ochre-bg: rgba(154, 120, 38, .11);
-  --sc-ws-indigo: #4f5fa8;
-  --sc-ws-indigo-bg: rgba(79, 95, 168, .11);
-  --sc-ws-terracotta: #b05139;
-  --sc-ws-terracotta-bg: rgba(176, 81, 57, .11);
-  --sc-ws-moss: #647a32;
-  --sc-ws-moss-bg: rgba(100, 122, 50, .11);
-  --sc-ws-plum: #8c5277;
-  --sc-ws-plum-bg: rgba(140, 82, 119, .11);
-  --sc-ws-umber: #7d5d47;
-  --sc-ws-umber-bg: rgba(125, 93, 71, .11);
-  --sc-ws-steel: #4f6c80;
-  --sc-ws-steel-bg: rgba(79, 108, 128, .11);
+  /* 16-Color Low-Saturation Mineral Workspace Palette (Light) */
+  --sc-ws-teal: #2d7d70;
+  --sc-ws-teal-bg: rgba(45, 125, 112, .12);
+  --sc-ws-ochre: #a86c1c;
+  --sc-ws-ochre-bg: rgba(168, 108, 28, .12);
+  --sc-ws-indigo: #465cc2;
+  --sc-ws-indigo-bg: rgba(70, 92, 194, .12);
+  --sc-ws-terracotta: #b54d38;
+  --sc-ws-terracotta-bg: rgba(181, 77, 56, .12);
+  --sc-ws-moss: #4d8038;
+  --sc-ws-moss-bg: rgba(77, 128, 56, .12);
+  --sc-ws-plum: #824d9e;
+  --sc-ws-plum-bg: rgba(130, 77, 158, .12);
+  --sc-ws-umber: #855e42;
+  --sc-ws-umber-bg: rgba(133, 94, 66, .12);
+  --sc-ws-steel: #3f6f96;
+  --sc-ws-steel-bg: rgba(63, 111, 150, .12);
+  --sc-ws-coral: #b84458;
+  --sc-ws-coral-bg: rgba(184, 68, 88, .12);
+  --sc-ws-jade: #247d50;
+  --sc-ws-jade-bg: rgba(36, 125, 80, .12);
+  --sc-ws-cyan: #1e7a94;
+  --sc-ws-cyan-bg: rgba(30, 122, 148, .12);
+  --sc-ws-violet: #664cb8;
+  --sc-ws-violet-bg: rgba(102, 76, 184, .12);
+  --sc-ws-amber: #8f7614;
+  --sc-ws-amber-bg: rgba(143, 118, 20, .12);
+  --sc-ws-rose: #9c4876;
+  --sc-ws-rose-bg: rgba(156, 72, 118, .12);
+  --sc-ws-olive: #687a20;
+  --sc-ws-olive-bg: rgba(104, 122, 32, .12);
+  --sc-ws-slate: #5a6573;
+  --sc-ws-slate-bg: rgba(90, 101, 115, .12);
 
   --sc-side-bg: #f5f6fa;
   --sc-main-bg: #ffffff;
@@ -167,6 +201,8 @@ html[data-dsh-theme="light"] {
   --sc-panel-solid: #ffffff;
   --sc-drawer-bg: #ffffff;
   --sc-hover: rgba(15, 23, 42, .05);
+  --sc-bg-row-hl: rgba(15, 23, 42, .038);
+  --sc-scrub-hl-bg: rgba(0, 122, 255, .11);
   --sc-sel: rgba(0, 122, 255, .10);
   --sc-input-bg: rgba(15, 23, 42, .048);
   --sc-pill-bg: rgba(15, 23, 42, .048);
@@ -850,14 +886,17 @@ html[data-dsh-theme="light"] .sc-swatch-dot { border-color: rgba(15, 23, 42, .22
   background: var(--sc-panel-solid);
   border: 1px solid var(--sc-rule-mid);
   box-shadow: var(--sc-shadow-pop), var(--sc-pill-hi);
-  width: 156px;
+  width: 146px;
   transform-origin: top left;
   animation: sc-pop-in 150ms var(--sc-ease-pop);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
-.sc-swatch-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; justify-items: center; }
+.sc-swatch-grid { display: grid; grid-template-columns: repeat(4, 22px); justify-content: space-between; gap: 6px; }
 .sc-swatch-opt {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
@@ -865,11 +904,37 @@ html[data-dsh-theme="light"] .sc-swatch-dot { border-color: rgba(15, 23, 42, .22
   align-items: center;
   justify-content: center;
   color: #ffffff;
+  padding: 0;
   transition: transform 130ms var(--sc-spring);
 }
-.sc-swatch-opt:hover { transform: scale(1.16); }
+.sc-swatch-opt:hover { transform: scale(1.14); }
 .sc-swatch-opt:active { transform: scale(.94); }
-.sc-swatch-opt.on { box-shadow: 0 0 0 2px var(--sc-panel-solid), 0 0 0 3.6px var(--sc-ink-1); }
+.sc-swatch-opt.on { border-color: var(--sc-ink-1); }
+.sc-swatch-sep { height: 1px; background: var(--sc-rule-soft); }
+.sc-swatch-custom-row { display: flex; align-items: center; gap: 6px; }
+.sc-swatch-native-wrap {
+  position: relative; width: 24px; height: 24px; flex: 0 0 24px; border-radius: 6px;
+  border: 1.5px solid var(--sc-rule-strong); cursor: pointer; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.sc-swatch-native-wrap.is-custom { border-color: var(--sc-ink-1); }
+.sc-swatch-native-input { position: absolute; inset: -4px; width: 32px; height: 32px; opacity: 0; cursor: pointer; border: none; padding: 0; }
+.sc-swatch-hex-input {
+  flex: 1 1 auto; min-width: 0; height: 24px; padding: 0 6px; border-radius: 6px;
+  border: 1px solid var(--sc-rule-mid); background: var(--sc-input-bg); color: var(--sc-ink-1);
+  font-family: var(--sc-font-mono); font-size: 11px; font-variant-numeric: tabular-nums; outline: none;
+}
+.sc-swatch-hex-input:focus { border-color: var(--sc-accent); }
+.sc-swatch-hex-input.is-invalid { border-color: var(--sc-red); }
+.sc-swatch-foot { display: flex; align-items: center; }
+.sc-swatch-reset {
+  width: 100%; height: 22px; padding: 0 7px; border-radius: 6px; border: 1px solid var(--sc-rule-soft);
+  background: transparent; color: var(--sc-ink-2); font-size: 10.5px; font-weight: 500; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+}
+.sc-swatch-reset:hover:not(:disabled) { background: var(--sc-hover); color: var(--sc-ink-1); }
+.sc-swatch-reset:disabled { opacity: .42; cursor: default; }
+.sc-swatch-reset-dot { width: 7px; height: 7px; border-radius: 99px; flex: 0 0 7px; }
 
 /* Bottom Floating Dock [ 清单 | 筛选 ] + Companion Agenda Granularity Toggle */
 .sc-dock-wrap {
@@ -971,6 +1036,7 @@ html[data-dsh-theme="light"] .sc-gran-btn { box-shadow: 0 8px 22px rgba(15, 23, 
 .sc-bar-sep { width: 1px; height: 14px; background: var(--sc-rule-mid); flex: 0 0 auto; }
 
 .sc-icon-btn {
+  position: relative;
   flex: 0 0 auto;
   width: 27px;
   height: 27px;
@@ -987,7 +1053,18 @@ html[data-dsh-theme="light"] .sc-gran-btn { box-shadow: 0 8px 22px rgba(15, 23, 
   transition: background-color 130ms ease, border-color 130ms ease, color 130ms ease, transform 110ms var(--sc-spring);
 }
 .sc-icon-btn:hover, .sc-icon-btn.on { background: var(--sc-pill-hover); color: var(--sc-ink-1); }
+.sc-icon-btn.is-active { background: var(--sc-accent-soft); border-color: var(--sc-accent-bd); color: var(--sc-accent); }
 .sc-icon-btn:active { transform: scale(.94); }
+.sc-opts-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 99px;
+  background: var(--sc-accent);
+  pointer-events: none;
+}
 
 .sc-nav-capsule {
   flex: 0 0 auto;
@@ -1033,6 +1110,19 @@ html[data-dsh-theme="light"] .sc-gran-btn { box-shadow: 0 8px 22px rgba(15, 23, 
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.sc-days-pill {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--sc-accent-soft);
+  border: 1px solid var(--sc-accent-bd);
+  color: var(--sc-accent);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sc-days-pill:hover { border-color: var(--sc-accent); }
 .sc-net-stat {
   flex: 0 0 auto;
   font-size: 11px;
@@ -1171,7 +1261,217 @@ html[data-dsh-theme="light"] .sc-btn.sc-btn-primary.on { background: var(--sc-ac
   transform-origin: top right;
   animation: sc-pop-in 150ms var(--sc-ease-pop);
 }
-.sc-opts-title { font-size: 10.5px; font-weight: 600; color: var(--sc-ink-3); margin-bottom: 5px; }
+.sc-opts-title { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 10.5px; font-weight: 600; color: var(--sc-ink-3); margin-bottom: 5px; }
+.sc-opts-title-sub { font-weight: 500; font-size: 10px; opacity: .82; }
+.sc-dow-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 6px; }
+.sc-dow-btn { height: 26px; border-radius: 6px; border: 1px solid var(--sc-rule-mid); background: var(--sc-pill-bg); color: var(--sc-ink-3); font-size: 11px; font-weight: 600; cursor: pointer; padding: 0; }
+.sc-dow-btn:hover:not(:disabled) { background: var(--sc-pill-hover); color: var(--sc-ink-1); }
+.sc-dow-btn.on { background: var(--sc-accent-soft); border-color: var(--sc-accent-bd); color: var(--sc-accent); }
+.sc-dow-btn:disabled { opacity: .45; cursor: not-allowed; }
+.sc-dow-presets { display: flex; gap: 6px; }
+.sc-dow-preset { flex: 1 1 0; height: 24px; border-radius: 6px; border: 1px solid var(--sc-rule-mid); background: var(--sc-pill-bg); color: var(--sc-ink-2); font-size: 10.5px; font-weight: 600; cursor: pointer; padding: 0 6px; white-space: nowrap; }
+.sc-dow-preset:hover { background: var(--sc-pill-hover); color: var(--sc-ink-1); }
+.sc-dow-preset.on { border-color: var(--sc-accent-bd); color: var(--sc-accent); background: var(--sc-accent-soft); }
+.sc-mini-wd.is-hidden-dow { opacity: .42; text-decoration: line-through; }
+.sc-day-temp-row { padding: 0 9px 5px; display: flex; align-items: center; }
+.sc-temp-tag {
+  flex: 0 0 auto; align-self: center; font-size: 9.5px; font-weight: 600; color: var(--sc-warn);
+  background: rgba(245, 158, 11, .14); border: 1px dashed rgba(245, 158, 11, .45);
+  border-radius: 4px; padding: 0 5px; height: 17px; line-height: 15px;
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
+}
+.sc-temp-x { border: none; background: transparent; color: inherit; cursor: pointer; padding: 0; font-weight: 700; font-size: 11px; line-height: 1; }
+.sc-temp-x:hover { opacity: .72; }
+
+/* ─── Transposed Split-Table + Synchronized Horizontal Waterfall View ─── */
+.sc-tp-shell {
+  position: relative; flex: 1 1 auto; min-height: 0; min-width: 0;
+  display: flex; flex-direction: column; overflow: hidden; contain: layout style;
+  --sc-tp-cols: 360px minmax(0, 1fr); --sc-tp-hrs: 12;
+}
+.sc-tp-scroll {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  display: flex; flex-direction: column; padding-bottom: 28px; position: relative;
+}
+.sc-tp-scroll > * { flex: 0 0 auto; }
+.sc-tp-veil-layer { position: absolute; top: 34px; left: 0; right: 0; bottom: 0; z-index: 12; pointer-events: none; overflow: hidden; }
+.sc-tp-veil-slice { position: absolute; left: 0; overflow: hidden; background: var(--sc-main-bg); will-change: clip-path, opacity; }
+.sc-tp-veil-inner { display: flex; flex-direction: column; will-change: transform; }
+.sc-tp-veil-inner > * { flex: 0 0 auto; }
+.sc-tp-head {
+  position: sticky; top: 0; z-index: 16; display: grid; grid-template-columns: var(--sc-tp-cols);
+  background: var(--sc-head-bg); border-bottom: 1px solid var(--sc-rule-mid); height: 34px;
+}
+.sc-tp-th-left {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px 0 12px;
+  border-right: 1px solid var(--sc-rule-mid); font-size: 11px; font-weight: 600; color: var(--sc-ink-3);
+  position: relative; user-select: none; min-width: 0;
+}
+.sc-tp-th-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-tp-batch-btn {
+  flex: 0 0 auto; border: 1px solid var(--sc-rule-mid); background: var(--sc-pill-bg); color: var(--sc-ink-2);
+  border-radius: 5px; height: 21px; padding: 0 7px; font-size: 10.5px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.sc-tp-batch-btn:hover { background: var(--sc-pill-hover); color: var(--sc-ink-1); }
+.sc-tp-batch-btn.on { background: var(--sc-accent-soft); border-color: var(--sc-accent-bd); color: var(--sc-accent); }
+.sc-tp-resize-handle { position: absolute; top: 0; bottom: 0; right: -3px; width: 6px; cursor: col-resize; z-index: 20; }
+.sc-tp-resize-handle:hover, .sc-tp-resize-handle.is-dragging { background: var(--sc-accent-bd); }
+.sc-tp-th-hours { position: relative; display: grid; height: 100%; }
+.sc-tp-hcell {
+  border-right: 1px solid var(--sc-rule-soft); padding: 9px 0 0 5px;
+  font-family: var(--sc-font-mono); font-size: 10px; color: var(--sc-ink-3); font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden;
+}
+.sc-tp-hcell:last-child { border-right: none; }
+.sc-tp-now-head {
+  position: absolute; bottom: 2px; transform: translateX(-50%);
+  background: var(--sc-red); color: #fff; font-family: var(--sc-font-mono);
+  font-size: 9.5px; font-weight: 700; padding: 1px 4px; border-radius: 4px; z-index: 4; pointer-events: none;
+}
+.sc-tp-body { display: flex; flex-direction: column; }
+.sc-tp-body > * { flex: 0 0 auto; }
+.sc-tp-day-group, .sc-tp-blk-group { contain: layout style; }
+.sc-tp-children.is-collapsed { display: none; }
+
+.sc-tp-day-head {
+  display: grid; grid-template-columns: var(--sc-tp-cols);
+  border-bottom: 1px solid var(--sc-rule-mid); background: var(--sc-panel-bg);
+  min-height: 36px; position: relative; transition: background-color 140ms ease;
+}
+.sc-tp-day-head.is-weekend { background: var(--sc-weekend-bg); }
+.sc-tp-day-head.is-today { background: var(--sc-today-bg); }
+.sc-tp-day-head.is-focused { background: var(--sc-focus-bg); }
+.sc-tp-day-head.is-focused .sc-tp-day-left { box-shadow: inset 3px 0 0 var(--sc-accent); }
+.sc-tp-day-left {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 0 12px; border-right: 1px solid var(--sc-rule-mid); cursor: pointer; min-width: 0;
+  transition: background-color 110ms ease;
+}
+.sc-tp-day-left:hover { background: var(--sc-hover); }
+.sc-tp-day-id { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.sc-tp-day-wd { font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.sc-tp-day-head.is-today .sc-tp-day-wd { color: var(--sc-accent); }
+.sc-tp-day-md { font-family: var(--sc-font-mono); font-size: 11px; color: var(--sc-ink-3); font-variant-numeric: tabular-nums; }
+.sc-tp-day-right-meta { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+.sc-tp-day-collapsed-tag { font-size: 9.5px; font-weight: 600; padding: 1px 5px; border-radius: 4px; background: var(--sc-pill-bg); color: var(--sc-ink-3); display: none; }
+.sc-tp-day-group.is-day-collapsed .sc-tp-day-collapsed-tag { display: inline-flex; }
+.sc-tp-day-stat { font-family: var(--sc-font-mono); font-size: 10.5px; font-weight: 600; color: var(--sc-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.sc-tp-day-right {
+  position: relative; cursor: default; overflow: hidden; transition: background-color 110ms ease;
+  background-image:
+    linear-gradient(to left, var(--sc-rule-soft) 1px, transparent 1px),
+    linear-gradient(to right, transparent calc(50% - 0.5px), var(--sc-grid-half) calc(50% - 0.5px), var(--sc-grid-half) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  background-size: calc(100% / var(--sc-tp-hrs, 12)) 100%;
+  background-repeat: repeat-x;
+}
+.sc-tp-day-right.has-hit { cursor: pointer; }
+.sc-tp-day-summary-seg {
+  position: absolute; top: 50%; transform: translateY(-50%); height: 20px; border-radius: 5px;
+  background: var(--sc-ev-bar); opacity: .34; pointer-events: none; min-width: 5px; transition: opacity 150ms ease;
+}
+.sc-tp-day-group.is-day-collapsed .sc-tp-day-right:hover .sc-tp-day-summary-seg { opacity: .48; }
+.sc-tp-day-dur-lbl {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  font-family: var(--sc-font-mono); font-size: 10px; color: var(--sc-ink-3);
+  font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; z-index: 5; transition: opacity 150ms ease;
+}
+.sc-tp-day-group:not(.is-day-collapsed) > .sc-tp-day-head .sc-tp-day-summary-seg,
+.sc-tp-day-group:not(.is-day-collapsed) > .sc-tp-day-head .sc-tp-day-dur-lbl,
+.sc-tp-day-group:not(.is-day-collapsed) > .sc-tp-day-head .sc-tp-scrub-line { opacity: 0; pointer-events: none; }
+.sc-tp-day-group:not(.is-day-collapsed) > .sc-tp-day-head .sc-tp-day-right { cursor: pointer; }
+.sc-tp-day-group:not(.is-day-collapsed) > .sc-tp-day-head .sc-tp-day-right:hover { background-color: var(--sc-hover); }
+.sc-tp-scrub-line { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--sc-accent); z-index: 8; pointer-events: none; display: none; }
+
+.sc-tp-row { display: grid; grid-template-columns: var(--sc-tp-cols); border-bottom: 1px solid var(--sc-rule-soft); min-height: 33px; transition: background-color 110ms ease; }
+.sc-tp-row:hover { background: var(--sc-bg-row-hl); }
+.sc-tp-row.is-empty:hover { background: transparent; }
+.sc-tp-row.is-selected { background: var(--sc-accent-soft); }
+.sc-tp-row.is-scrub-hl { background: var(--sc-scrub-hl-bg); box-shadow: inset 3px 0 0 var(--sc-ev-bar, var(--sc-accent)); }
+.sc-tp-row.is-msg { min-height: 27px; background: rgba(128, 128, 144, .028); }
+.sc-tp-row.is-msg:hover { background: var(--sc-bg-row-hl); }
+.sc-tp-row.is-msg.is-selected { background: var(--sc-accent-soft); }
+.sc-tp-row.is-msg.is-scrub-hl { background: var(--sc-scrub-hl-bg); box-shadow: inset 3px 0 0 var(--sc-ev-bar, var(--sc-accent)); }
+.sc-tp-row.is-match { background: var(--sc-match-bg); }
+
+.sc-tp-cell-left { display: flex; align-items: center; gap: 7px; padding: 0 10px 0 12px; border-right: 1px solid var(--sc-rule-mid); min-width: 0; overflow: hidden; cursor: pointer; }
+.sc-tp-cell-left.is-empty { color: var(--sc-ink-3); font-size: 11px; cursor: default; }
+.sc-tp-row.is-msg .sc-tp-cell-left { padding-left: 26px; }
+.sc-tp-ws-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--sc-ev-bar); flex: 0 0 7px; }
+.sc-tp-msg-idx { font-family: var(--sc-font-mono); font-size: 10px; font-weight: 600; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.sc-tp-row-time { font-family: var(--sc-font-mono); font-size: 10.5px; color: var(--sc-ink-3); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
+.sc-tp-row-mid { flex: 1 1 auto; min-width: 0; position: relative; display: flex; align-items: center; height: 100%; }
+.sc-tp-row-title { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 500; color: var(--sc-ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 150ms ease; }
+.sc-tp-row-exp-meta {
+  position: absolute; top: 0; bottom: 0; left: -5px; right: 0; display: flex; align-items: center; gap: 6px;
+  font-family: var(--sc-font-mono); font-size: 10.5px; color: var(--sc-ink-3); font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity 150ms ease;
+}
+.sc-tp-row-exp-dur { font-weight: 600; color: var(--sc-ink-2); padding: 0 5px; height: 16px; line-height: 16px; border-radius: 4px; background: var(--sc-pill-bg); border: 1px solid var(--sc-rule-soft); }
+.sc-tp-row.is-blk-expanded .sc-tp-row-title { opacity: 0; pointer-events: none; }
+.sc-tp-row.is-blk-expanded .sc-tp-row-exp-meta { opacity: 1; }
+.sc-tp-row.is-blk-expanded .sc-tp-bar,
+.sc-tp-row.is-blk-expanded .sc-tp-scrub-line { opacity: 0; pointer-events: none; }
+.sc-tp-row.is-blk-expanded .sc-tp-cell-right { cursor: pointer; }
+.sc-tp-row.is-msg .sc-tp-row-title { font-size: 11.5px; font-weight: 400; color: var(--sc-ink-2); }
+.sc-tp-row-ws { font-size: 10.5px; font-weight: 600; color: var(--sc-ev-text, var(--sc-ev-bar)); flex: 0 0 auto; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-tp-count-pill {
+  border: 1px solid var(--sc-rule-soft); background: var(--sc-pill-bg); color: var(--sc-ink-2);
+  font-family: var(--sc-font-mono); font-size: 9.5px; font-weight: 600; padding: 0 6px; height: 17px; line-height: 15px;
+  border-radius: 99px; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 3px;
+}
+.sc-tp-cell-left:hover .sc-tp-count-pill,
+.sc-tp-row.is-blk-expanded .sc-tp-count-pill { background: var(--sc-accent-soft); border-color: var(--sc-accent-bd); color: var(--sc-accent); }
+.sc-tp-count-pill.is-hidden-opt { display: none; }
+.sc-tp-row.is-blk-expanded .sc-tp-count-pill.is-hidden-opt { display: inline-flex; }
+.sc-tp-count-chev { display: inline-block; font-size: 8.5px; transition: transform 180ms var(--sc-spring); }
+.sc-tp-row.is-blk-expanded .sc-tp-count-chev { transform: rotate(180deg); }
+
+.sc-tp-cell-right {
+  position: relative; overflow: hidden; cursor: default;
+  background-image:
+    linear-gradient(to left, var(--sc-rule-soft) 1px, transparent 1px),
+    linear-gradient(to right, transparent calc(50% - 0.5px), var(--sc-grid-half) calc(50% - 0.5px), var(--sc-grid-half) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  background-size: calc(100% / var(--sc-tp-hrs, 12)) 100%;
+  background-repeat: repeat-x;
+}
+.sc-tp-cell-right.has-hit { cursor: pointer; }
+.sc-tp-now-v { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--sc-red); z-index: 6; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .sc-tp-day-summary-seg, .sc-tp-day-dur-lbl, .sc-tp-row-title, .sc-tp-row-exp-meta, .sc-tp-count-chev, .sc-tp-bar, .sc-tp-msg-span {
+    transition: none !important;
+  }
+}
+
+.sc-tp-bar, .sc-tp-msg-span {
+  position: absolute; top: 50%; transform: translateY(-50%); height: 9px; z-index: 4;
+  border-radius: 99px; cursor: pointer; background: var(--sc-ev-bar); opacity: .85; min-width: 8px;
+  transition: opacity 150ms ease, box-shadow 120ms ease;
+}
+.sc-tp-bar::before, .sc-tp-msg-span::before { content: ""; position: absolute; inset: -6px -3px; }
+.sc-tp-bar:hover, .sc-tp-msg-span:hover,
+.sc-tp-row.is-selected .sc-tp-bar, .sc-tp-row.is-scrub-hl .sc-tp-bar,
+.sc-tp-row.is-msg.is-selected .sc-tp-msg-span, .sc-tp-row.is-msg.is-scrub-hl .sc-tp-msg-span {
+  opacity: 1; box-shadow: 0 0 0 2px color-mix(in srgb, var(--sc-ev-bar) 36%, transparent);
+}
+
+.sc-scrub-tip {
+  position: absolute; z-index: 75; max-width: 360px; min-width: 230px; padding: 9px 11px;
+  border-radius: 10px; background: var(--sc-panel-solid); border: 1px solid var(--sc-rule-mid);
+  box-shadow: var(--sc-shadow-pop); pointer-events: none; display: none;
+}
+.sc-scrub-tip.is-show { display: block; }
+.sc-scrub-tip-head { font-family: var(--sc-font-mono); font-size: 10.5px; font-weight: 700; color: var(--sc-ink-2); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 10px; }
+.sc-scrub-tip-cnt { color: var(--sc-accent); white-space: nowrap; }
+.sc-scrub-tip-list { display: flex; flex-direction: column; gap: 7px; }
+.sc-scrub-tip-item { display: flex; align-items: flex-start; gap: 7px; }
+.sc-scrub-tip-dot { width: 7px; height: 7px; border-radius: 99px; margin-top: 5px; flex: 0 0 7px; }
+.sc-scrub-tip-body { min-width: 0; flex: 1 1 auto; }
+.sc-scrub-tip-meta { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--sc-ink-3); font-family: var(--sc-font-mono); margin-bottom: 1px; flex-wrap: wrap; }
+.sc-scrub-tip-ws { font-family: inherit; font-weight: 700; }
+.sc-scrub-tip-gap { font-size: 9px; padding: 0 4px; border-radius: 3px; background: var(--sc-pill-bg); color: var(--sc-ink-3); }
+.sc-scrub-tip-title { font-size: 12px; font-weight: 500; color: var(--sc-ink-1); line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sc-scrub-tip-hint { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--sc-rule-soft); font-size: 10px; color: var(--sc-ink-3); }
 .sc-opts-check {
   display: flex;
   align-items: center;
@@ -2082,15 +2382,24 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
   const DAY_MS = 86400000;
 
   const WS_SWATCHES = [
-    { key: 'teal', zh: '黛青', en: 'Teal' },
-    { key: 'ochre', zh: '赭沙', en: 'Ochre' },
-    { key: 'indigo', zh: '靛灰', en: 'Indigo' },
-    { key: 'terracotta', zh: '陶红', en: 'Terracotta' },
-    { key: 'moss', zh: '苔绿', en: 'Moss' },
-    { key: 'plum', zh: '藕紫', en: 'Plum' },
-    { key: 'umber', zh: '栗褐', en: 'Umber' },
-    { key: 'steel', zh: '烟蓝', en: 'Steel' },
+    { key: 'teal', zh: '松绿', en: 'Teal', dark: '#5da89a', light: '#2d7d70' },
+    { key: 'ochre', zh: '暖赭', en: 'Ochre', dark: '#d49c54', light: '#a86c1c' },
+    { key: 'indigo', zh: '青黛', en: 'Indigo', dark: '#7c92e6', light: '#465cc2' },
+    { key: 'terracotta', zh: '赤陶', en: 'Terracotta', dark: '#d47b66', light: '#b54d38' },
+    { key: 'moss', zh: '苔绿', en: 'Moss', dark: '#84b36d', light: '#4d8038' },
+    { key: 'plum', zh: '绛紫', en: 'Plum', dark: '#b482cc', light: '#824d9e' },
+    { key: 'umber', zh: '茶褐', en: 'Umber', dark: '#b38e72', light: '#855e42' },
+    { key: 'steel', zh: '铅蓝', en: 'Steel', dark: '#7ba3c4', light: '#3f6f96' },
+    { key: 'coral', zh: '珊瑚', en: 'Coral', dark: '#db7485', light: '#b84458' },
+    { key: 'jade', zh: '翡翠', en: 'Jade', dark: '#54b080', light: '#247d50' },
+    { key: 'cyan', zh: '沧青', en: 'Cyan', dark: '#54aac2', light: '#1e7a94' },
+    { key: 'violet', zh: '堇紫', en: 'Violet', dark: '#9982e0', light: '#664cb8' },
+    { key: 'amber', zh: '琥珀', en: 'Amber', dark: '#cbb34c', light: '#8f7614' },
+    { key: 'rose', zh: '蔷薇', en: 'Rose', dark: '#cf7ba8', light: '#9c4876' },
+    { key: 'olive', zh: '橄榄', en: 'Olive', dark: '#9fb255', light: '#687a20' },
+    { key: 'slate', zh: '石板', en: 'Slate', dark: '#909ba8', light: '#5a6573' },
   ];
+  const WS_SWATCH_BY_KEY = new Map(WS_SWATCHES.map((x) => [x.key, x]));
 
   const I18N = {
     zh: {
@@ -2107,6 +2416,34 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       spanDay: '日',
       span3Day: '三天',
       spanWeek: '周',
+      layoutToTransposed: '切换为转置视图（日期按行、时间按列）',
+      layoutToVertical: '切换为标准纵列视图（日期按列、时间按行）',
+      weekDaysPill: (n) => `${n}天`,
+      weekDaysPillWithTemp: (n) => `${n}天 · 含临时`,
+      weekDaysPillTitle: '周视图已隐藏部分星期，点击打开选项调整',
+      optionsWeekdaysTitle: '周视图显示星期',
+      optionsWeekdaysCount: (n) => `已选 ${n}/7 天`,
+      optionsWeekdaysOnlyWeek: '仅周视图生效',
+      presetWorkweek: '工作日 (5天)',
+      presetFullWeek: '整周 (7天)',
+      keepAtLeastOneWeekday: '至少保留 1 天',
+      tempRevealedTag: '临时显示',
+      tempRehideTitle: '立即恢复隐藏',
+      tpHeaderTitle: '会话与消息',
+      tpExpandAllMsgs: '展开全部消息',
+      tpCollapseAllMsgs: '收起全部消息',
+      tpResizeTitle: '拖拽调整左侧列表宽度',
+      tpDayCollapsedTag: '已折叠',
+      tpDayBlocksCount: (n) => `${n}块`,
+      tpDayEmpty: '当日无会话记录',
+      tpToggleDayTitle: '点击折叠/展开当日会话',
+      tpToggleBlockTitle: '点击展开/折叠块内消息（双击打开对话）',
+      tpOpenSingleBlockTitle: '点击查看详情（双击打开对话）',
+      tpScrubActiveMsgs: (n) => `${n} 条活跃消息`,
+      tpScrubGapTag: '间隙归属',
+      tpScrubHintSingle: '点击展开并高亮此消息行',
+      tpScrubHintMulti: (n) => `点击展开并高亮全部 ${n} 条并行消息`,
+      tpScrubBlockScope: (ws) => `${ws}（块内）`,
       netLabel: '净投入',
       netTooltip: (raw, ov) => `含并行累计 ${raw}${ov ? `（并行重叠 ${ov}）` : ''}`,
       searchPlaceholder: '搜索消息 / 会话 / 工作区…',
@@ -2209,7 +2546,10 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       internalCardDesc: '自动识别其他插件（如 dsh-pinocchio）产生的 internal-workspace/* 目录，默认隐藏；SQLite 派生索引位于独立数据目录。',
       cacheStatLine: (s, t) => `当前 SQLite 索引（schedule-index.db）：${s} 个会话 · ${t} 条规范轮次 · 0 Token`,
       done: '完成',
-      customColorTitle: '自定义工作区颜色',
+      customColorTitle: '切换工作区颜色',
+      customColorPickTitle: '打开系统取色器选择自定义颜色',
+      customColorHexAria: '输入十六进制颜色值',
+      resetDefaultColor: '恢复默认',
       inFlightReply: '正在处理中…',
     },
     en: {
@@ -2226,6 +2566,34 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       spanDay: 'Day',
       span3Day: '3 Days',
       spanWeek: 'Week',
+      layoutToTransposed: 'Switch to transposed view (dates as rows, time as columns)',
+      layoutToVertical: 'Switch to standard vertical view (dates as columns, time as rows)',
+      weekDaysPill: (n) => `${n}d`,
+      weekDaysPillWithTemp: (n) => `${n}d · temp`,
+      weekDaysPillTitle: 'Some weekdays are hidden in Week view — click to configure',
+      optionsWeekdaysTitle: 'Week View Days',
+      optionsWeekdaysCount: (n) => `${n}/7 days`,
+      optionsWeekdaysOnlyWeek: 'Week view only',
+      presetWorkweek: 'Workweek (5d)',
+      presetFullWeek: 'Full week (7d)',
+      keepAtLeastOneWeekday: 'Keep at least 1 day visible',
+      tempRevealedTag: 'Temp',
+      tempRehideTitle: 'Hide again immediately',
+      tpHeaderTitle: 'Sessions & Messages',
+      tpExpandAllMsgs: 'Expand all',
+      tpCollapseAllMsgs: 'Collapse all',
+      tpResizeTitle: 'Drag to resize left table',
+      tpDayCollapsedTag: 'Folded',
+      tpDayBlocksCount: (n) => `${n} blk`,
+      tpDayEmpty: 'No sessions on this day',
+      tpToggleDayTitle: 'Click to collapse/expand day',
+      tpToggleBlockTitle: 'Click to expand/collapse messages (double-click to open chat)',
+      tpOpenSingleBlockTitle: 'Click to inspect details (double-click to open chat)',
+      tpScrubActiveMsgs: (n) => `${n} active`,
+      tpScrubGapTag: 'Gap',
+      tpScrubHintSingle: 'Click to expand & highlight this message',
+      tpScrubHintMulti: (n) => `Click to expand & highlight all ${n} parallel messages`,
+      tpScrubBlockScope: (ws) => `${ws} (block)`,
       netLabel: 'Net',
       netTooltip: (raw, ov) => `Cumulative ${raw}${ov ? ` (parallel overlap ${ov})` : ''}`,
       searchPlaceholder: 'Search messages / sessions / workspaces…',
@@ -2328,7 +2696,10 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       internalCardDesc: 'Automatically detects internal-workspace/* directories from other plugins; SQLite index is stored in an isolated data directory.',
       cacheStatLine: (s, t) => `SQLite index (schedule-index.db): ${s} sessions · ${t} canonical turns · 0 Token`,
       done: 'Done',
-      customColorTitle: 'Customize workspace color',
+      customColorTitle: 'Pick workspace color',
+      customColorPickTitle: 'Pick custom color',
+      customColorHexAria: 'Hex color code',
+      resetDefaultColor: 'Reset default',
       inFlightReply: 'Working…',
     },
   };
@@ -2360,6 +2731,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       eyeOff: `<path d="M3 3l18 18M10.6 10.6a2.5 2.5 0 0 0 3.5 3.5M9.9 5.2A9.8 9.8 0 0 1 12 5c5 0 8.8 3.5 10 7a11.3 11.3 0 0 1-3.2 4.4M6.5 6.8A11.4 11.4 0 0 0 2 12c1.2 3.5 5 7 10 7 1.4 0 2.7-.3 3.9-.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`,
       refresh: `<path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5M20 4v4.5h-4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>`,
       close: `<path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>`,
+      transpose: `<rect x="3.5" y="4" width="17" height="16" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 4v16M12.5 9h5M12.5 13h3.5M12.5 17h4.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>`,
     };
     return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${p[name] || ''}</svg>`;
   }
@@ -2633,6 +3005,22 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
           { seq: 524, turn: 2, date: '2026-12-14', s: '16:28', e: '17:05', triggerKind: 'human', userText: '加一个可视化调试面板，在地图上实时标出每个居民下一段行程', replyPreview: '新增 F8 调试叠层显示居民目标地块与剩余步行时间。', files: ['src/npc/routine-debug.ts'] },
         ],
       },
+      // 14b. Saturday 2026-12-19 (current week weekend — demonstrates Week-view hidden weekday temporary reveal!)
+      {
+        id: 'sess-cal-sat',
+        workspaceId: 'ws-cal',
+        title: '周六社区反馈整理与转置视图边界核对',
+        running: false,
+        archived: false,
+        isSidechat: false,
+        isSubagent: false,
+        forkInfo: null,
+        sharedForkCount: 0,
+        turns: [
+          { seq: 560, turn: 1, date: '2026-12-19', s: '10:30', e: '11:02', triggerKind: 'human', userText: '整理工作日 5 天视图下点击月历周末或滚到非空周末时的临时显示逻辑', replyPreview: '确认临时显示仅保留在内存态，切换周或点 × 立即恢复隐藏，不改写本地设置。', files: ['src/shared/schedule-model.ts'] },
+          { seq: 564, turn: 2, date: '2026-12-19', s: '11:08', e: '11:36', triggerKind: 'human', userText: '验证转置视图折叠/展开对称热区与块内消息扫视手感', replyPreview: '已统一 9px 胶囊条与折叠显条/展开藏条对称交互。', files: ['src/client/ScheduleTransposedView.tsx'] },
+        ],
+      },
       // 15. Earlier December & Late November sessions (for Week view & Cross-Month Mini-Month navigation!)
       {
         id: 'sess-novel-12',
@@ -2733,10 +3121,116 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
     return WS_SWATCHES[(h >>> 0) % WS_SWATCHES.length].key;
   }
-  function resolveWsSwatch(ws, wsColorMap) {
-    const chosen = wsColorMap[ws.id] || wsColorMap[ws.path];
-    if (chosen && WS_SWATCHES.some((x) => x.key === chosen)) return chosen;
-    return defaultSwatchForKey(ws.path || ws.id);
+  function assignCollisionFreeSwatches(workspaces) {
+    const out = new Map();
+    const sorted = (workspaces || []).filter((w) => w && w.id).slice().sort((a, b) => {
+      const aTs = Number.isFinite(Number(a.createdAt)) && Number(a.createdAt) > 0 ? Number(a.createdAt) : Infinity;
+      const bTs = Number.isFinite(Number(b.createdAt)) && Number(b.createdAt) > 0 ? Number(b.createdAt) : Infinity;
+      if (aTs !== bTs) return aTs - bTs;
+      const aKey = String(a.path || a.id).trim().toLowerCase();
+      const bKey = String(b.path || b.id).trim().toLowerCase();
+      if (aKey !== bKey) return aKey < bKey ? -1 : 1;
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    });
+    for (let i = 0; i < sorted.length; i++) out.set(sorted[i].id, WS_SWATCHES[i % WS_SWATCHES.length].key);
+    return out;
+  }
+  function normalizeCustomHexColor(raw) {
+    if (typeof raw !== 'string') return null;
+    const low = raw.trim().toLowerCase();
+    const hex = low.startsWith('#') ? low.slice(1) : low;
+    if (/^[0-9a-f]{6}$/.test(hex)) return `#${hex}`;
+    if (/^[0-9a-f]{3}$/.test(hex)) return `#${hex[0]}${hex[0]}${hex[1]}${hex[1]}${hex[2]}${hex[2]}`;
+    return null;
+  }
+  function normalizeWsColorValue(raw) {
+    if (typeof raw !== 'string') return null;
+    const low = raw.trim().toLowerCase();
+    if (WS_SWATCH_BY_KEY.has(low)) return low;
+    return normalizeCustomHexColor(low);
+  }
+  function clampCustomTextColorForTheme(hex, theme) {
+    const n = parseInt(hex.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const lin = (c) => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; };
+    const relLum = (rr, gg, bb) => 0.2126 * lin(rr) + 0.7152 * lin(gg) + 0.0722 * lin(bb);
+    const lum = relLum(r, g, b);
+    const needLift = theme !== 'light' && lum < 0.14;
+    const needDrop = theme === 'light' && lum > 0.62;
+    if (!needLift && !needDrop) return hex;
+    const rn = r / 255, gn = g / 255, bn = b / 255;
+    const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+    let h = 0, s = 0, l = (max + min) / 2;
+    if (max !== min) {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+      else if (max === gn) h = (bn - rn) / d + 2;
+      else h = (rn - gn) / d + 4;
+      h /= 6;
+    }
+    const h2r = (p, q, t) => {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
+    const toRgb = (ll) => {
+      if (s === 0) { const v = ll * 255; return [v, v, v]; }
+      const q = ll < 0.5 ? ll * (1 + s) : ll + s - ll * s;
+      const p = 2 * ll - q;
+      return [h2r(p, q, h + 1 / 3) * 255, h2r(p, q, h) * 255, h2r(p, q, h - 1 / 3) * 255];
+    };
+    let best;
+    if (needLift) {
+      let lo = l, hi = 0.92;
+      best = toRgb(hi);
+      for (let i = 0; i < 10; i++) {
+        const mid = (lo + hi) / 2;
+        const rgb = toRgb(mid);
+        if (relLum(rgb[0], rgb[1], rgb[2]) >= 0.22) { best = rgb; hi = mid; }
+        else lo = mid;
+      }
+    } else {
+      let lo = 0.12, hi = l;
+      best = toRgb(lo);
+      for (let i = 0; i < 10; i++) {
+        const mid = (lo + hi) / 2;
+        const rgb = toRgb(mid);
+        if (relLum(rgb[0], rgb[1], rgb[2]) <= 0.26) { best = rgb; lo = mid; }
+        else hi = mid;
+      }
+    }
+    const toH = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+    return `#${toH(best[0])}${toH(best[1])}${toH(best[2])}`;
+  }
+  function resolveWsDefaultSwatch(ws) {
+    if (ws && ws.defaultSwatch && WS_SWATCH_BY_KEY.has(ws.defaultSwatch)) return ws.defaultSwatch;
+    return defaultSwatchForKey((ws && (ws.path || ws.id)) || '');
+  }
+  function resolveWsColorCss(ws, wsColorMap, theme = S.theme) {
+    const raw = ws && wsColorMap ? (wsColorMap[ws.id] ?? wsColorMap[ws.path]) : null;
+    const override = normalizeWsColorValue(raw);
+    const value = override || resolveWsDefaultSwatch(ws);
+    const isOverridden = override !== null;
+    if (WS_SWATCH_BY_KEY.has(value)) {
+      const def = WS_SWATCH_BY_KEY.get(value);
+      const barCss = `var(--sc-ws-${value})`;
+      return { value, isCustom: false, isOverridden, barCss, bgCss: `var(--sc-ws-${value}-bg)`, textCss: barCss, hexPreview: theme === 'light' ? def.light : def.dark };
+    }
+    const n = parseInt(value.slice(1), 16);
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return {
+      value,
+      isCustom: true,
+      isOverridden,
+      barCss: value,
+      bgCss: `rgba(${r}, ${g}, ${b}, ${theme === 'light' ? 0.12 : 0.2})`,
+      textCss: clampCustomTextColorForTheme(value, theme),
+      hexPreview: value,
+    };
   }
   function parseIsoUtc(iso) {
     const [y, m, d] = iso.split('-').map(Number);
@@ -2751,15 +3245,84 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     const k = Math.ceil(diffDaysIso(iso, today) / 3) || 0;
     return shiftIsoDate(today, k * 3);
   }
-  function getVisibleDates(anchor, span, today) {
+  function getMondayIso(iso) {
+    const dow = (new Date(parseIsoUtc(iso)).getUTCDay() + 6) % 7;
+    return shiftIsoDate(iso, -dow);
+  }
+  function getVisibleDates(anchor, span, today, weekOpts) {
     if (span === 'day') return [anchor];
     if (span === 'week') {
-      const dow = (new Date(parseIsoUtc(anchor)).getUTCDay() + 6) % 7;
-      const mon = shiftIsoDate(anchor, -dow);
-      return Array.from({ length: 7 }, (_, i) => shiftIsoDate(mon, i));
+      const mon = getMondayIso(anchor);
+      const full = Array.from({ length: 7 }, (_, i) => shiftIsoDate(mon, i));
+      const hidden = weekOpts && Array.isArray(weekOpts.hiddenWeekdays) ? new Set(weekOpts.hiddenWeekdays) : null;
+      if (!hidden || hidden.size === 0) return full;
+      const temp = weekOpts && Array.isArray(weekOpts.tempRevealedDates) ? new Set(weekOpts.tempRevealedDates) : null;
+      const filtered = full.filter((iso) => {
+        if (temp && temp.has(iso)) return true;
+        return !hidden.has(new Date(parseIsoUtc(iso)).getUTCDay());
+      });
+      return filtered.length > 0 ? filtered : full;
     }
     const end = get3DayBucketEnd(anchor, today);
     return [shiftIsoDate(end, -2), shiftIsoDate(end, -1), end];
+  }
+  function findNearestVisibleDate(targetIso, visDates) {
+    if (!visDates || !visDates.length) return targetIso;
+    if (visDates.includes(targetIso)) return targetIso;
+    let best = visDates[0], bestDist = Math.abs(diffDaysIso(best, targetIso));
+    for (let i = 1; i < visDates.length; i++) {
+      const d = Math.abs(diffDaysIso(visDates[i], targetIso));
+      if (d < bestDist) { bestDist = d; best = visDates[i]; }
+    }
+    return best;
+  }
+  function computeMergedStretches(dayBlocks, startBound, endBound) {
+    const ivs = [];
+    for (const b of dayBlocks) {
+      if (b.endMin <= startBound || b.startMin >= endBound) continue;
+      const s = Math.max(startBound, b.startMin), e = Math.min(endBound, b.endMin);
+      if (e > s) ivs.push([s, e]);
+    }
+    if (!ivs.length) return [];
+    ivs.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const out = [{ startMin: ivs[0][0], endMin: ivs[0][1] }];
+    for (let i = 1; i < ivs.length; i++) {
+      const last = out[out.length - 1];
+      if (ivs[i][0] <= last.endMin) last.endMin = Math.max(last.endMin, ivs[i][1]);
+      else out.push({ startMin: ivs[i][0], endMin: ivs[i][1] });
+    }
+    return out;
+  }
+  function resolveActiveMessagesAt(blocks, hoverMin, tolMin, windowBounds) {
+    const safeTol = Math.max(0, Number(tolMin) || 0);
+    const hits = [];
+    for (const b of blocks) {
+      if (windowBounds && (b.endMin <= windowBounds.startMin || b.startMin >= windowBounds.endMin)) continue;
+      const visStart = windowBounds ? Math.max(windowBounds.startMin, b.startMin) : b.startMin;
+      const visEnd = windowBounds ? Math.min(windowBounds.endMin, b.endMin) : b.endMin;
+      if (visStart - safeTol > hoverMin || visEnd + safeTol < hoverMin) continue;
+      const msgs = b.messages && b.messages.length ? b.messages : [{ seq: b.startSeq || 1, startMin: b.startMin, endMin: b.endMin, text: b.title }];
+      const exact = [];
+      for (let i = 0; i < msgs.length; i++) {
+        const m = msgs[i];
+        const ms = m.startMin, me = Math.max(m.endMin || m.startMin + 5, m.startMin + 2);
+        if (ms - safeTol <= hoverMin && me + safeTol >= hoverMin) {
+          exact.push({ block: b, msg: m, msgIdx: i + 1, viaGap: false });
+        }
+      }
+      if (exact.length) {
+        hits.push(...exact);
+      } else {
+        let chosen = 0;
+        for (let i = 0; i < msgs.length; i++) {
+          if (msgs[i].startMin <= hoverMin) chosen = i;
+          else break;
+        }
+        hits.push({ block: b, msg: msgs[chosen], msgIdx: chosen + 1, viaGap: true });
+      }
+    }
+    hits.sort((a, b) => a.msg.startMin - b.msg.startMin || a.block.startMin - b.block.startMin || a.msgIdx - b.msgIdx);
+    return hits;
   }
   function getMonthGridDates(year, month0) {
     const firstUtc = Date.UTC(year, month0, 1);
@@ -2837,12 +3400,18 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
   }
 
   function buildAllBlocks(data, hostSettings, ui) {
-    const activeWorkspaces = data.workspaces.filter((ws) => {
+    const defaultSwatchById = assignCollisionFreeSwatches(data.workspaces);
+    const allWithDefaults = data.workspaces.map((ws) => ({
+      ...ws,
+      defaultSwatch: defaultSwatchById.get(ws.id) || defaultSwatchForKey(ws.path || ws.id),
+    }));
+    const activeWorkspaces = allWithDefaults.filter((ws) => {
       if (isWorkspacePermanentlyExcluded(ws, hostSettings)) return false;
       if (ws.isInternal && !ui.includeInternal) return false;
       return true;
     });
     const wsById = new Map(activeWorkspaces.map((w) => [w.id, w]));
+    const allWsById = new Map(allWithDefaults.map((w) => [w.id, w]));
     const blocks = [];
 
     for (const sess of data.sessions) {
@@ -2909,7 +3478,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     }
 
     blocks.sort((a, b) => a.date.localeCompare(b.date) || a.startMin - b.startMin);
-    return { workspaces: activeWorkspaces, wsById, blocks };
+    return { workspaces: activeWorkspaces, wsById, allWsById, blocks };
   }
 
   function blockMatchesQuery(b, q) {
@@ -3055,6 +3624,9 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       // Client UI state (dsh.session-cal.ui.v1)
       ui: {
         span: '3day', // 'day' | '3day' | 'week'
+        layoutMode: 'vertical', // 'vertical' | 'transposed'
+        transposedTableWidth: 360,
+        hiddenWeekdays: [], // JS getDay() 0..6, applies only in Week view
         gapMinutes: 30, // 15 | 30 | 60
         showNight: false,
         includeArchived: true,
@@ -3070,20 +3642,19 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
         wsSortKey: 'updatedAt', // 'updatedAt' | 'createdAt' | 'name'
         wsSortDir: 'desc',
         wsShowAll: false,
-        wsColorMap: {
-          'ws-cal': 'teal',
-          'ws-pin': 'indigo',
-          'ws-kairo': 'ochre',
-          'ws-novel': 'terracotta',
-          'ws-scratch': 'umber',
-          'ws-internal': 'steel',
-        },
+        wsColorMap: {},
         hiddenWorkspaceIds: [], // temporary sidebar checkbox unchecked
       },
 
       // Ephemeral view state
       anchorDate: TODAY_ISO,
       focusedDate: TODAY_ISO,
+      tempRevealedDates: [],
+      collapsedDays: {},
+      expandedBlocks: {},
+      searchCollapsedBlocks: {},
+      scrubHighlights: {},
+      lastMultiClick: { id: '', ts: 0 },
       miniYear: 2026,
       miniMonth: 11, // 0-based (December)
       query: '',
@@ -3102,6 +3673,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       miniAnim: { dir: '', seq: 0 },
       programmaticAgendaUntil: 0,
       programmaticGridUntil: 0,
+      suppressDocClickUntil: 0,
       pendingScrollAgenda: { iso: TODAY_ISO, subOffset: 0, guardMs: 260 },
       pendingScrollPopoverTarget: false,
       lastBlockClick: { id: '', ts: 0 },
@@ -3168,28 +3740,332 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     S.fileCtxMenu = null;
   }
 
+  function currentVisibleDates() {
+    return getVisibleDates(S.anchorDate, S.ui.span, TODAY_ISO, {
+      hiddenWeekdays: S.ui.hiddenWeekdays,
+      tempRevealedDates: S.tempRevealedDates,
+    });
+  }
+
+  const TP_MOTION_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  const TP_STICKY_H = 34;
+  const TP_FLIP_MAX = 48;
+  const TP_VEIL_MAX = 12;
+  const demoTpAnims = [];
+  let demoTpVeilCleanup = null;
+  let demoPendingTpMotion = null;
+
+  function isDemoReducedMotion() {
+    try { return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (_) { return false; }
+  }
+  function cancelDemoTpAnims() {
+    while (demoTpAnims.length > 0) {
+      const anim = demoTpAnims.pop();
+      if (!anim) continue;
+      anim.onfinish = null;
+      anim.oncancel = null;
+      try { anim.cancel(); } catch (_) {}
+    }
+  }
+  function clearDemoTpVeil() {
+    if (demoTpVeilCleanup) {
+      const fn = demoTpVeilCleanup;
+      demoTpVeilCleanup = null;
+      fn();
+    }
+    const layer = document.getElementById('sc-tp-veil-layer');
+    if (layer) while (layer.firstChild) layer.removeChild(layer.firstChild);
+  }
+  function trackDemoTpAnim(anim) {
+    if (!anim) return;
+    demoTpAnims.push(anim);
+    const drop = () => { const idx = demoTpAnims.indexOf(anim); if (idx >= 0) demoTpAnims.splice(idx, 1); };
+    anim.onfinish = drop;
+    anim.oncancel = drop;
+  }
+  function captureDemoTpMotion(mode, anchorKey = '', veilTarget = null) {
+    cancelDemoTpAnims();
+    clearDemoTpVeil();
+    if (isDemoReducedMotion()) { demoPendingTpMotion = null; return; }
+    const scroller = document.getElementById('sc-tp-scroll');
+    const shell = document.getElementById('sc-tp-shell');
+    if (!scroller || !shell) { demoPendingTpMotion = null; return; }
+    const sr = scroller.getBoundingClientRect();
+    const shellRect = shell.getBoundingClientRect();
+    const viewH = sr.height || scroller.clientHeight || 600;
+    const before = new Map();
+    const flipNodes = scroller.querySelectorAll('[data-tp-flip]');
+    for (let i = 0; i < flipNodes.length; i++) {
+      const el = flipNodes[i];
+      const k = el.getAttribute('data-tp-flip');
+      if (!k) continue;
+      const r = el.getBoundingClientRect();
+      if (r.height <= 0) continue;
+      const relTop = r.top - sr.top;
+      if (relTop > viewH * 2) break;
+      if (r.bottom - sr.top < -viewH) continue;
+      before.set(k, relTop);
+    }
+    let veilSlice = null;
+    if (mode === 'collapse' && veilTarget) {
+      const sel = veilTarget.kind === 'day'
+        ? `[data-tp-day="${CSS.escape(veilTarget.id)}"] .sc-tp-row`
+        : `[data-tp-blk="${CSS.escape(veilTarget.id)}"] .sc-tp-row.is-msg`;
+      const clipTop = sr.top + TP_STICKY_H;
+      const clipBot = sr.bottom;
+      const nodes = [];
+      let minTop = Infinity, maxBot = -Infinity, firstRowTop = Infinity;
+      const candidates = scroller.querySelectorAll(sel);
+      for (let i = 0; i < candidates.length && nodes.length < TP_VEIL_MAX; i++) {
+        const row = candidates[i];
+        const r = row.getBoundingClientRect();
+        if (r.height <= 0 || r.bottom <= clipTop + 1 || r.top >= clipBot - 1) continue;
+        if (nodes.length === 0) firstRowTop = r.top;
+        minTop = Math.min(minTop, Math.max(clipTop, r.top));
+        maxBot = Math.max(maxBot, Math.min(clipBot, r.bottom));
+        const clone = row.cloneNode(true);
+        clone.removeAttribute('id');
+        clone.removeAttribute('data-tp-flip');
+        clone.removeAttribute('data-tp-blk-row');
+        clone.removeAttribute('data-tp-msg-bid');
+        clone.removeAttribute('data-tp-msg-idx');
+        clone.removeAttribute('data-tp-msg-seq');
+        clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+        nodes.push(clone);
+      }
+      const height = Math.round(maxBot - minTop);
+      if (nodes.length > 0 && Number.isFinite(firstRowTop) && height >= 12) {
+        veilSlice = { width: scroller.clientWidth || Math.round(sr.width), height, firstRowTopRelShell: Math.round(firstRowTop - shellRect.top), nodes };
+      }
+    }
+    demoPendingTpMotion = { mode, anchorKey, anchorOrigTop: anchorKey && before.has(anchorKey) ? before.get(anchorKey) : null, beforeScrollTop: scroller.scrollTop || 0, before, veilSlice };
+  }
+  function playDemoTpMotion(snap) {
+    if (!snap || isDemoReducedMotion()) return;
+    const scroller = document.getElementById('sc-tp-scroll');
+    const shell = document.getElementById('sc-tp-shell');
+    const veilLayer = document.getElementById('sc-tp-veil-layer');
+    if (!scroller || !shell) return;
+    cancelDemoTpAnims();
+
+    // Pass 1 (READ-ONLY)
+    const sr = scroller.getBoundingClientRect();
+    const shellRect = shell.getBoundingClientRect();
+    const viewH = sr.height || scroller.clientHeight || 600;
+    const shellH = shellRect.height || shell.clientHeight || viewH;
+    const maxGlide = Math.min(Math.max(Math.round(viewH * 0.55), 180), 320);
+
+    let anchorAfterTop = null, anchorAfterBotRelShell = null;
+    if (snap.anchorKey) {
+      const aEl = scroller.querySelector(`[data-tp-flip="${CSS.escape(snap.anchorKey)}"]`);
+      if (aEl) {
+        const ar = aEl.getBoundingClientRect();
+        if (ar.height > 0) { anchorAfterTop = ar.top - sr.top; anchorAfterBotRelShell = ar.bottom - shellRect.top; }
+      }
+    }
+    const anchorMovedDown = snap.anchorOrigTop !== null && anchorAfterTop !== null && anchorAfterTop - snap.anchorOrigTop > 2;
+    const scrollDropped = (scroller.scrollTop || 0) < (snap.beforeScrollTop || 0) - 2;
+    const plans = [];
+    let firstBelowGap;
+    let seenTracked = false;
+    const rows = scroller.querySelectorAll('[data-tp-flip]');
+    for (let i = 0; i < rows.length; i++) {
+      const el = rows[i];
+      const key = el.getAttribute('data-tp-flip');
+      if (!key) continue;
+      const prevTop = snap.before.get(key);
+      if (prevTop !== undefined) seenTracked = true;
+      if (typeof el.animate !== 'function') continue;
+      const r = el.getBoundingClientRect();
+      if (r.height <= 0) continue;
+      const nextTop = r.top - sr.top, nextBot = r.bottom - sr.top;
+      if (nextTop > viewH + 80) break;
+      if (nextBot < -80) continue;
+      if (plans.length >= TP_FLIP_MAX) break;
+      if (prevTop !== undefined) {
+        const rawDy = prevTop - nextTop;
+        if (Math.abs(rawDy) >= 1) {
+          const dy = Math.max(-maxGlide, Math.min(maxGlide, rawDy));
+          plans.push({ el, kind: 'shift', dy });
+          if (firstBelowGap === undefined && rawDy > 4 && anchorAfterBotRelShell !== null && r.top - shellRect.top >= anchorAfterBotRelShell - 2) {
+            firstBelowGap = rawDy;
+          }
+        }
+      } else if (snap.mode === 'expand' || snap.mode === 'expand-all') {
+        plans.push({ el, kind: 'reveal', dy: 0 });
+      } else if (snap.mode === 'collapse' || snap.mode === 'collapse-all') {
+        plans.push({ el, kind: 'shift', dy: (anchorMovedDown || scrollDropped) && !seenTracked ? -maxGlide : maxGlide });
+      }
+    }
+
+    // Pass 2 (WRITE-ONLY)
+    for (let i = 0; i < plans.length; i++) {
+      const p = plans[i];
+      if (p.kind === 'shift') {
+        trackDemoTpAnim(p.el.animate([{ transform: `translate3d(0, ${p.dy.toFixed(1)}px, 0)` }, { transform: 'translate3d(0, 0, 0)' }], { duration: 230, easing: TP_MOTION_EASE }));
+      } else {
+        trackDemoTpAnim(p.el.animate([{ opacity: 0, transform: 'translate3d(0, -10px, 0)' }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { duration: 200, easing: TP_MOTION_EASE }));
+      }
+    }
+
+    if (snap.mode === 'collapse' && snap.veilSlice && veilLayer && !anchorMovedDown && anchorAfterBotRelShell !== null) {
+      const layerH = Math.max(0, shellH - TP_STICKY_H);
+      const top = Math.max(0, Math.round(anchorAfterBotRelShell - TP_STICKY_H));
+      const availH = layerH - top;
+      const rawLim = typeof firstBelowGap === 'number' && firstBelowGap > 0 ? Math.min(snap.veilSlice.height, firstBelowGap) : snap.veilSlice.height;
+      const height = Math.round(Math.min(rawLim, maxGlide, availH));
+      if (height >= 12) {
+        const sliceEl = document.createElement('div');
+        if (typeof sliceEl.animate === 'function') {
+          clearDemoTpVeil();
+          sliceEl.className = 'sc-tp-veil-slice';
+          sliceEl.style.top = `${top}px`;
+          sliceEl.style.width = `${snap.veilSlice.width}px`;
+          sliceEl.style.height = `${height}px`;
+          const inner = document.createElement('div');
+          inner.className = 'sc-tp-veil-inner';
+          const firstOff = Math.round(Math.min(0, snap.veilSlice.firstRowTopRelShell - (TP_STICKY_H + top)));
+          if (firstOff !== 0) inner.style.transform = `translate3d(0, ${firstOff}px, 0)`;
+          snap.veilSlice.nodes.forEach((n) => inner.appendChild(n));
+          sliceEl.appendChild(inner);
+          veilLayer.appendChild(sliceEl);
+          let timer = null, sliceAnim = null, innerAnim = null, cleaned = false;
+          const cleanup = () => {
+            if (cleaned) return;
+            cleaned = true;
+            if (timer) { clearTimeout(timer); timer = null; }
+            if (sliceAnim) { sliceAnim.onfinish = null; sliceAnim.oncancel = null; try { sliceAnim.cancel(); } catch (_) {} sliceAnim = null; }
+            if (innerAnim) { try { innerAnim.cancel(); } catch (_) {} innerAnim = null; }
+            if (sliceEl.parentNode) sliceEl.parentNode.removeChild(sliceEl);
+            if (demoTpVeilCleanup === cleanup) demoTpVeilCleanup = null;
+          };
+          demoTpVeilCleanup = cleanup;
+          sliceAnim = sliceEl.animate(
+            [{ clipPath: 'inset(0 0 0 0)', opacity: 0.96 }, { clipPath: 'inset(0 0 100% 0)', opacity: 0 }],
+            { duration: 220, easing: TP_MOTION_EASE, fill: 'forwards' }
+          );
+          if (typeof inner.animate === 'function') {
+            innerAnim = inner.animate(
+              [{ transform: `translate3d(0, ${firstOff}px, 0)` }, { transform: `translate3d(0, ${firstOff - 8}px, 0)` }],
+              { duration: 220, easing: TP_MOTION_EASE, fill: 'forwards' }
+            );
+          }
+          sliceAnim.onfinish = cleanup;
+          sliceAnim.oncancel = cleanup;
+          timer = setTimeout(cleanup, 320);
+        }
+      }
+    }
+  }
+  function scrollTransposedTo(selector) {
+    if (S.ui.layoutMode !== 'transposed') return;
+    const tp = document.getElementById('sc-tp-scroll');
+    const el = tp && tp.querySelector(selector);
+    if (!tp || !el || typeof el.getBoundingClientRect !== 'function') return;
+    const sr = tp.getBoundingClientRect();
+    const tr = el.getBoundingClientRect();
+    if (tr.height <= 0) return;
+    const viewH = sr.height || tp.clientHeight || 600;
+    const safeTop = TP_STICKY_H + 6;
+    const safeBot = Math.max(safeTop + 24, viewH - 10);
+    const relTop = tr.top - sr.top;
+    const relBot = relTop + Math.max(24, tr.height);
+    let delta = 0;
+    if (relTop < safeTop) delta = relTop - safeTop;
+    else if (relBot > safeBot) delta = Math.min(relTop - safeTop, relBot - safeBot);
+    if (Math.abs(delta) < 1) return;
+    const oldTop = tp.scrollTop || 0;
+    const maxS = Math.max(0, (tp.scrollHeight || 0) - (tp.clientHeight || viewH));
+    const nextTop = Math.max(0, Math.min(maxS, Math.round(oldTop + delta)));
+    if (Math.abs(nextTop - oldTop) < 1) return;
+    S.programmaticGridUntil = Date.now() + 320;
+    tp.scrollTop = nextTop;
+    if (!isDemoReducedMotion() && Math.abs(nextTop - oldTop) >= 24 && !demoPendingTpMotion) {
+      cancelDemoTpAnims();
+      const shiftY = (nextTop >= oldTop ? 1 : -1) * 36;
+      const sr2 = tp.getBoundingClientRect();
+      const targets = [];
+      const rows = tp.querySelectorAll('[data-tp-flip]');
+      for (let i = 0; i < rows.length && targets.length < TP_FLIP_MAX; i++) {
+        const r = rows[i].getBoundingClientRect();
+        if (r.height <= 0) continue;
+        if (r.top - sr2.top > viewH + 60) break;
+        if (r.bottom - sr2.top >= -40) targets.push(rows[i]);
+      }
+      for (let i = 0; i < targets.length; i++) {
+        trackDemoTpAnim(targets[i].animate([{ opacity: 0.78, transform: `translate3d(0, ${shiftY}px, 0)` }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { duration: 200, easing: TP_MOTION_EASE }));
+      }
+    }
+  }
+
+  function syncDemoTpColsWidth() {
+    const shell = document.getElementById('sc-tp-shell');
+    const tpEl = document.getElementById('sc-tp-scroll');
+    if (!shell || !tpEl || S.ui.layoutMode !== 'transposed') return;
+    const mainW = tpEl.clientWidth || 0;
+    if (mainW <= 0) return;
+    const maxW = Math.min(560, Math.max(240, Math.floor(mainW * 0.55)));
+    const effTblW = Math.max(240, Math.min(maxW, S.ui.transposedTableWidth));
+    shell.style.setProperty('--sc-tp-cols', `${effTblW}px minmax(0, 1fr)`);
+  }
+
+  function applyHiddenWeekdays(nextHidden) {
+    S.ui.hiddenWeekdays = nextHidden;
+    S.tempRevealedDates = [];
+    S.scrubHighlights = {};
+    if (S.ui.span === 'week') {
+      const nextVis = currentVisibleDates();
+      if (!nextVis.includes(S.focusedDate)) S.focusedDate = findNearestVisibleDate(S.focusedDate, nextVis);
+      const sel = S.selectedBlockId && lastModel ? lastModel.blocks.find((b) => b.id === S.selectedBlockId) : null;
+      if (sel && !nextVis.includes(sel.date)) closePopovers();
+    }
+    render();
+  }
+
+  function rehideTempDate(iso) {
+    S.tempRevealedDates = S.tempRevealedDates.filter((d) => d !== iso);
+    const nextVis = currentVisibleDates();
+    if (S.focusedDate === iso && !nextVis.includes(iso)) {
+      S.focusedDate = findNearestVisibleDate(iso, nextVis);
+    }
+    const sel = S.selectedBlockId && lastModel ? lastModel.blocks.find((b) => b.id === S.selectedBlockId) : null;
+    if (sel && sel.date === iso) closePopovers();
+    render();
+  }
+
   function navigateDates(deltaBuckets) {
     closePopovers();
     S.unlockedScrollIds = {};
+    S.scrubHighlights = {};
+    S.tempRevealedDates = [];
     const step = S.ui.span === 'day' ? 1 : S.ui.span === 'week' ? 7 : 3;
     const nextAnchor = shiftIsoDate(S.anchorDate, deltaBuckets * step);
+    const nextVis = getVisibleDates(nextAnchor, S.ui.span, TODAY_ISO, { hiddenWeekdays: S.ui.hiddenWeekdays });
+    const nextFocus = deltaBuckets > 0 ? nextVis[0] : nextVis[nextVis.length - 1];
     S.anchorDate = nextAnchor;
-    S.focusedDate = nextAnchor;
-    const [y, m] = nextAnchor.split('-').map(Number);
+    S.focusedDate = nextFocus;
+    const [y, m] = nextFocus.split('-').map(Number);
     if (y !== S.miniYear || m - 1 !== S.miniMonth) {
       S.miniAnim = { dir: y * 12 + (m - 1) > S.miniYear * 12 + S.miniMonth ? 'next' : 'prev', seq: S.miniAnim.seq + 1 };
       S.miniYear = y;
       S.miniMonth = m - 1;
     }
     S.gridAnim = { dir: deltaBuckets > 0 ? 'next' : 'prev', seq: S.gridAnim.seq + 1 };
-    S.pendingScrollAgenda = { iso: nextAnchor, subOffset: 0, guardMs: 260 };
+    S.pendingScrollAgenda = { iso: nextFocus, subOffset: 0, guardMs: 260 };
     render();
   }
 
   function jumpToday() {
     closePopovers();
     S.unlockedScrollIds = {};
-    const curVisible = getVisibleDates(S.anchorDate, S.ui.span, TODAY_ISO);
+    S.scrubHighlights = {};
+    const curVisible = currentVisibleDates();
+    const sameWeek = getMondayIso(S.anchorDate) === getMondayIso(TODAY_ISO);
+    const todayDow = new Date(parseIsoUtc(TODAY_ISO)).getUTCDay();
+    const shouldTemp = S.ui.span === 'week' && S.ui.hiddenWeekdays.includes(todayDow);
+    S.tempRevealedDates = shouldTemp
+      ? (sameWeek ? (S.tempRevealedDates.includes(TODAY_ISO) ? S.tempRevealedDates : S.tempRevealedDates.concat(TODAY_ISO)) : [TODAY_ISO])
+      : (sameWeek ? S.tempRevealedDates : []);
     const changedBucket = !curVisible.includes(TODAY_ISO);
     S.anchorDate = TODAY_ISO;
     S.focusedDate = TODAY_ISO;
@@ -3201,11 +4077,19 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     if (changedBucket) S.gridAnim = { dir: 'fade', seq: S.gridAnim.seq + 1 };
     S.pendingScrollAgenda = { iso: TODAY_ISO, subOffset: 0, guardMs: 260 };
     render();
+    scrollTransposedTo(`[data-tp-day="${TODAY_ISO}"]`);
   }
 
   function selectDate(iso) {
     closePopovers();
-    const curVisible = getVisibleDates(S.anchorDate, S.ui.span, TODAY_ISO);
+    S.scrubHighlights = {};
+    const curVisible = currentVisibleDates();
+    const sameWeek = getMondayIso(S.anchorDate) === getMondayIso(iso);
+    const dow = new Date(parseIsoUtc(iso)).getUTCDay();
+    const shouldTemp = S.ui.span === 'week' && S.ui.hiddenWeekdays.includes(dow);
+    S.tempRevealedDates = shouldTemp
+      ? (sameWeek ? (S.tempRevealedDates.includes(iso) ? S.tempRevealedDates : S.tempRevealedDates.concat(iso)) : [iso])
+      : (sameWeek ? S.tempRevealedDates : []);
     S.focusedDate = iso;
     if (!curVisible.includes(iso)) {
       const dir = iso > curVisible[curVisible.length - 1] ? 'next' : 'prev';
@@ -3221,22 +4105,25 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     }
     S.pendingScrollAgenda = { iso, subOffset: 0, guardMs: 260 };
     render();
+    scrollTransposedTo(`[data-tp-day="${iso}"]`);
   }
 
   function openBlockDetail(block, anchorRect, targetSeq = 0) {
     const now = Date.now();
-    if (!targetSeq && S.lastBlockClick.id === block.id && now - S.lastBlockClick.ts < 360) {
+    const seqKey = targetSeq || 0;
+    if (S.lastBlockClick.id === block.id && (S.lastBlockClick.seq || 0) === seqKey && now - S.lastBlockClick.ts < 380) {
       // Double-click -> open session in native DSH Chat
-      S.lastBlockClick = { id: '', ts: 0 };
+      S.lastBlockClick = { id: '', seq: 0, ts: 0 };
       openSessionInChat(block.sessionId, null);
       return;
     }
-    S.lastBlockClick = { id: block.id, ts: now };
+    S.lastBlockClick = { id: block.id, seq: seqKey, ts: now };
 
     const stage = document.getElementById('sc-stage');
     const stRect = stage ? stage.getBoundingClientRect() : { left: 0, top: 0, width: 1000, height: 680 };
     S.selectedBlockId = block.id;
     S.targetMsgSeq = targetSeq || 0;
+    S.scrubHighlights = {};
     S.popoverDragged = false;
     S.popoverPos = computePopoverPos(anchorRect, stRect);
     S.optionsOpen = false;
@@ -3355,11 +4242,12 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
             const byId = S.hostSettings.hiddenWorkspaceIds.includes(ws.id);
             const byPrefix = !byId && isWorkspacePermanentlyExcluded(ws, S.hostSettings);
             const excluded = byId || byPrefix;
-            const sw = resolveWsSwatch(ws, S.ui.wsColorMap);
+            const wsWithDef = (model && model.allWsById && model.allWsById.get(ws.id)) || ws;
+            const col = resolveWsColorCss(wsWithDef, S.ui.wsColorMap, S.theme);
             return `
               <div class="sc-settings-ws-item">
                 <div class="sc-settings-ws-info">
-                  <span style="width:9px;height:9px;border-radius:50%;background:var(--sc-ws-${sw});flex:0 0 auto"></span>
+                  <span style="width:9px;height:9px;border-radius:50%;background:${col.barCss};flex:0 0 auto"></span>
                   <div class="sc-settings-ws-text">
                     <div class="sc-settings-ws-name">${esc(ws.name)}${ws.isInternal ? ' <span class="sc-pop-badge">internal</span>' : ''}</div>
                     <div class="sc-settings-ws-path" title="${esc(ws.path)}">${esc(ws.path)}</div>
@@ -3455,8 +4343,8 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
   function renderChatView() {
     const tr = t();
     const sess = S.data.sessions.find((s) => s.id === S.chatContext.sessionId) || S.data.sessions[0];
-    const ws = S.data.workspaces.find((w) => w.id === sess.workspaceId) || S.data.workspaces[0];
-    const sw = resolveWsSwatch(ws, S.ui.wsColorMap);
+    const ws = (lastModel && lastModel.allWsById && lastModel.allWsById.get(sess.workspaceId)) || S.data.workspaces.find((w) => w.id === sess.workspaceId) || S.data.workspaces[0];
+    const col = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
     const previewFile = S.chatContext.previewFile;
     const previewBody = previewFile
       ? (S.data.filePreviews[previewFile] || `// Simulated DSH Native Right Sidebar Document Preview\n// File: ${previewFile}\n// Workspace: ${ws.path}\n// Session: ${sess.id}\n\nexport const previewReady = true;\n`)
@@ -3469,7 +4357,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
           <div class="dsh-chat-head">
             <div class="dsh-chat-title-wrap">
               <button type="button" class="sc-btn" data-rail="session-cal">${iconSvg('prev', 12)}<span>${tr.backToCal}</span></button>
-              <span class="dsh-chat-ws-pill" style="color:var(--sc-ws-${sw});border-color:var(--sc-ws-${sw})">${esc(ws.name)}</span>
+              <span class="dsh-chat-ws-pill" style="color:${col.textCss};border-color:${col.barCss}">${esc(ws.name)}</span>
               <span class="dsh-chat-title">${esc(sess.title)}</span>
             </div>
             <span style="font-size:11px;color:var(--sc-ink-3)">${tr.chatMockNote}</span>
@@ -3520,6 +4408,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     agendaKey: '',        // invalidates #sc-agenda-scroll innerHTML ONLY when date-range/data/filter/granularity changes
     miniKey: '',          // invalidates #sc-mini-slot innerHTML ONLY when month/pips/range changes
     gridKey: '',          // invalidates #sc-grid-body innerHTML ONLY when visible blocks/cards/scroll-unlock change
+    tpKey: '',            // invalidates #sc-tp-scroll innerHTML ONLY when dates/hours/data/query change
     filterKey: '',        // invalidates #sc-filter-pane innerHTML ONLY when filter/sort/workspaces change
     optsKey: '',          // invalidates #sc-opts-slot innerHTML ONLY when options popover/settings change
     popoverKey: '',       // invalidates #sc-popover-slot innerHTML ONLY when selected block/turn/archive changes
@@ -3538,12 +4427,16 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     DOM_STATE.agendaKey = '';
     DOM_STATE.miniKey = '';
     DOM_STATE.gridKey = '';
+    DOM_STATE.tpKey = '';
     DOM_STATE.filterKey = '';
     DOM_STATE.optsKey = '';
     DOM_STATE.popoverKey = '';
     DOM_STATE.swatchKey = '';
     DOM_STATE.modalKey = '';
     DOM_STATE.lastSideTab = '';
+    demoPendingTpMotion = null;
+    cancelDemoTpAnims();
+    clearDemoTpVeil();
   }
 
   function updateThumb(segId, thumbId, instant = false) {
@@ -3607,6 +4500,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                 <button type="button" class="sc-search-clear" id="sc-search-clear" data-action="clear-search" style="display:${S.query ? 'inline-flex' : 'none'}">×</button>
               </div>
               <div class="sc-bar-actions">
+                <button type="button" class="sc-icon-btn" id="sc-layout-btn" data-action="toggle-layout" title="${esc(tr.layoutToTransposed)}">${iconSvg('transpose', 14)}</button>
                 <div class="sc-pop-anchor" id="sc-opts-slot"></div>
                 <span class="sc-bar-sep" aria-hidden="true"></span>
                 <button type="button" class="sc-icon-btn" data-action="close-panel" title="${esc(tr.closePanelTitle)}" aria-label="${esc(tr.closePanelTitle)}">${iconSvg('close', 13)}</button>
@@ -3618,8 +4512,13 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
             <div id="sc-col-headers-slot"></div>
             <div class="sc-grid-body" id="sc-grid-body"></div>
           </div>
+          <div class="sc-tp-shell" id="sc-tp-shell" style="display:none">
+            <div class="sc-tp-scroll" id="sc-tp-scroll"></div>
+            <div class="sc-tp-veil-layer" id="sc-tp-veil-layer" aria-hidden="true"></div>
+          </div>
         </section>
         <div id="sc-popover-slot"></div>
+        <div class="sc-scrub-tip" id="sc-scrub-tip" role="tooltip"></div>
         <div class="sc-msg-tip is-hidden" id="sc-msg-tip" role="tooltip"></div>
       </div>
     `;
@@ -3636,6 +4535,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       let composing = false;
       const applySearch = (val) => {
         S.query = val;
+        S.searchCollapsedBlocks = {};
         const clearBtn = document.getElementById('sc-search-clear');
         if (clearBtn) clearBtn.style.display = val ? 'inline-flex' : 'none';
         const trimmed = val.trim();
@@ -3661,17 +4561,25 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       });
     }
 
-    // 2. Right grid scroll -> auto-close detail popover (mounted ONCE)
+    // 2. Right grid & transposed scroll -> auto-close detail popover (mounted ONCE)
+    const onCanvasScroll = () => {
+      if (Date.now() < S.programmaticGridUntil) return;
+      hideHoverTip();
+      hideScrubTip();
+      if (S.selectedBlockId) {
+        closePopovers();
+        render();
+      }
+    };
     const calScroll = document.getElementById('sc-cal-scroll');
-    if (calScroll) {
-      calScroll.addEventListener('scroll', () => {
-        if (Date.now() < S.programmaticGridUntil) return;
-        hideHoverTip();
-        if (S.selectedBlockId) {
-          closePopovers();
-          render();
-        }
-      }, { passive: true });
+    if (calScroll) calScroll.addEventListener('scroll', onCanvasScroll, { passive: true });
+    const tpScroll = document.getElementById('sc-tp-scroll');
+    if (tpScroll) {
+      tpScroll.addEventListener('scroll', () => { clearDemoTpVeil(); onCanvasScroll(); }, { passive: true });
+      if (typeof ResizeObserver === 'function') {
+        const tpRo = new ResizeObserver(() => syncDemoTpColsWidth());
+        tpRo.observe(tpScroll);
+      }
     }
 
     // 3. Persistent Agenda scroll -> 120fps smooth 3-way sync with exact subOffset month rollover (ZERO runaway!)
@@ -3703,13 +4611,36 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
 
         if (S.selectedBlockId) closePopovers();
         S.focusedDate = topIso;
+        const hasBlocks = Boolean(topGroup && topGroup.getAttribute('data-ag-has') === '1');
+        const dow = new Date(parseIsoUtc(topIso)).getUTCDay();
 
-        const curVis = getVisibleDates(S.anchorDate, S.ui.span, TODAY_ISO);
-        if (!curVis.includes(topIso)) {
-          const dir = topIso > curVis[curVis.length - 1] ? 'next' : 'prev';
-          S.anchorDate = S.ui.span === '3day' ? get3DayBucketEnd(topIso, TODAY_ISO) : topIso;
-          S.unlockedScrollIds = {};
-          S.gridAnim = { dir, seq: S.gridAnim.seq + 1 };
+        if (S.ui.span === 'week') {
+          const sameWeek = getMondayIso(S.anchorDate) === getMondayIso(topIso);
+          const isHiddenDow = S.ui.hiddenWeekdays.includes(dow);
+          if (!sameWeek) {
+            const curVis = currentVisibleDates();
+            const dir = topIso > curVis[curVis.length - 1] ? 'next' : 'prev';
+            S.anchorDate = topIso;
+            S.unlockedScrollIds = {};
+            S.tempRevealedDates = isHiddenDow && hasBlocks ? [topIso] : [];
+            S.gridAnim = { dir, seq: S.gridAnim.seq + 1 };
+          } else if (isHiddenDow && hasBlocks && !S.tempRevealedDates.includes(topIso)) {
+            S.tempRevealedDates = S.tempRevealedDates.concat(topIso);
+          }
+          if (S.ui.layoutMode === 'transposed' && (!isHiddenDow || hasBlocks || S.tempRevealedDates.includes(topIso))) {
+            scrollTransposedTo(`[data-tp-day="${topIso}"]`);
+          }
+        } else {
+          const curVis = currentVisibleDates();
+          if (!curVis.includes(topIso)) {
+            const dir = topIso > curVis[curVis.length - 1] ? 'next' : 'prev';
+            S.anchorDate = S.ui.span === '3day' ? get3DayBucketEnd(topIso, TODAY_ISO) : topIso;
+            S.unlockedScrollIds = {};
+            S.gridAnim = { dir, seq: S.gridAnim.seq + 1 };
+          }
+          if (S.ui.layoutMode === 'transposed') {
+            scrollTransposedTo(`[data-tp-day="${topIso}"]`);
+          }
         }
         if (monthChanged) {
           const subOffset = topGroup ? Math.max(0, rawScrollTop - topGroup.offsetTop) : 0;
@@ -3735,11 +4666,11 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       });
     }
 
-    // 5. Delegated A2 zero-rerender hover tooltip on multi-message rows (mounted ONCE!)
+    // 5. Delegated A2 zero-rerender hover tooltip on vertical multi-message rows AND transposed message/single pills
     let hoveredRow = null;
     stage.addEventListener('mouseover', (ev) => {
       const tEl = ev.target instanceof Element ? ev.target : null;
-      const row = tEl ? tEl.closest('.sc-msg-row') : null;
+      const row = tEl ? tEl.closest('.sc-msg-row, [data-tp-msg-tip]') : null;
       if (tEl && tEl.closest('.sc-msg-inline-more')) {
         hoveredRow = null;
         hideHoverTip();
@@ -3751,7 +4682,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       const bid = row.getAttribute('data-block-id');
       const seq = Number(row.getAttribute('data-seq'));
       const block = lastModel && lastModel.blocks.find((b) => b.id === bid);
-      const msg = block && block.messages.find((m) => m.seq === seq);
+      const msg = block && (block.messages.find((m) => m.seq === seq) || block.messages[0]);
       if (block && msg) showHoverTip(block, msg, ev);
       else hideHoverTip();
     });
@@ -3781,9 +4712,13 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
 
   function patchScheduleView(model, freshMount) {
     const tr = t();
-    const visibleDates = getVisibleDates(S.anchorDate, S.ui.span, TODAY_ISO);
+    const visibleDates = currentVisibleDates();
     const visibleDateSet = new Set(visibleDates);
     const visibleDatesKey = visibleDates.join(',');
+    const hiddenDowSet = new Set(S.ui.hiddenWeekdays);
+    const tempSet = new Set(S.tempRevealedDates);
+    const isWeekSpan = S.ui.span === 'week';
+    const hasHiddenDow = isWeekSpan && S.ui.hiddenWeekdays.length > 0;
     const hiddenWsSet = new Set(S.ui.hiddenWorkspaceIds);
     const q = S.query.trim();
     const sideCollapsedEffective = S.ui.sideCollapsed !== null ? S.ui.sideCollapsed : window.innerWidth < 860;
@@ -3819,8 +4754,8 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     for (const b of filteredAllDates) {
       if (!pipsByDate.has(b.date)) pipsByDate.set(b.date, []);
       const list = pipsByDate.get(b.date);
-      const sw = resolveWsSwatch(model.wsById.get(b.workspaceId) || { id: b.workspaceId, path: b.workspacePath }, S.ui.wsColorMap);
-      if (!list.includes(sw)) list.push(sw);
+      const col = resolveWsColorCss(model.wsById.get(b.workspaceId) || { id: b.workspaceId, path: b.workspacePath }, S.ui.wsColorMap, S.theme);
+      if (!list.includes(col.barCss)) list.push(col.barCss);
     }
     const wsDurationById = new Map();
     const byWs = new Map();
@@ -3833,6 +4768,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     const commonDataSig = [
       S.dataRev,
       S.lang,
+      S.theme,
       S.ui.gapMinutes,
       S.ui.includeArchived ? 1 : 0,
       S.ui.hideShortBlocks ? 1 : 0,
@@ -3846,7 +4782,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
 
     // 1. Patch Mini-Month (only rebuild when month/range/pips change; otherwise toggle .is-focused in-place!)
     const miniSlot = document.getElementById('sc-mini-slot');
-    const miniContentKey = `${S.miniYear}-${S.miniMonth}|${visibleDatesKey}|${commonDataSig}`;
+    const miniContentKey = `${S.miniYear}-${S.miniMonth}|${visibleDatesKey}|${S.ui.span}|${S.ui.hiddenWeekdays.join(',')}|${commonDataSig}`;
     if (miniSlot) {
       const playMiniAnim = S.miniAnim.seq !== DOM_STATE.lastMiniAnimSeq;
       if (miniContentKey !== DOM_STATE.miniKey || playMiniAnim) {
@@ -3857,6 +4793,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
         const monthTitleHtml = S.lang === 'zh'
           ? `<span>${S.miniMonth + 1}${tr.monthSuffix}</span><span class="sc-mini-year">${S.miniYear}</span>`
           : `<span>${MONTHS_EN[S.miniMonth]}</span><span class="sc-mini-year">${S.miniYear}</span>`;
+        const monFirstDowNums = [1, 2, 3, 4, 5, 6, 0];
         miniSlot.innerHTML = `
           <div class="sc-mini">
             <div class="sc-mini-head">
@@ -3867,7 +4804,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
               </div>
             </div>
             <div class="sc-mini-grid ${miniAnimCls}">
-              ${tr.weekdaysShort.map((wd) => `<div class="sc-mini-wd">${wd}</div>`).join('')}
+              ${tr.weekdaysShort.map((wd, i) => `<div class="sc-mini-wd ${isWeekSpan && hiddenDowSet.has(monFirstDowNums[i]) ? 'is-hidden-dow' : ''}">${wd}</div>`).join('')}
               ${gridCells.map((cell, idx) => {
                 const inRange = visibleDateSet.has(cell.iso);
                 const prevIn = idx > 0 && idx % 7 !== 0 && visibleDateSet.has(gridCells[idx - 1].iso);
@@ -3884,7 +4821,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                 return `
                   <button type="button" class="${cls.join(' ')}" data-action="select-date" data-date="${cell.iso}">
                     <span class="sc-mini-num">${cell.day}</span>
-                    <span class="sc-mini-pips">${pips.map((sw) => `<span class="sc-mini-pip" style="background:var(--sc-ws-${sw})"></span>`).join('')}</span>
+                    <span class="sc-mini-pips">${pips.map((barCss) => `<span class="sc-mini-pip" style="background:${barCss}"></span>`).join('')}</span>
                   </button>
                 `;
               }).join('')}
@@ -3938,15 +4875,15 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
             } else if (!isMsgMode) {
               rowsHtml = dayBlocks.map((b) => {
                 const ws = model.wsById.get(b.workspaceId) || { id: b.workspaceId, path: b.workspacePath };
-                const sw = resolveWsSwatch(ws, S.ui.wsColorMap);
+                const col = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
                 return `
-                  <div class="sc-agenda-item" style="--sc-ag-bar:var(--sc-ws-${sw})" data-action="agenda-block" data-block-id="${esc(b.id)}">
+                  <div class="sc-agenda-item" style="--sc-ag-bar:${col.barCss}" data-action="agenda-block" data-block-id="${esc(b.id)}">
                     <div class="sc-agenda-item-top">
                       <span class="sc-agenda-item-left">
                         <span class="sc-agenda-item-time">${b.isLive ? '<span class="sc-live-dot"></span>' : ''}${formatMinuteHHMM(b.startMin)}–${formatMinuteHHMM(b.endMin)}</span>
                         ${b.messageCount > 1 ? `<span class="sc-agenda-count-tag">${tr.msgCount(b.messageCount)}</span>` : ''}
                       </span>
-                      <span class="sc-agenda-item-ws" style="color:var(--sc-ws-${sw})">${esc(b.workspaceName)}</span>
+                      <span class="sc-agenda-item-ws" style="color:${col.textCss}">${esc(b.workspaceName)}</span>
                     </div>
                     <div class="sc-agenda-item-title">${esc(b.title)}</div>
                   </div>
@@ -3957,23 +4894,23 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
               for (const b of dayBlocks) {
                 const mInfo = matchInfoByBlockId.get(b.id);
                 const ws = model.wsById.get(b.workspaceId) || { id: b.workspaceId, path: b.workspacePath };
-                const sw = resolveWsSwatch(ws, S.ui.wsColorMap);
+                const col = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
                 for (const m of b.messages) {
                   if (q && mInfo && mInfo.matchedSeqs.size > 0 && !mInfo.matchedSeqs.has(m.seq)) continue;
-                  flatRows.push({ b, m, sw, isMatch: Boolean(q && mInfo && mInfo.matchedSeqs.has(m.seq)) });
+                  flatRows.push({ b, m, col, isMatch: Boolean(q && mInfo && mInfo.matchedSeqs.has(m.seq)) });
                 }
               }
               flatRows.sort((a, b) => a.m.startMin - b.m.startMin || a.m.seq - b.m.seq);
               rowsHtml = flatRows.length === 0
                 ? `<div class="sc-agenda-empty">${tr.noRecords}</div>`
-                : flatRows.map(({ b, m, sw, isMatch }) => `
-                    <div class="sc-agenda-item ${isMatch ? 'is-match' : ''}" style="--sc-ag-bar:var(--sc-ws-${sw})" data-action="agenda-msg" data-block-id="${esc(b.id)}" data-seq="${m.seq}">
+                : flatRows.map(({ b, m, col, isMatch }) => `
+                    <div class="sc-agenda-item ${isMatch ? 'is-match' : ''}" style="--sc-ag-bar:${col.barCss}" data-action="agenda-msg" data-block-id="${esc(b.id)}" data-seq="${m.seq}">
                       <div class="sc-agenda-item-top">
                         <span class="sc-agenda-item-left">
                           <span class="sc-agenda-item-time">${m.isInFlight ? '<span class="sc-live-dot"></span>' : ''}${formatMinuteHHMM(m.startMin)}</span>
                           ${m.isExternalTrigger ? `<span class="sc-agenda-trigger-tag">${tr.triggerCron}</span>` : ''}
                         </span>
-                        <span class="sc-agenda-item-ws" style="color:var(--sc-ws-${sw})">${esc(b.workspaceName)}</span>
+                        <span class="sc-agenda-item-ws" style="color:${col.textCss}">${esc(b.workspaceName)}</span>
                       </div>
                       <div class="sc-agenda-item-title">${esc(m.text)}</div>
                     </div>
@@ -3981,7 +4918,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
             }
 
             return `
-              <div class="${cls.join(' ')}" data-agenda-date="${iso}">
+              <div class="${cls.join(' ')}" data-agenda-date="${iso}" data-ag-has="${dayBlocks.length > 0 ? '1' : '0'}">
                 <div class="sc-agenda-head">
                   <div class="sc-agenda-title">
                     <span class="sc-agenda-main">${formatAgendaDayLabel(iso)}</span>
@@ -4074,13 +5011,13 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                     ${!S.ui.wsShowAll && sortedWs.length > 0 ? `<button type="button" class="sc-side-micro-btn" data-action="toggle-ws-show-all">${tr.showAll} (${sortedWs.length})</button>` : ''}
                   </div>
                 ` : shownWs.map((w) => {
-                  const sw = resolveWsSwatch(w, S.ui.wsColorMap);
+                  const col = resolveWsColorCss(w, S.ui.wsColorMap, S.theme);
                   const checked = !hiddenWsSet.has(w.id);
                   const dur = wsDurationById.get(w.id) || 0;
                   return `
                     <div class="sc-ws-row ${checked ? '' : 'is-unchecked'}">
-                      <button type="button" class="sc-check ${checked ? 'is-checked' : ''}" style="--sc-chk:var(--sc-ws-${sw})" data-action="toggle-ws" data-ws-id="${esc(w.id)}">${checked ? iconSvg('check', 9) : ''}</button>
-                      <button type="button" class="sc-swatch-dot" style="background:var(--sc-ws-${sw})" title="${tr.customColorTitle}" data-action="open-swatch" data-ws-id="${esc(w.id)}"></button>
+                      <button type="button" class="sc-check ${checked ? 'is-checked' : ''}" style="--sc-chk:${col.barCss}" data-action="toggle-ws" data-ws-id="${esc(w.id)}">${checked ? iconSvg('check', 9) : ''}</button>
+                      <button type="button" class="sc-swatch-dot" style="background:${col.barCss}" title="${tr.customColorTitle}" data-action="open-swatch" data-ws-id="${esc(w.id)}"></button>
                       <span class="sc-ws-name" title="${esc(w.path)}" data-action="toggle-ws" data-ws-id="${esc(w.id)}">${esc(w.name)}</span>
                       <span class="sc-ws-dur">${dur > 0 ? formatDurationLabel(dur) : ''}</span>
                       <button type="button" class="sc-ws-solo" data-action="solo-ws" data-ws-id="${esc(w.id)}">${tr.solo}</button>
@@ -4100,27 +5037,123 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       }
     }
 
-    // 3. Patch Swatch Picker
+    // 3. Patch Swatch Picker (rebuild DOM only when open target/pos/lang/theme/presence changes; sync active states in-place so live color picker / hex input NEVER lose focus!)
     const swatchSlot = document.getElementById('sc-swatch-slot');
-    const swatchKey = `${S.swatchOpenFor}|${S.swatchTop}|${JSON.stringify(S.ui.wsColorMap)}|${S.lang}`;
-    if (swatchSlot && swatchKey !== DOM_STATE.swatchKey) {
-      DOM_STATE.swatchKey = swatchKey;
-      const ws = S.swatchOpenFor ? model.wsById.get(S.swatchOpenFor) : null;
-      if (ws) {
-        const curSw = resolveWsSwatch(ws, S.ui.wsColorMap);
-        swatchSlot.innerHTML = `
-          <div class="sc-swatch-pop" style="top:${S.swatchTop}px">
-            <div class="sc-swatch-grid">
-              ${WS_SWATCHES.map((sw) => `
-                <button type="button" class="sc-swatch-opt ${curSw === sw.key ? 'on' : ''}" style="background:var(--sc-ws-${sw.key})" title="${S.lang === 'zh' ? sw.zh : sw.en}" data-action="pick-swatch" data-ws-id="${esc(ws.id)}" data-swatch="${sw.key}">
-                  ${curSw === sw.key ? iconSvg('check', 11) : ''}
+    const swatchWs = S.swatchOpenFor ? model.wsById.get(S.swatchOpenFor) : null;
+    const swatchKey = `${S.swatchOpenFor}|${swatchWs ? 1 : 0}|${S.swatchTop}|${S.lang}|${S.theme}`;
+    if (swatchSlot) {
+      const ws = swatchWs;
+      if (swatchKey !== DOM_STATE.swatchKey) {
+        DOM_STATE.swatchKey = swatchKey;
+        if (ws) {
+          const col = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
+          const defKey = resolveWsDefaultSwatch(ws);
+          swatchSlot.innerHTML = `
+            <div class="sc-swatch-pop" style="top:${S.swatchTop}px">
+              <div class="sc-swatch-grid">
+                ${WS_SWATCHES.map((sw) => {
+                  const isActive = !col.isCustom && col.value === sw.key;
+                  return `
+                    <button type="button" class="sc-swatch-opt ${isActive ? 'on' : ''}" style="background:var(--sc-ws-${sw.key})" title="${S.lang === 'zh' ? sw.zh : sw.en}" data-action="pick-swatch" data-ws-id="${esc(ws.id)}" data-swatch="${sw.key}">
+                      ${isActive ? iconSvg('check', 10) : ''}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              <div class="sc-swatch-sep"></div>
+              <div class="sc-swatch-custom-row">
+                <label class="sc-swatch-native-wrap ${col.isCustom ? 'is-custom' : ''}" id="sc-swatch-native-wrap" style="background:${col.barCss}" title="${esc(tr.customColorPickTitle)}">
+                  <input type="color" class="sc-swatch-native-input" id="sc-swatch-native-input" aria-label="${esc(tr.customColorPickTitle)}" value="${col.hexPreview}" />
+                </label>
+                <input type="text" class="sc-swatch-hex-input" id="sc-swatch-hex-input" aria-label="${esc(tr.customColorHexAria)}" maxLength="12" spellcheck="false" placeholder="#5da89a" value="${col.hexPreview}" />
+              </div>
+              <div class="sc-swatch-foot">
+                <button type="button" class="sc-swatch-reset" id="sc-swatch-reset-btn" data-action="reset-swatch" data-ws-id="${esc(ws.id)}" ${col.isOverridden ? '' : 'disabled'}>
+                  <span class="sc-swatch-reset-dot" style="background:var(--sc-ws-${defKey})"></span>
+                  <span>${esc(tr.resetDefaultColor)}</span>
                 </button>
-              `).join('')}
+              </div>
             </div>
-          </div>
-        `;
-      } else {
-        swatchSlot.innerHTML = '';
+          `;
+          const nativeInput = document.getElementById('sc-swatch-native-input');
+          const hexInput = document.getElementById('sc-swatch-hex-input');
+          if (nativeInput) {
+            const onNativePick = (e) => {
+              const hex = normalizeCustomHexColor(e.target.value);
+              const cur = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
+              if (hex && hex !== cur.hexPreview) {
+                S.ui.wsColorMap[ws.id] = hex;
+                if (hexInput) { hexInput.value = hex; hexInput.classList.remove('is-invalid'); }
+                render();
+              }
+            };
+            nativeInput.addEventListener('input', onNativePick);
+            nativeInput.addEventListener('change', onNativePick);
+          }
+          if (hexInput) {
+            hexInput.addEventListener('input', (e) => {
+              const raw = e.target.value.trim();
+              hexInput.classList.remove('is-invalid');
+              if (/^#?[0-9a-fA-F]{6}$/.test(raw)) {
+                const hex = normalizeCustomHexColor(raw);
+                const cur = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
+                if (hex && hex !== cur.hexPreview) {
+                  S.ui.wsColorMap[ws.id] = hex;
+                  render();
+                }
+              }
+            });
+            hexInput.addEventListener('blur', () => {
+              const cur = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
+              const hex = normalizeCustomHexColor(hexInput.value);
+              if (hex) {
+                hexInput.value = hex;
+                hexInput.classList.remove('is-invalid');
+                if (hex !== cur.hexPreview) {
+                  S.ui.wsColorMap[ws.id] = hex;
+                  render();
+                }
+              } else {
+                hexInput.value = cur.hexPreview;
+                hexInput.classList.remove('is-invalid');
+              }
+            });
+            hexInput.addEventListener('keydown', (e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                const cur = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
+                const hex = normalizeCustomHexColor(hexInput.value);
+                if (hex) {
+                  if (hex !== cur.hexPreview) S.ui.wsColorMap[ws.id] = hex;
+                  S.swatchOpenFor = '';
+                  render();
+                } else {
+                  hexInput.classList.add('is-invalid');
+                }
+              }
+            });
+          }
+        } else {
+          swatchSlot.innerHTML = '';
+        }
+      } else if (ws) {
+        const col = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
+        swatchSlot.querySelectorAll('.sc-swatch-opt').forEach((btn) => {
+          const isAct = !col.isCustom && btn.getAttribute('data-swatch') === col.value;
+          btn.classList.toggle('on', isAct);
+          btn.innerHTML = isAct ? iconSvg('check', 10) : '';
+        });
+        const nativeWrap = document.getElementById('sc-swatch-native-wrap');
+        if (nativeWrap) {
+          nativeWrap.style.background = col.barCss;
+          nativeWrap.classList.toggle('is-custom', col.isCustom);
+        }
+        const nativeInput = document.getElementById('sc-swatch-native-input');
+        if (nativeInput && document.activeElement !== nativeInput) nativeInput.value = col.hexPreview;
+        const hexInput = document.getElementById('sc-swatch-hex-input');
+        if (hexInput && document.activeElement !== hexInput) { hexInput.value = col.hexPreview; hexInput.classList.remove('is-invalid'); }
+        const resetBtn = document.getElementById('sc-swatch-reset-btn');
+        if (resetBtn) resetBtn.disabled = !col.isOverridden;
       }
     }
 
@@ -4143,13 +5176,16 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       granBtn.innerHTML = iconSvg(isMsgMode ? 'messages' : 'blocks', 14);
     }
 
-    // 5. Update Toolbar Left, Persistent Span Segmented Thumb & Options Popover
+    // 5. Update Toolbar Left, Persistent Span Segmented Thumb, Layout Toggle & Options Popover
     const barLeft = document.getElementById('sc-bar-left');
     if (barLeft) {
       const netTooltip = tr.netTooltip(
         formatDurationLabel(rangeStats.rawMinutes),
         rangeStats.overlapMinutes > 0 ? formatDurationLabel(rangeStats.overlapMinutes) : '',
       );
+      const activeTempCnt = hasHiddenDow
+        ? visibleDates.filter((iso) => hiddenDowSet.has(new Date(parseIsoUtc(iso)).getUTCDay()) && tempSet.has(iso)).length
+        : 0;
       barLeft.innerHTML = `
         <button type="button" class="sc-icon-btn ${sideCollapsedEffective ? '' : 'on'}" data-action="toggle-side" title="Toggle Sidebar">${iconSvg('sidebar', 13)}</button>
         <div class="sc-nav-capsule">
@@ -4158,11 +5194,20 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
           <button type="button" class="sc-nav-arrow" data-action="nav-next" title="${tr.next}">${iconSvg('next', 13)}</button>
         </div>
         <div class="sc-range-title">${formatRangeTitle(visibleDates)}</div>
+        ${hasHiddenDow ? `<button type="button" class="sc-days-pill" data-action="open-options" title="${esc(tr.weekDaysPillTitle)}">${activeTempCnt > 0 ? tr.weekDaysPillWithTemp(visibleDates.length) : tr.weekDaysPill(visibleDates.length)}</button>` : ''}
         <div class="sc-net-stat" title="${esc(netTooltip)}">
           <span class="sc-net-lbl">${tr.netLabel}</span>
           <strong>${formatDurationLabel(rangeStats.netMinutes)}</strong>
         </div>
       `;
+    }
+
+    const layoutBtn = document.getElementById('sc-layout-btn');
+    if (layoutBtn) {
+      const isTp = S.ui.layoutMode === 'transposed';
+      layoutBtn.classList.toggle('is-active', isTp);
+      layoutBtn.title = isTp ? tr.layoutToVertical : tr.layoutToTransposed;
+      layoutBtn.setAttribute('aria-pressed', String(isTp));
     }
 
     const spanSeg = document.getElementById('sc-span-seg');
@@ -4180,17 +5225,42 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     // Options slot (only rebuilds when options state changes; gap thumb instant on open, glides on switch!)
     const optsSlot = document.getElementById('sc-opts-slot');
     const permTotal = S.hostSettings.hiddenWorkspaceIds.length + S.hostSettings.hiddenPathPrefixes.length + S.hostSettings.hiddenTitleKeywords.length;
-    const optsKey = `${S.optionsOpen}|${S.ui.gapMinutes}|${S.ui.includeArchived}|${S.ui.hideShortBlocks}|${S.ui.showNight}|${S.ui.showMessageBadge}|${S.ui.hideWeekMsgTime}|${S.ui.includeSidechat}|${S.ui.includeSubagent}|${S.ui.includeInternal}|${permTotal}|${S.lang}`;
+    const optsKey = `${S.optionsOpen}|${S.ui.span}|${S.ui.hiddenWeekdays.join(',')}|${S.ui.gapMinutes}|${S.ui.includeArchived}|${S.ui.hideShortBlocks}|${S.ui.showNight}|${S.ui.showMessageBadge}|${S.ui.hideWeekMsgTime}|${S.ui.includeSidechat}|${S.ui.includeSubagent}|${S.ui.includeInternal}|${permTotal}|${S.lang}`;
     if (optsSlot && optsKey !== DOM_STATE.optsKey) {
       const justOpened = S.optionsOpen && !DOM_STATE.lastOptionsOpen;
       const gapChanged = S.ui.gapMinutes !== DOM_STATE.lastGap;
       DOM_STATE.optsKey = optsKey;
       DOM_STATE.lastOptionsOpen = S.optionsOpen;
       DOM_STATE.lastGap = S.ui.gapMinutes;
+      const monFirstDows = [1, 2, 3, 4, 5, 6, 0];
+      const visDowCnt = 7 - S.ui.hiddenWeekdays.length;
+      const isWorkPreset = S.ui.hiddenWeekdays.length === 2 && hiddenDowSet.has(6) && hiddenDowSet.has(0);
+      const isFullPreset = S.ui.hiddenWeekdays.length === 0;
       optsSlot.innerHTML = `
-        <button type="button" class="sc-icon-btn ${S.optionsOpen ? 'on' : ''}" data-action="toggle-options" title="${tr.optionsTitle}">${iconSvg('sliders', 13)}</button>
+        <button type="button" class="sc-icon-btn ${S.optionsOpen ? 'on' : ''}" data-action="toggle-options" title="${tr.optionsTitle}">
+          ${iconSvg('sliders', 13)}
+          ${hasHiddenDow ? '<span class="sc-opts-dot"></span>' : ''}
+        </button>
         ${S.optionsOpen ? `
           <div class="sc-opts-pop">
+            <div>
+              <div class="sc-opts-title">
+                <span>${tr.optionsWeekdaysTitle}</span>
+                <span class="sc-opts-title-sub">${isWeekSpan ? tr.optionsWeekdaysCount(visDowCnt) : tr.optionsWeekdaysOnlyWeek}</span>
+              </div>
+              <div class="sc-dow-grid">
+                ${monFirstDows.map((d, i) => {
+                  const shown = !hiddenDowSet.has(d);
+                  const isLast = shown && visDowCnt <= 1;
+                  return `<button type="button" class="sc-dow-btn ${shown ? 'on' : ''}" data-action="toggle-dow" data-dow="${d}" ${isLast ? `disabled title="${esc(tr.keepAtLeastOneWeekday)}"` : ''}>${tr.weekdaysShort[i]}</button>`;
+                }).join('')}
+              </div>
+              <div class="sc-dow-presets">
+                <button type="button" class="sc-dow-preset ${isWorkPreset ? 'on' : ''}" data-action="preset-work">${tr.presetWorkweek}</button>
+                <button type="button" class="sc-dow-preset ${isFullPreset ? 'on' : ''}" data-action="preset-all">${tr.presetFullWeek}</button>
+              </div>
+            </div>
+            <div class="sc-opts-div"></div>
             <div>
               <div class="sc-opts-title">${tr.gapTitle}</div>
               <div class="sc-glass-seg compact" id="sc-gap-seg" style="width:100%;justify-content:space-between">
@@ -4247,15 +5317,22 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       ` : '');
     }
 
-    // 7. Patch Time Grid Headers & Body (NO colored dots before msg rows; slide animation ONLY when gridAnim.seq bumped!)
+    // 7. Switch & Patch Main Canvas: Vertical Time Grid vs Transposed Split-Table Waterfall
+    const calScrollEl = document.getElementById('sc-cal-scroll');
+    const tpShellEl = document.getElementById('sc-tp-shell');
+    const tpScrollEl = document.getElementById('sc-tp-scroll');
+    const isTransposed = S.ui.layoutMode === 'transposed';
+    if (calScrollEl) calScrollEl.style.display = isTransposed ? 'none' : '';
+    if (tpShellEl) tpShellEl.style.display = isTransposed ? 'flex' : 'none';
+
     const gridTemplateCols = `54px repeat(${visibleDates.length}, minmax(0, 1fr))`;
     const headersSlot = document.getElementById('sc-col-headers-slot');
     const gridBody = document.getElementById('sc-grid-body');
     const unlockedSig = Object.keys(S.unlockedScrollIds).sort().join(',');
-    const gridKey = `${visibleDatesKey}|${S.ui.showNight}|${S.ui.showMessageBadge}|${S.ui.hideWeekMsgTime}|${unlockedSig}|${commonDataSig}`;
+    const gridKey = `${visibleDatesKey}|${S.tempRevealedDates.join(',')}|${S.ui.showNight}|${S.ui.showMessageBadge}|${S.ui.hideWeekMsgTime}|${unlockedSig}|${commonDataSig}`;
     const playGridAnim = S.gridAnim.seq !== DOM_STATE.lastGridAnimSeq;
 
-    if (headersSlot && gridBody) {
+    if (!isTransposed && headersSlot && gridBody) {
       if (gridKey !== DOM_STATE.gridKey || playGridAnim) {
         DOM_STATE.gridKey = gridKey;
         headersSlot.innerHTML = `
@@ -4266,21 +5343,25 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
               const dStats = computeDurationStats(dayBlocks);
               const dow = new Date(parseIsoUtc(iso)).getUTCDay();
               const dayNum = Number(iso.split('-')[2]);
+              const isTemp = isWeekSpan && hiddenDowSet.has(dow) && tempSet.has(iso);
               const cls = ['sc-day-head'];
               if (dow === 0 || dow === 6) cls.push('is-weekend');
               if (iso === TODAY_ISO) cls.push('is-today');
               if (iso === S.focusedDate) cls.push('is-focused');
               const barPct = Math.min(100, Math.round((dStats.netMinutes / 360) * 100));
               return `
-                <div class="${cls.join(' ')}" data-action="select-date" data-date="${iso}">
-                  <div class="sc-day-left">
-                    <span class="sc-day-wd">${tr.weekdaysFull[dow]}</span>
-                    <span class="sc-day-num">${dayNum}</span>
+                <div class="${cls.join(' ')}" data-action="select-date" data-date="${iso}" style="${isTemp ? 'flex-direction:column;align-items:stretch;gap:3px' : ''}">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;width:100%">
+                    <div class="sc-day-left">
+                      <span class="sc-day-wd">${tr.weekdaysFull[dow]}</span>
+                      <span class="sc-day-num">${dayNum}</span>
+                    </div>
+                    <div class="sc-day-right">
+                      <span class="sc-day-dur">${dStats.netMinutes > 0 ? formatDurationLabel(dStats.netMinutes) : '—'}</span>
+                      <div class="sc-day-bar-track"><div class="sc-day-bar-fill" style="width:${barPct}%"></div></div>
+                    </div>
                   </div>
-                  <div class="sc-day-right">
-                    <span class="sc-day-dur">${dStats.netMinutes > 0 ? formatDurationLabel(dStats.netMinutes) : '—'}</span>
-                    <div class="sc-day-bar-track"><div class="sc-day-bar-fill" style="width:${barPct}%"></div></div>
-                  </div>
+                  ${isTemp ? `<div class="sc-day-temp-row" style="padding:0"><span class="sc-temp-tag"><span>${tr.tempRevealedTag}</span><button type="button" class="sc-temp-x" data-action="rehide-temp" data-date="${iso}" title="${esc(tr.tempRehideTitle)}">×</button></span></div>` : ''}
                 </div>
               `;
             }).join('')}
@@ -4324,9 +5405,10 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
             const rawH = ((b._clampedEnd - b._clampedStart) / 60) * PX_PER_HOUR;
             const heightPx = Math.max(MIN_BLOCK_PX, Math.round(rawH - 2));
             const ws = model.wsById.get(b.workspaceId) || { id: b.workspaceId, path: b.workspacePath };
-            const sw = resolveWsSwatch(ws, S.ui.wsColorMap);
-            const barCss = `var(--sc-ws-${sw})`;
-            const bgCss = `var(--sc-ws-${sw}-bg)`;
+            const col = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
+            const barCss = col.barCss;
+            const bgCss = col.bgCss;
+            const textCss = col.textCss;
             const mInfo = matchInfoByBlockId.get(b.id);
 
             if (b.messages.length <= 1) {
@@ -4341,7 +5423,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                     <div class="sc-ev-meta">
                       ${b.isLive ? '<span class="sc-live-dot"></span>' : ''}
                       <span class="sc-ev-time">${formatMinuteHHMM(b.startMin)}<span class="sc-ev-time-end">–${formatMinuteHHMM(b.endMin)}</span></span>
-                      <span class="sc-ev-ws" style="color:${barCss}">${esc(b.workspaceName)}</span>
+                      <span class="sc-ev-ws" style="color:${textCss}">${esc(b.workspaceName)}</span>
                     </div>
                     ${m0 && m0.isExternalTrigger ? `<div class="sc-ev-badges"><span class="sc-msg-trig">${tr.triggerCron}</span></div>` : ''}
                   </div>
@@ -4397,7 +5479,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                   <div class="sc-ev-meta">
                     ${b.isLive ? '<span class="sc-live-dot"></span>' : ''}
                     <span class="sc-ev-time">${formatMinuteHHMM(b.startMin)}<span class="sc-ev-time-end">–${formatMinuteHHMM(b.endMin)}</span></span>
-                    <span class="sc-ev-ws" style="color:${barCss}">${esc(b.workspaceName)}</span>
+                    <span class="sc-ev-ws" style="color:${textCss}">${esc(b.workspaceName)}</span>
                   </div>
                   ${S.ui.showMessageBadge || isScrollOpen ? `
                   <div class="sc-ev-badges">
@@ -4452,18 +5534,37 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       });
     }
 
+    // 7B. Patch Transposed Split-Table Waterfall (structural rebuild ONLY when dates/hours/data/query change;
+    //     fold/unfold & highlights update in-place with pure-GPU WAAPI FLIP & Retracting Veil!)
+    if (isTransposed && tpShellEl && tpScrollEl) {
+      const tpStructKey = `${visibleDatesKey}|${S.tempRevealedDates.join(',')}|${S.ui.showNight}|${commonDataSig}`;
+      const mainW = tpScrollEl.clientWidth || Math.max(480, window.innerWidth - 310);
+      const effTblW = Math.max(240, Math.min(Math.min(560, Math.max(240, Math.floor(mainW * 0.55))), S.ui.transposedTableWidth));
+      tpShellEl.style.setProperty('--sc-tp-cols', `${effTblW}px minmax(0, 1fr)`);
+      tpShellEl.style.setProperty('--sc-tp-hrs', String(Math.max(1, endHour - startHour)));
+
+      if (tpStructKey !== DOM_STATE.tpKey || playGridAnim) {
+        DOM_STATE.tpKey = tpStructKey;
+        DOM_STATE.lastGridAnimSeq = S.gridAnim.seq;
+        demoPendingTpMotion = null;
+        cancelDemoTpAnims();
+        clearDemoTpVeil();
+        buildDemoTransposedDom(tpScrollEl, model, visibleDates, visibleBlocks, matchInfoByBlockId, startHour, endHour, q, tr, isWeekSpan, hiddenDowSet, tempSet);
+      }
+      syncDemoTransposedVisuals(tpScrollEl, visibleBlocks, matchInfoByBlockId, q, tr);
+    }
+
     // 8. Patch Detail Popover Slot (ZERO impact on grid/sidebar/toolbar!)
     const popSlot = document.getElementById('sc-popover-slot');
     const selBlock = S.selectedBlockId ? model.blocks.find((b) => b.id === S.selectedBlockId) : null;
     const popKey = selBlock && S.popoverPos
-      ? `${selBlock.id}|${S.targetMsgSeq}|${selBlock.archived}|${Math.round(S.popoverPos.left)}|${Math.round(S.popoverPos.top)}|${S.popoverDragged}|${S.lang}`
+      ? `${selBlock.id}|${S.targetMsgSeq}|${selBlock.archived}|${Math.round(S.popoverPos.left)}|${Math.round(S.popoverPos.top)}|${S.popoverDragged}|${S.lang}|${S.theme}|${S.ui.wsColorMap[selBlock.workspaceId] || ''}`
       : 'closed';
     if (popSlot && popKey !== DOM_STATE.popoverKey) {
       DOM_STATE.popoverKey = popKey;
       if (selBlock && S.popoverPos) {
         const ws = model.wsById.get(selBlock.workspaceId) || { id: selBlock.workspaceId, path: selBlock.workspacePath };
-        const sw = resolveWsSwatch(ws, S.ui.wsColorMap);
-        const wsCss = `var(--sc-ws-${sw})`;
+        const wsCol = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
         const pos = S.popoverPos;
         const showCaret = !S.popoverDragged && pos.side && pos.side !== 'center';
         const caretCls = showCaret ? ({ right: 'caret-left', left: 'caret-right', bottom: 'caret-top', top: 'caret-bottom' }[pos.side] || '') : '';
@@ -4492,7 +5593,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                   <div class="sc-kv-k">${tr.kvTime}</div>
                   <div class="sc-kv-v sc-mono">${selBlock.date}  ${formatMinuteHHMM(selBlock.startMin)}–${formatMinuteHHMM(selBlock.endMin)} · ${formatDurationLabel(selBlock.durationMin)}</div>
                   <div class="sc-kv-k">${tr.kvWs}</div>
-                  <div class="sc-kv-v"><span class="sc-kv-dot" style="background:${wsCss}"></span><span style="color:${wsCss};font-weight:600">${esc(selBlock.workspaceName)}</span></div>
+                  <div class="sc-kv-v"><span class="sc-kv-dot" style="background:${wsCol.barCss}"></span><span style="color:${wsCol.textCss};font-weight:600">${esc(selBlock.workspaceName)}</span></div>
                   <div class="sc-kv-k">${tr.kvSession}</div>
                   <div class="sc-kv-v">${esc(selBlock.sessionTitle)}（${tr.sessionSummaryMeta(selBlock.messageCount, selBlock.turnCount)}）</div>
                   ${selBlock.forkInfo ? `<div class="sc-kv-k">${tr.kvFork}</div><div class="sc-kv-v">${esc(selBlock.forkInfo.parentTitle || selBlock.forkInfo.parentSessionId)}</div>` : ''}
@@ -4706,11 +5807,15 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
         DOM_STATE.agendaKey = '';
         DOM_STATE.miniKey = '';
         DOM_STATE.gridKey = '';
+        DOM_STATE.tpKey = '';
         DOM_STATE.filterKey = '';
         DOM_STATE.optsKey = '';
         DOM_STATE.popoverKey = '';
         DOM_STATE.swatchKey = '';
         DOM_STATE.lastSideTab = '';
+        demoPendingTpMotion = null;
+        cancelDemoTpAnims();
+        clearDemoTpVeil();
         mountScheduleSkeleton(tr);
       }
       DOM_STATE.mountedKey = wantShellKey;
@@ -4776,8 +5881,535 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     if (tip) tip.classList.add('is-hidden');
   }
 
+  /* Direct-DOM Transposed Scrub Tooltip (zero re-render) */
+  function hideScrubTip() {
+    const tip = document.getElementById('sc-scrub-tip');
+    if (tip) tip.classList.remove('is-show');
+  }
+  function positionScrubTip(tip, ev) {
+    const stage = document.getElementById('sc-stage');
+    const st = stage ? stage.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    const tipW = tip.offsetWidth || 320;
+    const tipH = tip.offsetHeight || 120;
+    const rx = ev.clientX - st.left;
+    const ry = ev.clientY - st.top;
+    let left = rx + 14;
+    if (left + tipW > st.width - 10) left = Math.max(10, rx - tipW - 14);
+    let top = ry + 14;
+    if (top + tipH > st.height - 10) top = Math.max(10, ry - tipH - 12);
+    tip.style.left = `${Math.round(left)}px`;
+    tip.style.top = `${Math.round(top)}px`;
+  }
+  function showScrubTip(iso, hoverMin, hits, ev, model, scopeLabel) {
+    const tip = document.getElementById('sc-scrub-tip');
+    if (!tip || !hits.length) { hideScrubTip(); return; }
+    const tr = t();
+    const dow = new Date(parseIsoUtc(iso)).getUTCDay();
+    const timeStr = formatMinuteHHMM(hoverMin);
+    const headLeft = scopeLabel ? `${scopeLabel} · ${timeStr}` : `${iso} ${tr.weekdaysFull[dow]} · ${timeStr}`;
+    tip.innerHTML = `
+      <div class="sc-scrub-tip-head">
+        <span>${esc(headLeft)}</span>
+        <span class="sc-scrub-tip-cnt">${esc(tr.tpScrubActiveMsgs(hits.length))}</span>
+      </div>
+      <div class="sc-scrub-tip-list">
+        ${hits.map(({ block: b, msg: m, msgIdx, viaGap }) => {
+          const ws = model.wsById.get(b.workspaceId) || { id: b.workspaceId, path: b.workspacePath };
+          const col = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
+          return `
+            <div class="sc-scrub-tip-item">
+              <span class="sc-scrub-tip-dot" style="background:${col.barCss}"></span>
+              <div class="sc-scrub-tip-body">
+                <div class="sc-scrub-tip-meta">
+                  <span class="sc-scrub-tip-ws" style="color:${col.textCss}">${esc(b.workspaceName)}</span>
+                  <span>#${msgIdx} · ${formatMinuteHHMM(m.startMin)}–${formatMinuteHHMM(Math.max(m.endMin || m.startMin + 5, m.startMin + 1))}</span>
+                  ${viaGap ? `<span class="sc-scrub-tip-gap">${esc(tr.tpScrubGapTag)}</span>` : ''}
+                </div>
+                <div class="sc-scrub-tip-title">${esc(m.text || b.title)}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+      <div class="sc-scrub-tip-hint">${esc(hits.length > 1 ? tr.tpScrubHintMulti(hits.length) : tr.tpScrubHintSingle)}</div>
+    `;
+    tip.classList.add('is-show');
+    positionScrubTip(tip, ev);
+  }
+
+  function hasDemoOpenOverlay() {
+    return Boolean(S.optionsOpen || S.sortOpen || S.swatchOpenFor || S.selectedBlockId || S.fileCtxMenu);
+  }
+  function dismissDemoOverlays() {
+    if (S.optionsOpen) S.optionsOpen = false;
+    if (S.sortOpen) S.sortOpen = false;
+    if (S.swatchOpenFor) S.swatchOpenFor = '';
+    if (S.selectedBlockId || S.fileCtxMenu) closePopovers();
+    render();
+  }
+
+  function buildDemoTransposedDom(host, model, visDates, visBlocks, matchInfoByBlockId, startH, endH, q, tr, isWeekSpan, hiddenDowSet, tempSet) {
+    const hrs = Math.max(1, endH - startH);
+    const startBound = startH * 60, endBound = endH * 60, totalMin = hrs * 60;
+    const nowIn = visDates.includes(TODAY_ISO) && NOW_MIN >= startBound && NOW_MIN <= endBound;
+    const nowPct = ((NOW_MIN - startBound) / totalMin) * 100;
+
+    const headHours = Array.from({ length: hrs }, (_, i) => {
+      const h = startH + i;
+      const show = !S.ui.showNight || h % 2 === 0;
+      return `<div class="sc-tp-hcell">${show ? pad2(h) + (S.ui.showNight ? '' : ':00') : ''}</div>`;
+    }).join('');
+
+    const daysHtml = visDates.map((iso) => {
+      const dow = new Date(parseIsoUtc(iso)).getUTCDay();
+      const isToday = iso === TODAY_ISO;
+      const isWeekend = dow === 0 || dow === 6;
+      const isTemp = isWeekSpan && hiddenDowSet.has(dow) && tempSet.has(iso);
+      const dayBlocks = visBlocks.filter((b) => b.date === iso).sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin);
+      const stats = computeDurationStats(dayBlocks);
+
+      const summarySegs = dayBlocks
+        .filter((b) => b.endMin > startBound && b.startMin < endBound)
+        .map((b) => {
+          const ws = model.wsById.get(b.workspaceId) || { id: b.workspaceId, path: b.workspacePath };
+          const col = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
+          const s = Math.max(startBound, b.startMin), e = Math.min(endBound, b.endMin);
+          const l = ((s - startBound) / totalMin) * 100;
+          const w = Math.max(0.8, ((e - s) / totalMin) * 100);
+          return `<span class="sc-tp-day-summary-seg" style="left:${l}%;width:${w}%;--sc-ev-bar:${col.barCss}"></span>`;
+        }).join('');
+
+      const stretches = computeMergedStretches(dayBlocks, startBound, endBound);
+      const dayDurLabels = stretches.map((st, idx) => {
+        const endPct = ((st.endMin - startBound) / totalMin) * 100;
+        const nextStartPct = idx + 1 < stretches.length ? ((stretches[idx + 1].startMin - startBound) / totalMin) * 100 : 100;
+        if (nextStartPct - endPct < 5.5) return '';
+        return `<span class="sc-tp-day-dur-lbl" style="left:calc(${endPct}% + 6px)">${formatDurationLabel(st.endMin - st.startMin)}</span>`;
+      }).join('');
+
+      const blocksHtml = dayBlocks.length === 0
+        ? `<div class="sc-tp-row is-empty" data-tp-flip="empty:${iso}">
+            <div class="sc-tp-cell-left is-empty">${esc(q ? tr.noRecords : tr.tpDayEmpty)}</div>
+            <div class="sc-tp-cell-right">${isToday && nowIn ? `<div class="sc-tp-now-v" style="left:${nowPct}%"></div>` : ''}</div>
+          </div>`
+        : dayBlocks.map((b) => {
+            const ws = model.wsById.get(b.workspaceId) || { id: b.workspaceId, path: b.workspacePath };
+            const col = resolveWsColorCss(ws, S.ui.wsColorMap, S.theme);
+            const barCss = col.barCss, bgCss = col.bgCss, textCss = col.textCss;
+            const isMulti = b.messages.length >= 2;
+            const mInfo = matchInfoByBlockId.get(b.id);
+            const inView = b.endMin > startBound && b.startMin < endBound;
+            const cS = Math.max(startBound, b.startMin), cE = Math.min(endBound, b.endMin);
+            const lPct = ((cS - startBound) / totalMin) * 100;
+            const wPct = Math.max(0.9, ((cE - cS) / totalMin) * 100);
+            const firstSeq = b.messages[0] ? b.messages[0].seq : 0;
+
+            const msgRowsHtml = isMulti ? b.messages.map((m, idx) => {
+              const mIdx = idx + 1;
+              const mHit = Boolean(q && mInfo && mInfo.matchedSeqs.has(m.seq));
+              const mEndRaw = Math.max(m.endMin || m.startMin + 5, m.startMin + 4);
+              const ms = Math.max(startBound, m.startMin), me = Math.min(endBound, mEndRaw);
+              const mIn = m.startMin <= endBound && mEndRaw >= startBound;
+              const ml = ((ms - startBound) / totalMin) * 100;
+              const mw = Math.max(0.8, ((me - ms) / totalMin) * 100);
+              return `<div class="sc-tp-row is-msg ${mHit ? 'is-match' : ''}" style="--sc-ev-bar:${barCss};--sc-ev-bg:${bgCss};--sc-ev-text:${textCss}" data-tp-msg-bid="${esc(b.id)}" data-tp-msg-idx="${mIdx}" data-tp-msg-seq="${m.seq}" data-tp-flip="msg:${esc(b.id)}#${mIdx}">
+                <div class="sc-tp-cell-left" data-tp-msg-tip="1" data-tp-msg-click="1" data-block-id="${esc(b.id)}" data-seq="${m.seq}">
+                  <span class="sc-tp-msg-idx" style="color:${textCss}">#${mIdx}</span>
+                  <span class="sc-tp-row-time">${formatMinuteHHMM(m.startMin)}</span>
+                  ${m.isExternalTrigger ? `<span class="sc-msg-trig">${tr.triggerCron}</span>` : ''}
+                  <span class="sc-tp-row-title">${esc(m.text)}</span>
+                </div>
+                <div class="sc-tp-cell-right">
+                  ${isToday && nowIn ? `<div class="sc-tp-now-v" style="left:${nowPct}%"></div>` : ''}
+                  ${mIn ? `<div class="sc-tp-msg-span" data-tp-msg-tip="1" data-tp-msg-click="1" data-block-id="${esc(b.id)}" data-seq="${m.seq}" style="left:${ml}%;width:${mw}%"></div>` : ''}
+                </div>
+              </div>`;
+            }).join('') : '';
+
+            return `<div class="sc-tp-blk-group" data-tp-blk="${esc(b.id)}" data-tp-multi="${isMulti ? '1' : '0'}">
+              <div class="sc-tp-row" style="--sc-ev-bar:${barCss};--sc-ev-bg:${bgCss};--sc-ev-text:${textCss}" data-tp-blk-row="${esc(b.id)}" data-tp-flip="blk:${esc(b.id)}">
+                <div class="sc-tp-cell-left" data-tp-blk-left="${esc(b.id)}" title="${esc(isMulti ? tr.tpToggleBlockTitle : tr.tpOpenSingleBlockTitle)}">
+                  ${b.isLive ? '<span class="sc-live-dot"></span>' : '<span class="sc-tp-ws-dot"></span>'}
+                  <span class="sc-tp-row-time">${formatMinuteHHMM(b.startMin)}</span>
+                  <span class="sc-tp-row-mid">
+                    <span class="sc-tp-row-title">${esc(b.title)}</span>
+                    ${isMulti ? `<span class="sc-tp-row-exp-meta"><span>–${formatMinuteHHMM(b.endMin)}</span><span class="sc-tp-row-exp-dur">${formatDurationLabel(b.durationMin)}</span></span>` : ''}
+                  </span>
+                  <span class="sc-tp-row-ws">${esc(b.workspaceName)}</span>
+                  ${isMulti ? `<span class="sc-tp-count-pill"><span>${esc(tr.msgCount(b.messages.length))}</span><span class="sc-tp-count-chev">▾</span></span>` : ''}
+                </div>
+                <div class="sc-tp-cell-right" ${isMulti ? `data-tp-blk-scrub="${esc(b.id)}"` : ''}>
+                  ${isToday && nowIn ? `<div class="sc-tp-now-v" style="left:${nowPct}%"></div>` : ''}
+                  ${inView ? `<div class="sc-tp-bar" ${isMulti ? '' : `data-tp-msg-tip="1" data-tp-single-bar="${esc(b.id)}" data-block-id="${esc(b.id)}" data-seq="${firstSeq}"`} style="left:${lPct}%;width:${wPct}%"></div>` : ''}
+                  ${isMulti ? '<div class="sc-tp-scrub-line"></div>' : ''}
+                </div>
+              </div>
+              ${isMulti ? `<div class="sc-tp-children is-collapsed">${msgRowsHtml}</div>` : ''}
+            </div>`;
+          }).join('');
+
+      return `<div class="sc-tp-day-group" data-tp-day="${iso}">
+        <div class="sc-tp-day-head ${isToday ? 'is-today' : ''} ${isWeekend ? 'is-weekend' : ''}" data-tp-flip="day:${iso}">
+          <div class="sc-tp-day-left" data-tp-day-toggle="${iso}" title="${esc(tr.tpToggleDayTitle)}">
+            <div class="sc-tp-day-id">
+              <span class="sc-tp-day-wd">${isToday ? `${tr.today} · ${tr.weekdaysFull[dow]}` : tr.weekdaysFull[dow]}</span>
+              <span class="sc-tp-day-md">${formatShortMD(iso)}</span>
+              ${isTemp ? `<span class="sc-temp-tag"><span>${tr.tempRevealedTag}</span><button type="button" class="sc-temp-x" data-action="rehide-temp" data-date="${iso}" title="${esc(tr.tempRehideTitle)}">×</button></span>` : ''}
+            </div>
+            <div class="sc-tp-day-right-meta">
+              <span class="sc-tp-day-collapsed-tag">${tr.tpDayCollapsedTag}</span>
+              <span class="sc-tp-day-stat">${stats.netMinutes > 0 ? formatDurationLabel(stats.netMinutes) : '0m'} · ${tr.tpDayBlocksCount(dayBlocks.length)}</span>
+            </div>
+          </div>
+          <div class="sc-tp-day-right" data-tp-day-scrub="${iso}">
+            ${summarySegs}
+            ${dayDurLabels}
+            ${isToday && nowIn ? `<div class="sc-tp-now-v" style="left:${nowPct}%"></div>` : ''}
+            <div class="sc-tp-scrub-line"></div>
+          </div>
+        </div>
+        <div class="sc-tp-children">${blocksHtml}</div>
+      </div>`;
+    }).join('');
+
+    host.innerHTML = `
+      <div class="sc-tp-head">
+        <div class="sc-tp-th-left">
+          <span class="sc-tp-th-label">${tr.tpHeaderTitle}</span>
+          <button type="button" class="sc-tp-batch-btn" id="sc-tp-batch-btn">${tr.tpExpandAllMsgs}</button>
+          <div class="sc-tp-resize-handle" id="sc-tp-resizer" title="${esc(tr.tpResizeTitle)}"></div>
+        </div>
+        <div class="sc-tp-th-hours" style="grid-template-columns:repeat(${hrs}, minmax(0,1fr))">
+          ${headHours}
+          ${nowIn ? `<div class="sc-tp-now-head" style="left:${nowPct}%">${formatMinuteHHMM(NOW_MIN)}</div>` : ''}
+        </div>
+      </div>
+      <div class="sc-tp-body">${daysHtml}</div>
+    `;
+
+    // Direct-DOM column divider resize
+    const resizer = document.getElementById('sc-tp-resizer');
+    if (resizer) {
+      resizer.onclick = (ev) => ev.stopPropagation();
+      resizer.onpointerdown = (ev) => {
+        if (ev.button !== 0) return;
+        ev.preventDefault(); ev.stopPropagation();
+        cancelDemoTpAnims();
+        clearDemoTpVeil();
+        const shellEl = document.getElementById('sc-tp-shell') || host;
+        resizer.classList.add('is-dragging');
+        const startX = ev.clientX;
+        const curMainW = host.clientWidth || Math.max(480, window.innerWidth - 310);
+        const maxW = Math.min(560, Math.max(240, Math.floor(curMainW * 0.55)));
+        const origW = Math.max(240, Math.min(maxW, S.ui.transposedTableWidth));
+        let curW = origW;
+        let moved = false;
+        const onMove = (me) => {
+          const dx = me.clientX - startX;
+          if (!moved && Math.abs(dx) > 2) moved = true;
+          curW = Math.max(240, Math.min(maxW, Math.round(origW + dx)));
+          shellEl.style.setProperty('--sc-tp-cols', `${curW}px minmax(0, 1fr)`);
+        };
+        const onUp = () => {
+          resizer.classList.remove('is-dragging');
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+          window.removeEventListener('blur', onUp);
+          if (moved) {
+            S.suppressDocClickUntil = Date.now() + 220;
+            S.ui.transposedTableWidth = curW;
+          }
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+        window.addEventListener('blur', onUp);
+      };
+    }
+
+    // Batch expand/collapse all multi-message blocks
+    const batchBtn = document.getElementById('sc-tp-batch-btn');
+    if (batchBtn) {
+      batchBtn.onclick = (ev) => {
+        ev.stopPropagation();
+        const multiBlks = visBlocks.filter((b) => b.messages.length >= 2);
+        const isBlkOpen = (b) => {
+          const mInfo = matchInfoByBlockId.get(b.id);
+          const sHit = Boolean(q && mInfo && mInfo.matchedSeqs.size > 0);
+          return Boolean(S.expandedBlocks[b.id]) || (sHit && !S.searchCollapsedBlocks[b.id]);
+        };
+        const allOpen = multiBlks.length > 0 && multiBlks.every(isBlkOpen);
+        captureDemoTpMotion(allOpen ? 'collapse-all' : 'expand-all');
+        S.scrubHighlights = {};
+        if (allOpen) {
+          S.expandedBlocks = {};
+          if (q) { multiBlks.forEach((b) => { S.searchCollapsedBlocks[b.id] = true; }); }
+          if (S.selectedBlockId && S.targetMsgSeq > 0 && multiBlks.some((b) => b.id === S.selectedBlockId)) closePopovers();
+        } else {
+          S.searchCollapsedBlocks = {};
+          multiBlks.forEach((b) => { S.expandedBlocks[b.id] = true; });
+        }
+        render();
+      };
+    }
+
+    // Day left-cell collapse/expand toggle
+    host.querySelectorAll('[data-tp-day-toggle]').forEach((el) => {
+      el.onclick = (ev) => {
+        if (ev.target instanceof Element && ev.target.closest('[data-action="rehide-temp"]')) return;
+        ev.stopPropagation();
+        const iso = el.getAttribute('data-tp-day-toggle');
+        const wasCollapsed = Boolean(S.collapsedDays[iso]);
+        captureDemoTpMotion(wasCollapsed ? 'expand' : 'collapse', `day:${iso}`, wasCollapsed ? null : { kind: 'day', id: iso });
+        S.focusedDate = iso;
+        if (wasCollapsed) {
+          delete S.collapsedDays[iso];
+        } else {
+          S.collapsedDays[iso] = true;
+          const sel = S.selectedBlockId ? model.blocks.find((x) => x.id === S.selectedBlockId) : null;
+          if (sel && sel.date === iso) closePopovers();
+        }
+        render();
+      };
+    });
+
+    // Day right track -> expanded fold hotzone (dismiss overlays first) vs collapsed message-level scrub
+    host.querySelectorAll('[data-tp-day-scrub]').forEach((track) => {
+      const iso = track.getAttribute('data-tp-day-scrub');
+      const line = track.querySelector('.sc-tp-scrub-line');
+      const dayGroup = track.closest('.sc-tp-day-group');
+      const dayBlocks = visBlocks.filter((b) => b.date === iso).sort((a, b) => a.startMin - b.startMin);
+      const isDayCollapsed = () => Boolean(dayGroup && dayGroup.classList.contains('is-day-collapsed'));
+      const queryAt = (clientX) => {
+        const rect = track.getBoundingClientRect();
+        const relX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        const ratio = rect.width > 0 ? relX / rect.width : 0;
+        const hoverMin = startBound + ratio * totalMin;
+        const tolMin = rect.width > 0 ? (4 / rect.width) * totalMin : 3;
+        return { relX, hoverMin, hits: resolveActiveMessagesAt(dayBlocks, hoverMin, tolMin, { startMin: startBound, endMin: endBound }) };
+      };
+      const clearTrack = () => { track.classList.remove('has-hit'); if (line) line.style.display = 'none'; hideScrubTip(); };
+      track.addEventListener('mousemove', (ev) => {
+        if (!isDayCollapsed()) { clearTrack(); return; }
+        const { relX, hoverMin, hits } = queryAt(ev.clientX);
+        if (hits.length) {
+          track.classList.add('has-hit');
+          if (line) { line.style.display = 'block'; line.style.left = `${relX}px`; }
+          showScrubTip(iso, hoverMin, hits, ev, model, '');
+        } else clearTrack();
+      });
+      track.addEventListener('mouseleave', clearTrack);
+      track.addEventListener('click', (ev) => {
+        if (!isDayCollapsed()) {
+          ev.stopPropagation();
+          if (hasDemoOpenOverlay()) { dismissDemoOverlays(); return; }
+          captureDemoTpMotion('collapse', `day:${iso}`, { kind: 'day', id: iso });
+          S.focusedDate = iso;
+          S.collapsedDays[iso] = true;
+          S.scrubHighlights = {};
+          render();
+          return;
+        }
+        const { hits } = queryAt(ev.clientX);
+        if (!hits.length) return;
+        ev.stopPropagation();
+        clearTrack();
+        captureDemoTpMotion('expand', `day:${iso}`, null);
+        S.focusedDate = iso;
+        closePopovers();
+        delete S.collapsedDays[iso];
+        S.scrubHighlights = {};
+        let firstSel = '';
+        for (const h of hits) {
+          if (h.block.messages.length >= 2) {
+            S.expandedBlocks[h.block.id] = true;
+            delete S.searchCollapsedBlocks[h.block.id];
+            S.scrubHighlights[`${h.block.id}#${h.msgIdx}`] = true;
+            if (!firstSel) firstSel = `[data-tp-msg-bid="${CSS.escape(h.block.id)}"][data-tp-msg-idx="${h.msgIdx}"]`;
+          } else {
+            S.scrubHighlights[`${h.block.id}#0`] = true;
+            if (!firstSel) firstSel = `[data-tp-blk-row="${CSS.escape(h.block.id)}"]`;
+          }
+        }
+        S.pendingTpScrollSelector = firstSel;
+        render();
+      });
+    });
+
+    // Block left cell -> multi-msg fold/unfold (+ double-click open chat); single-msg opens detail popover
+    host.querySelectorAll('[data-tp-blk-left]').forEach((cell) => {
+      const bid = cell.getAttribute('data-tp-blk-left');
+      const b = model.blocks.find((x) => x.id === bid);
+      if (!b) return;
+      cell.onclick = (ev) => {
+        ev.stopPropagation();
+        S.focusedDate = b.date;
+        if (b.messages.length >= 2) {
+          const nowTs = Date.now();
+          if (S.lastMultiClick.id === b.id && nowTs - S.lastMultiClick.ts < 380) {
+            S.lastMultiClick = { id: '', ts: 0 };
+            openSessionInChat(b.sessionId, null);
+            return;
+          }
+          S.lastMultiClick = { id: b.id, ts: nowTs };
+          S.scrubHighlights = {};
+          const grp = cell.closest('.sc-tp-blk-group');
+          const curExp = Boolean(grp && grp.classList.contains('is-expanded'));
+          captureDemoTpMotion(curExp ? 'collapse' : 'expand', `blk:${b.id}`, curExp ? { kind: 'block', id: b.id } : null);
+          if (curExp) {
+            delete S.expandedBlocks[b.id];
+            if (S.query.trim()) S.searchCollapsedBlocks[b.id] = true;
+            if (S.selectedBlockId === b.id && S.targetMsgSeq > 0) closePopovers();
+          } else {
+            S.expandedBlocks[b.id] = true;
+            delete S.searchCollapsedBlocks[b.id];
+          }
+          render();
+        } else {
+          openBlockDetail(b, cell.getBoundingClientRect(), b.messages[0] ? b.messages[0].seq : 0);
+        }
+      };
+    });
+
+    // Multi-message block right track -> expanded fold hotzone vs collapsed block-scoped message scrub
+    host.querySelectorAll('[data-tp-blk-scrub]').forEach((track) => {
+      const bid = track.getAttribute('data-tp-blk-scrub');
+      const b = model.blocks.find((x) => x.id === bid);
+      if (!b) return;
+      const line = track.querySelector('.sc-tp-scrub-line');
+      const blkGroup = track.closest('.sc-tp-blk-group');
+      const isBlkExp = () => Boolean(blkGroup && blkGroup.classList.contains('is-expanded'));
+      const queryAt = (clientX) => {
+        const rect = track.getBoundingClientRect();
+        const relX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        const ratio = rect.width > 0 ? relX / rect.width : 0;
+        const hoverMin = startBound + ratio * totalMin;
+        const tolMin = rect.width > 0 ? (4 / rect.width) * totalMin : 3;
+        return { relX, hoverMin, hits: resolveActiveMessagesAt([b], hoverMin, tolMin, { startMin: startBound, endMin: endBound }) };
+      };
+      const clearTrack = () => { track.classList.remove('has-hit'); if (line) line.style.display = 'none'; hideScrubTip(); };
+      track.addEventListener('mousemove', (ev) => {
+        if (isBlkExp()) { clearTrack(); return; }
+        const { relX, hoverMin, hits } = queryAt(ev.clientX);
+        if (hits.length) {
+          track.classList.add('has-hit');
+          if (line) { line.style.display = 'block'; line.style.left = `${relX}px`; }
+          showScrubTip(b.date, hoverMin, hits, ev, model, tr.tpScrubBlockScope(b.workspaceName));
+        } else clearTrack();
+      });
+      track.addEventListener('mouseleave', clearTrack);
+      track.addEventListener('click', (ev) => {
+        if (isBlkExp()) {
+          ev.stopPropagation();
+          if (hasDemoOpenOverlay()) { dismissDemoOverlays(); return; }
+          captureDemoTpMotion('collapse', `blk:${b.id}`, { kind: 'block', id: b.id });
+          S.focusedDate = b.date;
+          S.scrubHighlights = {};
+          delete S.expandedBlocks[b.id];
+          if (S.query.trim()) S.searchCollapsedBlocks[b.id] = true;
+          render();
+          return;
+        }
+        const { hits } = queryAt(ev.clientX);
+        if (!hits.length) return;
+        ev.stopPropagation();
+        clearTrack();
+        captureDemoTpMotion('expand', `blk:${b.id}`, null);
+        S.focusedDate = b.date;
+        closePopovers();
+        S.expandedBlocks[b.id] = true;
+        delete S.searchCollapsedBlocks[b.id];
+        S.scrubHighlights = {};
+        let firstSel = '';
+        for (const h of hits) {
+          S.scrubHighlights[`${b.id}#${h.msgIdx}`] = true;
+          if (!firstSel) firstSel = `[data-tp-msg-bid="${CSS.escape(b.id)}"][data-tp-msg-idx="${h.msgIdx}"]`;
+        }
+        S.pendingTpScrollSelector = firstSel;
+        render();
+      });
+    });
+
+    // Single-message right pill bar & Child message hits -> open detail popover scrolled to seq
+    host.querySelectorAll('[data-tp-single-bar], [data-tp-msg-click]').forEach((el) => {
+      el.onclick = (ev) => {
+        ev.stopPropagation();
+        hideHoverTip();
+        const bid = el.getAttribute('data-block-id') || el.getAttribute('data-tp-single-bar');
+        const seq = Number(el.getAttribute('data-seq') || 0);
+        const b = model.blocks.find((x) => x.id === bid);
+        if (b) {
+          S.focusedDate = b.date;
+          openBlockDetail(b, el.getBoundingClientRect(), seq);
+        }
+      };
+    });
+  }
+
+  function syncDemoTransposedVisuals(host, visBlocks, matchInfoByBlockId, q, tr) {
+    host.querySelectorAll('.sc-tp-day-group').forEach((grp) => {
+      const iso = grp.getAttribute('data-tp-day');
+      const isCol = Boolean(S.collapsedDays[iso]);
+      grp.classList.toggle('is-day-collapsed', isCol);
+      const head = grp.querySelector(':scope > .sc-tp-day-head');
+      if (head) head.classList.toggle('is-focused', iso === S.focusedDate);
+      const body = grp.querySelector(':scope > .sc-tp-children');
+      if (body) body.classList.toggle('is-collapsed', isCol);
+    });
+
+    let multiCnt = 0, expCnt = 0;
+    host.querySelectorAll('.sc-tp-blk-group').forEach((grp) => {
+      const bid = grp.getAttribute('data-tp-blk');
+      const isMulti = grp.getAttribute('data-tp-multi') === '1';
+      const mInfo = matchInfoByBlockId.get(bid);
+      const sHit = Boolean(isMulti && q && mInfo && mInfo.matchedSeqs.size > 0);
+      const isExp = isMulti && (Boolean(S.expandedBlocks[bid]) || (sHit && !S.searchCollapsedBlocks[bid]));
+      if (isMulti) { multiCnt++; if (isExp) expCnt++; }
+      grp.classList.toggle('is-expanded', isExp);
+      const wrap = grp.querySelector(':scope > .sc-tp-children');
+      if (wrap) wrap.classList.toggle('is-collapsed', !isExp);
+      const pill = grp.querySelector(':scope > .sc-tp-row .sc-tp-count-pill');
+      if (pill) pill.classList.toggle('is-hidden-opt', !S.ui.showMessageBadge);
+      const parentRow = grp.querySelector(':scope > .sc-tp-row');
+      if (parentRow) {
+        parentRow.classList.toggle('is-blk-expanded', isExp);
+        parentRow.classList.toggle('is-selected', bid === S.selectedBlockId && (!isMulti || S.targetMsgSeq === 0));
+        parentRow.classList.toggle('is-scrub-hl', Boolean(S.scrubHighlights[`${bid}#0`]));
+      }
+    });
+
+    host.querySelectorAll('.sc-tp-row.is-msg').forEach((row) => {
+      const bid = row.getAttribute('data-tp-msg-bid');
+      const mIdx = Number(row.getAttribute('data-tp-msg-idx') || 0);
+      const seq = Number(row.getAttribute('data-tp-msg-seq') || 0);
+      row.classList.toggle('is-selected', bid === S.selectedBlockId && seq === S.targetMsgSeq);
+      row.classList.toggle('is-scrub-hl', Boolean(S.scrubHighlights[`${bid}#${mIdx}`]));
+    });
+
+    const batchBtn = document.getElementById('sc-tp-batch-btn');
+    if (batchBtn) {
+      batchBtn.style.display = multiCnt > 0 ? '' : 'none';
+      const allOpen = multiCnt > 0 && expCnt === multiCnt;
+      batchBtn.classList.toggle('on', allOpen);
+      batchBtn.textContent = allOpen ? tr.tpCollapseAllMsgs : tr.tpExpandAllMsgs;
+    }
+
+    if (S.pendingTpScrollSelector) {
+      const sel = S.pendingTpScrollSelector;
+      S.pendingTpScrollSelector = '';
+      scrollTransposedTo(sel);
+    }
+    if (demoPendingTpMotion) {
+      const snap = demoPendingTpMotion;
+      demoPendingTpMotion = null;
+      playDemoTpMotion(snap);
+    }
+  }
+
   /* Global Delegated Click & Keyboard Handlers */
   document.addEventListener('click', (ev) => {
+    if (Date.now() < S.suppressDocClickUntil) return;
     const target = ev.target;
     if (!(target instanceof Element)) return;
 
@@ -4824,13 +6456,45 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
           S.ui.span = sp;
           closePopovers();
           S.unlockedScrollIds = {};
+          S.scrubHighlights = {};
+          S.tempRevealedDates = [];
+          if (sp === 'week' && S.ui.hiddenWeekdays.length > 0) {
+            const nextVis = currentVisibleDates();
+            if (!nextVis.includes(S.focusedDate)) S.focusedDate = findNearestVisibleDate(S.focusedDate, nextVis);
+          }
           S.gridAnim = { dir: 'fade', seq: S.gridAnim.seq + 1 };
           render();
         }
         return;
       }
+      if (act === 'toggle-layout') {
+        closePopovers();
+        hideHoverTip();
+        hideScrubTip();
+        demoPendingTpMotion = null;
+        cancelDemoTpAnims();
+        clearDemoTpVeil();
+        S.scrubHighlights = {};
+        S.ui.layoutMode = S.ui.layoutMode === 'transposed' ? 'vertical' : 'transposed';
+        S.gridAnim = { dir: 'fade', seq: S.gridAnim.seq + 1 };
+        render();
+        return;
+      }
+      if (act === 'open-options') { S.optionsOpen = true; S.sortOpen = false; S.swatchOpenFor = ''; render(); return; }
+      if (act === 'toggle-dow') {
+        const d = Number(actEl.getAttribute('data-dow'));
+        const nextSet = new Set(S.ui.hiddenWeekdays);
+        if (nextSet.has(d)) nextSet.delete(d);
+        else if (7 - nextSet.size > 1) nextSet.add(d);
+        applyHiddenWeekdays(Array.from(nextSet).sort((a, b) => a - b));
+        return;
+      }
+      if (act === 'preset-work') { applyHiddenWeekdays([0, 6]); return; }
+      if (act === 'preset-all') { applyHiddenWeekdays([]); return; }
+      if (act === 'rehide-temp') { rehideTempDate(actEl.getAttribute('data-date')); return; }
       if (act === 'clear-search') {
         S.query = '';
+        S.searchCollapsedBlocks = {};
         const inp = document.getElementById('sc-search-input');
         if (inp) inp.value = '';
         const clr = document.getElementById('sc-search-clear');
@@ -4866,7 +6530,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
         return;
       }
       if (act === 'rebuild-cache') { S.optionsOpen = false; render(); showToast(t().rebuiltToast); return; }
-      if (act === 'open-settings-modal') { S.optionsOpen = false; S.settingsModalOpen = true; render(); return; }
+      if (act === 'open-settings-modal') { S.optionsOpen = false; S.sortOpen = false; S.swatchOpenFor = ''; S.settingsModalOpen = true; render(); return; }
       if (act === 'close-settings-modal') { S.settingsModalOpen = false; render(); return; }
       if (act === 'perm-hide-ws') { togglePermanentHideWorkspace(actEl.getAttribute('data-ws-id')); return; }
       if (act === 'add-prefix') { addPathPrefixRule(); return; }
@@ -4936,7 +6600,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
           S.swatchOpenFor = wid;
           const sideRect = document.querySelector('.sc-side-inner')?.getBoundingClientRect();
           const btnRect = actEl.getBoundingClientRect();
-          S.swatchTop = Math.max(80, Math.min((sideRect ? sideRect.height : 600) - 96, btnRect.bottom - (sideRect ? sideRect.top : 0) + 6));
+          S.swatchTop = Math.max(40, Math.min((sideRect ? sideRect.height : 600) - 236, btnRect.bottom - (sideRect ? sideRect.top : 0) + 6));
         }
         S.sortOpen = false;
         render();
@@ -4944,6 +6608,12 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       }
       if (act === 'pick-swatch') {
         S.ui.wsColorMap[actEl.getAttribute('data-ws-id')] = actEl.getAttribute('data-swatch');
+        S.swatchOpenFor = '';
+        render();
+        return;
+      }
+      if (act === 'reset-swatch') {
+        delete S.ui.wsColorMap[actEl.getAttribute('data-ws-id')];
         S.swatchOpenFor = '';
         render();
         return;
@@ -4988,13 +6658,32 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
         const seq = act === 'agenda-msg' ? Number(actEl.getAttribute('data-seq')) : 0;
         const block = lastModel && lastModel.blocks.find((b) => b.id === bid);
         if (block) {
-          const curVis = getVisibleDates(S.anchorDate, S.ui.span, TODAY_ISO);
+          const curVis = currentVisibleDates();
+          const sameWeek = getMondayIso(S.anchorDate) === getMondayIso(block.date);
+          const dow = new Date(parseIsoUtc(block.date)).getUTCDay();
+          const isHiddenDow = S.ui.span === 'week' && S.ui.hiddenWeekdays.includes(dow);
+          if (!sameWeek) S.tempRevealedDates = isHiddenDow ? [block.date] : [];
+          else if (isHiddenDow && !S.tempRevealedDates.includes(block.date)) S.tempRevealedDates = S.tempRevealedDates.concat(block.date);
           S.focusedDate = block.date;
           if (!curVis.includes(block.date)) {
             S.anchorDate = block.date;
             S.gridAnim = { dir: 'fade', seq: S.gridAnim.seq + 1 };
           }
+          if (S.ui.layoutMode === 'transposed') {
+            delete S.collapsedDays[block.date];
+            if (block.messages.length >= 2) {
+              S.expandedBlocks[block.id] = true;
+              delete S.searchCollapsedBlocks[block.id];
+            }
+          }
           openBlockDetail(block, actEl.getBoundingClientRect(), seq);
+          if (S.ui.layoutMode === 'transposed') {
+            if (seq > 0 && block.messages.length >= 2) {
+              scrollTransposedTo(`[data-tp-msg-bid="${CSS.escape(block.id)}"][data-tp-msg-seq="${seq}"]`);
+            } else {
+              scrollTransposedTo(`[data-tp-blk="${CSS.escape(block.id)}"]`);
+            }
+          }
         }
         return;
       }
@@ -5039,7 +6728,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       return;
     }
 
-    // Click away closes popovers/menus
+    // Click away closes popovers/menus/scrub highlights
     if (!target.closest('#sc-detail-pop') && !target.closest('.sc-opts-pop') && !target.closest('.sc-sort-pop') && !target.closest('.sc-swatch-pop') && !target.closest('.sc-ctx-menu')) {
       let dirty = false;
       if (S.selectedBlockId) { closePopovers(); dirty = true; }
@@ -5047,6 +6736,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       if (S.sortOpen) { S.sortOpen = false; dirty = true; }
       if (S.swatchOpenFor) { S.swatchOpenFor = ''; dirty = true; }
       if (S.fileCtxMenu) { S.fileCtxMenu = null; dirty = true; }
+      if (!dirty && Object.keys(S.scrubHighlights).length > 0) { S.scrubHighlights = {}; dirty = true; }
       if (dirty) render();
     }
   });
@@ -5065,6 +6755,11 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     }
     if (S.selectedBlockId) {
       closePopovers();
+      render();
+      return;
+    }
+    if (Object.keys(S.scrubHighlights).length > 0) {
+      S.scrubHighlights = {};
       render();
       return;
     }
@@ -5095,6 +6790,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     updateThumb('sc-span-seg', 'sc-span-thumb', true);
     updateThumb('sc-dock-seg', 'sc-dock-thumb', true);
     updateThumb('sc-gap-seg', 'sc-gap-thumb', true);
+    syncDemoTpColsWidth();
   });
 
   // Initial render

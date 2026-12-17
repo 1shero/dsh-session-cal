@@ -357,7 +357,15 @@ var SCHEDULE_WS_SWATCH_KEYS = Object.freeze([
   "moss",
   "plum",
   "umber",
-  "steel"
+  "steel",
+  "coral",
+  "jade",
+  "cyan",
+  "violet",
+  "amber",
+  "rose",
+  "olive",
+  "slate"
 ]);
 var DEFAULT_GAP_MINUTES = 30;
 var VALID_GAP_MINUTES = Object.freeze([15, 30, 60]);
@@ -382,6 +390,23 @@ function defaultSwatchForWorkspaceKey(key) {
   }
   const idx = (h >>> 0) % SCHEDULE_WS_SWATCH_KEYS.length;
   return SCHEDULE_WS_SWATCH_KEYS[idx];
+}
+function assignCollisionFreeSwatches(workspaces) {
+  const out = /* @__PURE__ */ new Map();
+  if (!Array.isArray(workspaces) || workspaces.length === 0) return out;
+  const sorted = workspaces.filter((w) => Boolean(w && w.id)).slice().sort((a, b) => {
+    const aTs = Number.isFinite(Number(a.createdAt)) && Number(a.createdAt) > 0 ? Number(a.createdAt) : Number.POSITIVE_INFINITY;
+    const bTs = Number.isFinite(Number(b.createdAt)) && Number(b.createdAt) > 0 ? Number(b.createdAt) : Number.POSITIVE_INFINITY;
+    if (aTs !== bTs) return aTs - bTs;
+    const aKey = String(a.path || a.id).trim().toLowerCase();
+    const bKey = String(b.path || b.id).trim().toLowerCase();
+    if (aKey !== bKey) return aKey < bKey ? -1 : 1;
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  });
+  for (let i = 0; i < sorted.length; i += 1) {
+    out.set(sorted[i].id, SCHEDULE_WS_SWATCH_KEYS[i % SCHEDULE_WS_SWATCH_KEYS.length]);
+  }
+  return out;
 }
 function oneLineTrim(text, maxChars) {
   const clean = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
@@ -2949,6 +2974,7 @@ function createScheduleService(deps) {
         if (expandedExcluded.has(s.sessionId)) s.permanentlyExcluded = true;
       }
     }
+    const defaultSwatchById = assignCollisionFreeSwatches(allWorkspaces);
     const visibleWorkspaces = allWorkspaces.filter((w) => !w.permanentlyExcluded && (includeInternalEffective || !w.isInternal)).map((w) => ({
       id: w.id,
       name: w.name,
@@ -2956,7 +2982,7 @@ function createScheduleService(deps) {
       createdAt: w.createdAt,
       updatedAt: w.updatedAt,
       isInternal: w.isInternal,
-      defaultSwatch: defaultSwatchForWorkspaceKey(w.path || w.id)
+      defaultSwatch: defaultSwatchById.get(w.id) || defaultSwatchForWorkspaceKey(w.path || w.id)
     }));
     return { settings, allWorkspaces, visibleWorkspaces, sessions };
   }

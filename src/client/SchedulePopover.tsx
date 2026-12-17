@@ -18,7 +18,7 @@ import {
   formatDurationLabel,
   formatMinuteHHMM,
   formatWeekday,
-  resolveWsSwatchKey,
+  resolveWsColorCss,
   type PopoverPosition,
 } from '../shared/schedule-model'
 import type {
@@ -26,7 +26,9 @@ import type {
   ScheduleBlock,
   ScheduleDetailResponse,
   ScheduleDetailTurn,
-  WsSwatchKey,
+  ScheduleWorkspaceInfo,
+  ThemeMode,
+  WsColorValue,
 } from '../shared/types'
 import { resolveAbsoluteFilePath } from './host-nav'
 import { renderIcon } from './kit'
@@ -40,7 +42,9 @@ export interface SchedulePopoverProps {
   detail: ScheduleDetailResponse | null
   detailLoading: boolean
   detailError: string
-  wsColorMap: Record<string, WsSwatchKey>
+  workspace?: ScheduleWorkspaceInfo | null
+  wsColorMap: Readonly<Record<string, WsColorValue>>
+  theme: ThemeMode
   popRef: React.RefObject<HTMLDivElement | null>
   onStartDrag: (ev: React.PointerEvent<HTMLDivElement>) => void
   onOpenChat: (block: ScheduleBlock) => void
@@ -71,7 +75,9 @@ export function SchedulePopover(props: SchedulePopoverProps): React.ReactElement
     detail,
     detailLoading,
     detailError,
+    workspace,
     wsColorMap,
+    theme,
     popRef,
   } = props
 
@@ -116,8 +122,11 @@ export function SchedulePopover(props: SchedulePopoverProps): React.ReactElement
 
   if (!block || !pos) return null
 
-  const swatch = resolveWsSwatchKey({ id: block.workspaceId, path: block.workspacePath }, wsColorMap)
-  const barCss = `var(--sc-ws-${swatch})`
+  const color = resolveWsColorCss(
+    workspace || { id: block.workspaceId, path: block.workspacePath },
+    wsColorMap,
+    theme,
+  )
   const isArchived = detail?.session ? detail.session.archived : block.archived
   const displayStart = block.startMin
   const displayEnd = block.endMin
@@ -179,7 +188,8 @@ export function SchedulePopover(props: SchedulePopoverProps): React.ReactElement
           top: `${pos.top}px`,
           width: `${pos.width}px`,
           maxHeight: `${pos.maxHeight}px`,
-          '--sc-pop-bar': barCss,
+          '--sc-pop-bar': color.barCss,
+          '--sc-pop-text': color.textCss,
         } as React.CSSProperties
       }
       onClick={(ev) => ev.stopPropagation()}
