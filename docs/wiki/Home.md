@@ -12,7 +12,7 @@
 | :--- | :--- | :--- |
 | [架构与增量索引设计](architecture.md) | 三层 TypeScript 目录划分、Stage 0 轮次提取与系统续跑折叠、Fork 活跃主干优先级、SQLite v2 增量尾扫与防抖落盘管线、esbuild 构建产物 | 开发者 / 贡献者 |
 | [Host 传输与安全边界](host-and-transport.md) | `POST /api/session-cal/rpc` 9 个动作契约、DSH 0.2.2 / 0.3.0+ Fail-Closed Owner-Only 鉴权、工作区成员真值（`workspace.sessionIds[]`）、`settings.json` 与原生客户端桥接 | 开发者 / 安全审计 |
-| [使用指南与常见问题](user-guide.md) | 日/三天/周网格、三端联动、按时间块 vs 逐条用户消息清单、8 色矿物色板、永久排除规则、缓存重建与排查 FAQ | 终端用户 / 进阶用户 |
+| [使用指南与常见问题](user-guide.md) | 日/三天/周网格、转置视图、三端联动、按时间块 vs 逐条用户消息清单、16 色矿物色板与自定义颜色、永久排除规则、缓存重建与排查 FAQ | 终端用户 / 进阶用户 |
 | [交互式试玩页（本地）](../demo/index.html) | 零后端单文件交互试玩页（在线版：[GitHub Pages](https://1shero.github.io/dsh-session-cal/demo/)） | 所有用户 |
 
 ---

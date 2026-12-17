@@ -25,6 +25,7 @@ export interface ScheduleGridCardProps {
   colW: number
   barCss: string
   bgCss: string
+  textCss?: string
   isSelected: boolean
   isSibling: boolean
   selectedMsgIndex: number
@@ -63,6 +64,7 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
     colW,
     barCss,
     bgCss,
+    textCss,
     isSelected,
     isSibling,
     selectedMsgIndex,
@@ -92,6 +94,8 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
 
   const fullBlock: ScheduleBlock = { ...b, startMin: displayStart, endMin: displayEnd }
 
+  const wsTextCss = textCss || barCss
+
   // 1 user message -> classic crisp 42px flat editorial card
   if (!isMulti) {
     return (
@@ -116,7 +120,7 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
               {formatMinuteHHMM(displayStart)}
               <span className="sc-ev-time-end">–{formatMinuteHHMM(displayEnd)}</span>
             </span>
-            <span className="sc-ev-ws" style={{ color: barCss }}>
+            <span className="sc-ev-ws" style={{ color: wsTextCss }}>
               {b.workspaceName}
             </span>
           </div>
@@ -246,7 +250,7 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
             {formatMinuteHHMM(displayStart)}
             <span className="sc-ev-time-end">–{formatMinuteHHMM(displayEnd)}</span>
           </span>
-          <span className="sc-ev-ws" style={{ color: barCss }}>
+          <span className="sc-ev-ws" style={{ color: wsTextCss }}>
             {b.workspaceName}
           </span>
         </div>

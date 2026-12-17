@@ -4,7 +4,7 @@
  * - 3-way scroll-linked Agenda supporting BOTH `block` mode (default, with `N条` pill) AND
  *   `message` mode (individual user messages opening full block popover scrolled to `#N`);
  * - Workspaces-only Filter pane (active-in-window vs all, sort menu, Select All/None, Solo,
- *   hoisted 8-swatch color picker);
+ *   hoisted 16-swatch + custom color picker);
  * - Floating bottom `[ 清单 | 筛选 ]` dock + companion circular `[ 块 | 条 ]` granularity toggle.
  *
  * Flat JSX inside parent (Pitfall #14). Zero module-level mutable state.
@@ -23,7 +23,9 @@ import {
   getMiniMonthCells,
   getSwatchLabel,
   matchMessageSegment,
-  resolveWsSwatchKey,
+  normalizeCustomHexColor,
+  resolveWsColorCss,
+  resolveWsDefaultSwatch,
   sortWorkspaces,
 } from '../shared/schedule-model'
 import type {
@@ -34,13 +36,15 @@ import type {
   ScheduleUiState,
   ScheduleWorkspaceInfo,
   SideTab,
+  ThemeMode,
+  WsColorValue,
   WsSortKey,
-  WsSwatchKey,
 } from '../shared/types'
 import { animToggleClass, renderIcon, type AnimState } from './kit'
 
 export interface ScheduleSidebarProps {
   locale: LocaleId
+  theme: ThemeMode
   collapsed: boolean
   miniYear: number
   miniMonth: number
@@ -85,12 +89,15 @@ export interface ScheduleSidebarProps {
   onToggleWorkspace: (wsId: string) => void
   onSoloWorkspace: (ws: ScheduleWorkspaceInfo) => void
   onToggleSwatchFor: (wsId: string, ev: React.MouseEvent<HTMLButtonElement>) => void
-  onPickWorkspaceSwatch: (wsId: string, swatch: WsSwatchKey) => void
+  onPickWorkspaceSwatch: (wsId: string, color: WsColorValue, opts?: { keepOpen?: boolean }) => void
+  onResetWorkspaceSwatch: (wsId: string) => void
+  onCloseSwatch: () => void
 }
 
 export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement {
   const {
     locale,
+    theme,
     collapsed,
     miniYear,
     miniMonth,
@@ -128,24 +135,20 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
   const miniLabel = formatMiniMonthLabel(miniYear, miniMonth, locale)
   const visibleSet = React.useMemo(() => new Set(visibleDates), [visibleDates])
   const dowLabels = (MESSAGES[locale] || MESSAGES.zh).weekdayShort
-  // Monday-first weekday labels
-  const monFirstDow = [
-    dowLabels[1],
-    dowLabels[2],
-    dowLabels[3],
-    dowLabels[4],
-    dowLabels[5],
-    dowLabels[6],
-    dowLabels[0],
-  ]
+  // Monday-first weekday indices (JS getDay: 1=Mon..6=Sat, 0=Sun)
+  const monFirstDowNums = [1, 2, 3, 4, 5, 6, 0]
+  const hiddenDowSet = React.useMemo(
+    () => new Set(scheduleUi.span === 'week' ? scheduleUi.hiddenWeekdays : []),
+    [scheduleUi.span, scheduleUi.hiddenWeekdays],
+  )
   const miniAnimCls = animToggleClass('sc-slide', miniAnim)
 
   const trimmedQuery = query.trim()
 
   const renderAgendaItem = (block: ScheduleBlock, msg?: FoldedMessageSegment, isMatch = false) => {
     const ws = wsById.get(block.workspaceId) || { id: block.workspaceId, path: block.workspacePath }
-    const swatch = resolveWsSwatchKey(ws, wsColorMap)
-    const barCss = `var(--sc-ws-${swatch})`
+    const col = resolveWsColorCss(ws, wsColorMap, theme)
+    const barCss = col.barCss
     const isMsgMode = Boolean(msg)
     const itemKey = isMsgMode ? `${block.id}#${msg!.index}` : block.id
     const isSelected = isMsgMode
@@ -186,7 +189,7 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
             ) : null}
             {schedTag ? <span className="sc-agenda-trigger-tag">{schedTag}</span> : null}
           </span>
-          <span className="sc-agenda-item-ws" style={{ color: barCss }}>
+          <span className="sc-agenda-item-ws" style={{ color: col.textCss }}>
             {block.workspaceName}
           </span>
         </div>
@@ -203,7 +206,26 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
   const allChecked = sortedWs.length > 0 && sortedWs.every((w) => visibleWorkspaces[w.id] !== false)
 
   const swatchTargetWs = swatchOpenFor ? wsById.get(swatchOpenFor) || null : null
-  const swatchActiveKey = swatchTargetWs ? resolveWsSwatchKey(swatchTargetWs, wsColorMap) : 'teal'
+  const swatchResolved = swatchTargetWs ? resolveWsColorCss(swatchTargetWs, wsColorMap, theme) : null
+  const swatchDefaultKey = swatchTargetWs ? resolveWsDefaultSwatch(swatchTargetWs) : 'teal'
+
+  const [hexDraft, setHexDraft] = React.useState('')
+  const [hexInvalid, setHexInvalid] = React.useState(false)
+  const hexInputRef = React.useRef<HTMLInputElement | null>(null)
+  const prevSwatchTargetRef = React.useRef('')
+
+  React.useEffect(() => {
+    const targetChanged = prevSwatchTargetRef.current !== swatchOpenFor
+    prevSwatchTargetRef.current = swatchOpenFor
+    const isFocused =
+      typeof document !== 'undefined' &&
+      hexInputRef.current !== null &&
+      document.activeElement === hexInputRef.current
+    if (targetChanged || !isFocused) {
+      setHexDraft(swatchResolved ? swatchResolved.hexPreview : '')
+      setHexInvalid(false)
+    }
+  }, [swatchOpenFor, swatchResolved?.hexPreview])
 
   return (
     <aside className={`sc-side${collapsed ? ' is-collapsed' : ''}`}>
@@ -241,11 +263,16 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
             </div>
           </div>
           <div className="sc-mini-dow">
-            {monFirstDow.map((lbl, idx) => (
-              <span key={idx} className={idx >= 5 ? 'is-wknd' : ''}>
-                {lbl}
-              </span>
-            ))}
+            {monFirstDowNums.map((dowNum, idx) => {
+              const cls: string[] = []
+              if (idx >= 5) cls.push('is-wknd')
+              if (hiddenDowSet.has(dowNum)) cls.push('is-hidden-dow')
+              return (
+                <span key={dowNum} className={cls.join(' ')}>
+                  {dowLabels[dowNum]}
+                </span>
+              )
+            })}
           </div>
           <div
             className={`sc-mini-grid${miniAnimCls ? ` ${miniAnimCls}` : ''}`}
@@ -284,15 +311,16 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
                   <span className="sc-mini-pips">
                     {pips.map((pip) => {
                       const ws = wsById.get(pip.workspaceId)
-                      const sw = resolveWsSwatchKey(
+                      const col = resolveWsColorCss(
                         ws || { id: pip.workspaceId, defaultSwatch: pip.swatch },
                         wsColorMap,
+                        theme,
                       )
                       return (
                         <span
                           key={pip.workspaceId}
                           className="sc-mini-pip"
-                          style={{ background: `var(--sc-ws-${sw})` }}
+                          style={{ background: col.barCss }}
                         />
                       )
                     })}
@@ -438,7 +466,7 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
                     ) : (
                       sortedWs.map((ws) => {
                         const checked = visibleWorkspaces[ws.id] !== false
-                        const sw = resolveWsSwatchKey(ws, wsColorMap)
+                        const col = resolveWsColorCss(ws, wsColorMap, theme)
                         const dur = wsDurationById.get(ws.id) || 0
                         return (
                           <div
@@ -448,14 +476,14 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
                           >
                             <span
                               className={`sc-check${checked ? ' is-checked' : ''}`}
-                              style={{ '--sc-chk': `var(--sc-ws-${sw})` } as React.CSSProperties}
+                              style={{ '--sc-chk': col.barCss } as React.CSSProperties}
                             >
                               {checked ? renderIcon('check', 9) : null}
                             </span>
                             <button
                               type="button"
                               className="sc-swatch-dot"
-                              style={{ background: `var(--sc-ws-${sw})` }}
+                              style={{ background: col.barCss }}
                               title={t('changeSwatchTitle')}
                               onClick={(ev) => {
                                 ev.stopPropagation()
@@ -529,26 +557,119 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
           </div>
         </div>
 
-        {/* Hoisted 8-swatch picker outside scroll container so bottom rows never clip */}
-        {swatchTargetWs ? (
+        {/* Hoisted 16-swatch + custom color picker outside scroll container so bottom rows never clip */}
+        {swatchTargetWs && swatchResolved ? (
           <div
             className="sc-swatch-pop"
             style={{ top: `${Math.max(12, Math.round(swatchAnchorTop))}px`, left: '26px' }}
             onClick={(ev) => ev.stopPropagation()}
           >
             <div className="sc-swatch-grid">
-              {SCHEDULE_WS_SWATCHES.map((sw) => (
-                <button
-                  key={sw.key}
-                  type="button"
-                  className={`sc-swatch-opt${sw.key === swatchActiveKey ? ' on' : ''}`}
-                  style={{ background: `var(${sw.cssVar})` }}
-                  title={getSwatchLabel(sw.key, locale)}
-                  onClick={() => props.onPickWorkspaceSwatch(swatchTargetWs.id, sw.key)}
-                >
-                  {sw.key === swatchActiveKey ? renderIcon('check', 10) : null}
-                </button>
-              ))}
+              {SCHEDULE_WS_SWATCHES.map((sw) => {
+                const isActive = !swatchResolved.isCustom && sw.key === swatchResolved.value
+                return (
+                  <button
+                    key={sw.key}
+                    type="button"
+                    className={`sc-swatch-opt${isActive ? ' on' : ''}`}
+                    style={{ background: `var(${sw.cssVar})` }}
+                    title={getSwatchLabel(sw.key, locale)}
+                    onClick={() => props.onPickWorkspaceSwatch(swatchTargetWs.id, sw.key)}
+                  >
+                    {isActive ? renderIcon('check', 10) : null}
+                  </button>
+                )
+              })}
+            </div>
+            <div className="sc-swatch-sep" />
+            <div className="sc-swatch-custom-row">
+              <label
+                className={`sc-swatch-native-wrap${swatchResolved.isCustom ? ' is-custom' : ''}`}
+                style={{ background: swatchResolved.barCss }}
+                title={t('customColorPickTitle')}
+              >
+                <input
+                  type="color"
+                  className="sc-swatch-native-input"
+                  aria-label={t('customColorPickTitle')}
+                  value={swatchResolved.hexPreview}
+                  onChange={(ev) => {
+                    const hex = normalizeCustomHexColor(ev.target.value)
+                    if (hex) {
+                      setHexDraft(hex)
+                      setHexInvalid(false)
+                      props.onPickWorkspaceSwatch(swatchTargetWs.id, hex, { keepOpen: true })
+                    }
+                  }}
+                />
+              </label>
+              <input
+                ref={hexInputRef}
+                type="text"
+                className={`sc-swatch-hex-input${hexInvalid ? ' is-invalid' : ''}`}
+                aria-label={t('customColorHexAria')}
+                maxLength={12}
+                spellCheck={false}
+                placeholder="#5da89a"
+                value={hexDraft}
+                onChange={(ev) => {
+                  const next = ev.target.value
+                  setHexDraft(next)
+                  setHexInvalid(false)
+                  const raw = next.trim()
+                  // Live-apply complete 6-digit hex codes without hijacking 3-digit typing in progress
+                  if (/^#?[0-9a-fA-F]{6}$/.test(raw)) {
+                    const hex = normalizeCustomHexColor(raw)
+                    if (hex && hex !== swatchResolved.hexPreview) {
+                      props.onPickWorkspaceSwatch(swatchTargetWs.id, hex, { keepOpen: true })
+                    }
+                  }
+                }}
+                onBlur={() => {
+                  const hex = normalizeCustomHexColor(hexDraft)
+                  if (hex) {
+                    setHexDraft(hex)
+                    setHexInvalid(false)
+                    if (hex !== swatchResolved.hexPreview) {
+                      props.onPickWorkspaceSwatch(swatchTargetWs.id, hex, { keepOpen: true })
+                    }
+                  } else {
+                    setHexDraft(swatchResolved.hexPreview)
+                    setHexInvalid(false)
+                  }
+                }}
+                onKeyDown={(ev) => {
+                  if (ev.key === 'Enter') {
+                    ev.preventDefault()
+                    const hex = normalizeCustomHexColor(hexDraft)
+                    if (hex) {
+                      setHexDraft(hex)
+                      setHexInvalid(false)
+                      if (hex === swatchResolved.hexPreview) {
+                        props.onCloseSwatch()
+                      } else {
+                        props.onPickWorkspaceSwatch(swatchTargetWs.id, hex, { keepOpen: false })
+                      }
+                    } else {
+                      setHexInvalid(true)
+                    }
+                  }
+                }}
+              />
+            </div>
+            <div className="sc-swatch-foot">
+              <button
+                type="button"
+                className="sc-swatch-reset"
+                disabled={!swatchResolved.isOverridden}
+                onClick={() => props.onResetWorkspaceSwatch(swatchTargetWs.id)}
+              >
+                <span
+                  className="sc-swatch-reset-dot"
+                  style={{ background: `var(--sc-ws-${swatchDefaultKey})` }}
+                />
+                <span>{t('resetDefaultColor')}</span>
+              </button>
             </div>
           </div>
         ) : null}

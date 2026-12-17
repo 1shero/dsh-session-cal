@@ -11,6 +11,7 @@ import {
   SCHEDULE_MIN_BLOCK_PX,
   SCHEDULE_PX_PER_HOUR,
   SCHEDULE_WS_SWATCH_KEYS,
+  buildMonthPips,
   computeDurationStats,
   defaultSwatchForWorkspaceKey,
   packDayBlocks,
@@ -20,8 +21,12 @@ import type {
   FoldedMessageSegment,
   LocaleId,
   ScheduleBlock,
+  ScheduleMonthPip,
   ScheduleSpan,
   ScheduleWorkspaceInfo,
+  ThemeMode,
+  WsColorValue,
+  WsCustomHexColor,
   WsSortDir,
   WsSortKey,
   WsSwatchKey,
@@ -45,23 +50,250 @@ export const SCHEDULE_WS_SWATCHES: ReadonlyArray<SwatchDef> = Object.freeze(
   ),
 )
 
+export const SWATCH_HEX_BY_THEME: Readonly<
+  Record<ThemeMode, Readonly<Record<WsSwatchKey, WsCustomHexColor>>>
+> = Object.freeze({
+  dark: Object.freeze({
+    teal: '#5da89a',
+    ochre: '#d49c54',
+    indigo: '#7c92e6',
+    terracotta: '#d47b66',
+    moss: '#84b36d',
+    plum: '#b482cc',
+    umber: '#b38e72',
+    steel: '#7ba3c4',
+    coral: '#db7485',
+    jade: '#54b080',
+    cyan: '#54aac2',
+    violet: '#9982e0',
+    amber: '#cbb34c',
+    rose: '#cf7ba8',
+    olive: '#9fb255',
+    slate: '#909ba8',
+  }),
+  light: Object.freeze({
+    teal: '#2d7d70',
+    ochre: '#a86c1c',
+    indigo: '#465cc2',
+    terracotta: '#b54d38',
+    moss: '#4d8038',
+    plum: '#824d9e',
+    umber: '#855e42',
+    steel: '#3f6f96',
+    coral: '#b84458',
+    jade: '#247d50',
+    cyan: '#1e7a94',
+    violet: '#664cb8',
+    amber: '#8f7614',
+    rose: '#9c4876',
+    olive: '#687a20',
+    slate: '#5a6573',
+  }),
+})
+
+export function isPresetSwatchKey(raw: unknown): raw is WsSwatchKey {
+  return typeof raw === 'string' && SCHEDULE_WS_SWATCH_KEYS.includes(raw as WsSwatchKey)
+}
+
+export function normalizeCustomHexColor(raw: unknown): WsCustomHexColor | null {
+  if (typeof raw !== 'string') return null
+  const trimmed = raw.trim().toLowerCase()
+  const hex = trimmed.startsWith('#') ? trimmed.slice(1) : trimmed
+  if (/^[0-9a-f]{6}$/.test(hex)) return `#${hex}` as WsCustomHexColor
+  if (/^[0-9a-f]{3}$/.test(hex)) {
+    return `#${hex[0]}${hex[0]}${hex[1]}${hex[1]}${hex[2]}${hex[2]}` as WsCustomHexColor
+  }
+  return null
+}
+
+export function normalizeWsColorValue(raw: unknown): WsColorValue | null {
+  if (typeof raw !== 'string') return null
+  const low = raw.trim().toLowerCase()
+  if (isPresetSwatchKey(low)) return low
+  return normalizeCustomHexColor(low)
+}
+
+function parseHexRgb(hex: WsCustomHexColor): [number, number, number] {
+  const n = Number.parseInt(hex.slice(1), 16)
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+}
+
+function rgbToHex(r: number, g: number, b: number): WsCustomHexColor {
+  const clampByte = (v: number) => Math.max(0, Math.min(255, Math.round(v)))
+  const toHex = (v: number) => clampByte(v).toString(16).padStart(2, '0')
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}` as WsCustomHexColor
+}
+
+function relativeLuminance(r: number, g: number, b: number): number {
+  const lin = (c: number) => {
+    const s = c / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  }
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+}
+
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  const rn = r / 255
+  const gn = g / 255
+  const bn = b / 255
+  const max = Math.max(rn, gn, bn)
+  const min = Math.min(rn, gn, bn)
+  const l = (max + min) / 2
+  if (max === min) return [0, 0, l]
+  const d = max - min
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min)
+  let h = 0
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0)
+  else if (max === gn) h = (bn - rn) / d + 2
+  else h = (rn - gn) / d + 4
+  return [h / 6, s, l]
+}
+
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  if (s === 0) {
+    const v = l * 255
+    return [v, v, v]
+  }
+  const hue2rgb = (p: number, q: number, tRaw: number) => {
+    let t = tRaw
+    if (t < 0) t += 1
+    if (t > 1) t -= 1
+    if (t < 1 / 6) return p + (q - p) * 6 * t
+    if (t < 1 / 2) return q
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6
+    return p
+  }
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s
+  const p = 2 * l - q
+  return [hue2rgb(p, q, h + 1 / 3) * 255, hue2rgb(p, q, h) * 255, hue2rgb(p, q, h - 1 / 3) * 255]
+}
+
+/**
+ * Lightly clamps extreme dark/bright custom hex colors solely for workspace name labels
+ * using a 10-step binary search on HSL lightness against WCAG relative luminance
+ * (dark theme target >= 0.22, light theme target <= 0.26) so even saturated hues like
+ * pure blue (#0000ff) or neon yellow (#ffff00) remain legible while mid-tones stay untouched.
+ */
+export function clampCustomTextColorForTheme(hex: WsCustomHexColor, theme: ThemeMode): WsCustomHexColor {
+  const [r, g, b] = parseHexRgb(hex)
+  const lum = relativeLuminance(r, g, b)
+  if (theme === 'dark' && lum < 0.14) {
+    const [h, s, l] = rgbToHsl(r, g, b)
+    let lo = l
+    let hi = 0.92
+    let best: [number, number, number] = hslToRgb(h, s, hi)
+    for (let i = 0; i < 10; i += 1) {
+      const mid = (lo + hi) / 2
+      const rgb = hslToRgb(h, s, mid)
+      if (relativeLuminance(rgb[0], rgb[1], rgb[2]) >= 0.22) {
+        best = rgb
+        hi = mid
+      } else {
+        lo = mid
+      }
+    }
+    return rgbToHex(best[0], best[1], best[2])
+  }
+  if (theme === 'light' && lum > 0.62) {
+    const [h, s, l] = rgbToHsl(r, g, b)
+    let lo = 0.12
+    let hi = l
+    let best: [number, number, number] = hslToRgb(h, s, lo)
+    for (let i = 0; i < 10; i += 1) {
+      const mid = (lo + hi) / 2
+      const rgb = hslToRgb(h, s, mid)
+      if (relativeLuminance(rgb[0], rgb[1], rgb[2]) <= 0.26) {
+        best = rgb
+        lo = mid
+      } else {
+        hi = mid
+      }
+    }
+    return rgbToHex(best[0], best[1], best[2])
+  }
+  return hex
+}
+
 export function getSwatchLabel(key: WsSwatchKey, locale: LocaleId = 'zh'): string {
   return (SWATCH_LABELS[locale] && SWATCH_LABELS[locale][key]) || SWATCH_LABELS.zh[key] || key
 }
 
-export function resolveWsSwatchKey(
+export function resolveWsDefaultSwatch(
   ws: { id?: string; path?: string; defaultSwatch?: WsSwatchKey } | null | undefined,
-  wsColorMap?: Readonly<Record<string, WsSwatchKey>> | null,
 ): WsSwatchKey {
-  const id = String((ws && ws.id) || '')
-  if (id && wsColorMap && Object.prototype.hasOwnProperty.call(wsColorMap, id)) {
-    const picked = wsColorMap[id]
-    if (SCHEDULE_WS_SWATCH_KEYS.includes(picked)) return picked
-  }
-  if (ws && ws.defaultSwatch && SCHEDULE_WS_SWATCH_KEYS.includes(ws.defaultSwatch)) {
+  if (ws && ws.defaultSwatch && isPresetSwatchKey(ws.defaultSwatch)) {
     return ws.defaultSwatch
   }
   return defaultSwatchForWorkspaceKey(String((ws && (ws.path || ws.id)) || ''))
+}
+
+export function resolveWsColorValue(
+  ws: { id?: string; path?: string; defaultSwatch?: WsSwatchKey } | null | undefined,
+  wsColorMap?: Readonly<Record<string, WsColorValue>> | null,
+): WsColorValue {
+  const id = String((ws && ws.id) || '')
+  if (id && wsColorMap && Object.prototype.hasOwnProperty.call(wsColorMap, id)) {
+    const picked = normalizeWsColorValue(wsColorMap[id])
+    if (picked) return picked
+  }
+  return resolveWsDefaultSwatch(ws)
+}
+
+export interface ResolvedWsColorCss {
+  value: WsColorValue
+  isCustom: boolean
+  isOverridden: boolean
+  barCss: string
+  bgCss: string
+  textCss: string
+  hexPreview: WsCustomHexColor
+}
+
+export function resolveWsColorCss(
+  ws: { id?: string; path?: string; defaultSwatch?: WsSwatchKey } | null | undefined,
+  wsColorMap?: Readonly<Record<string, WsColorValue>> | null,
+  theme: ThemeMode = 'dark',
+): ResolvedWsColorCss {
+  const id = String((ws && ws.id) || '')
+  const rawOverride =
+    id && wsColorMap && Object.prototype.hasOwnProperty.call(wsColorMap, id)
+      ? normalizeWsColorValue(wsColorMap[id])
+      : null
+  const value = rawOverride || resolveWsDefaultSwatch(ws)
+  const isOverridden = rawOverride !== null
+
+  if (isPresetSwatchKey(value)) {
+    const barCss = `var(--sc-ws-${value})`
+    return {
+      value,
+      isCustom: false,
+      isOverridden,
+      barCss,
+      bgCss: `var(--sc-ws-${value}-bg)`,
+      textCss: barCss,
+      hexPreview: SWATCH_HEX_BY_THEME[theme][value],
+    }
+  }
+
+  const [r, g, b] = parseHexRgb(value)
+  const alpha = theme === 'light' ? 0.12 : 0.2
+  return {
+    value,
+    isCustom: true,
+    isOverridden,
+    barCss: value,
+    bgCss: `rgba(${r}, ${g}, ${b}, ${alpha})`,
+    textCss: clampCustomTextColorForTheme(value, theme),
+    hexPreview: value,
+  }
+}
+
+export function resolveWsSwatchKey(
+  ws: { id?: string; path?: string; defaultSwatch?: WsSwatchKey } | null | undefined,
+  wsColorMap?: Readonly<Record<string, WsColorValue>> | null,
+): WsSwatchKey {
+  const resolved = resolveWsColorValue(ws, wsColorMap)
+  return isPresetSwatchKey(resolved) ? resolved : resolveWsDefaultSwatch(ws)
 }
 
 export function parseIsoDate(iso: string): Date {
@@ -114,19 +346,255 @@ export function get3DayBucketEnd(targetIso: string, todayIso: string): string {
   return shiftIsoDate(todayIso, bucketIdx * 3)
 }
 
+export interface WeekVisibilityOptions {
+  hiddenWeekdays?: ReadonlyArray<number> | ReadonlySet<number> | null
+  tempRevealedDates?: ReadonlyArray<string> | ReadonlySet<string> | null
+}
+
 /**
  * Compute ordered visible ISO dates for the active span (`day` | `3day` | `week`).
+ * In `week` span, optional `weekOptions.hiddenWeekdays` (JS `Date.getDay()` 0..6) are
+ * omitted unless explicitly present in `weekOptions.tempRevealedDates`. Guarantees at
+ * least 1 visible date even if malformed inputs attempt to hide all 7 days.
  */
-export function getVisibleDates(anchorIso: string, span: ScheduleSpan, todayIso?: string): string[] {
+export function getVisibleDates(
+  anchorIso: string,
+  span: ScheduleSpan,
+  todayIso?: string,
+  weekOptions?: WeekVisibilityOptions,
+): string[] {
   const safeAnchor = anchorIso || todayIso || toLocalIsoDate(Date.now())
   if (span === 'day') return [safeAnchor]
   if (span === 'week') {
     const mon = getMondayOfIso(safeAnchor)
-    return Array.from({ length: 7 }, (_, i) => shiftIsoDate(mon, i))
+    const fullWeek = Array.from({ length: 7 }, (_, i) => shiftIsoDate(mon, i))
+    const hiddenRaw = weekOptions?.hiddenWeekdays
+    const hiddenSet =
+      hiddenRaw instanceof Set ? hiddenRaw : Array.isArray(hiddenRaw) ? new Set(hiddenRaw) : null
+    if (!hiddenSet || hiddenSet.size === 0) return fullWeek
+    const tempRaw = weekOptions?.tempRevealedDates
+    const tempSet = tempRaw instanceof Set ? tempRaw : Array.isArray(tempRaw) ? new Set(tempRaw) : null
+    const filtered = fullWeek.filter((iso) => {
+      if (tempSet && tempSet.has(iso)) return true
+      const dow = parseIsoDate(iso).getDay()
+      return !hiddenSet.has(dow)
+    })
+    return filtered.length > 0 ? filtered : fullWeek
   }
   const refToday = todayIso || safeAnchor
   const endIso = get3DayBucketEnd(safeAnchor, refToday)
   return [shiftIsoDate(endIso, -2), shiftIsoDate(endIso, -1), endIso]
+}
+
+/**
+ * Return `targetIso` if present in `visibleDates`, otherwise the chronologically nearest
+ * visible date (ties prefer earlier date).
+ */
+export function findNearestVisibleDate(targetIso: string, visibleDates: ReadonlyArray<string>): string {
+  if (!Array.isArray(visibleDates) || visibleDates.length === 0) return targetIso
+  if (visibleDates.includes(targetIso)) return targetIso
+  let best = visibleDates[0]
+  let bestDist = Math.abs(diffIsoDays(best, targetIso))
+  for (let i = 1; i < visibleDates.length; i += 1) {
+    const iso = visibleDates[i]
+    const dist = Math.abs(diffIsoDays(iso, targetIso))
+    if (dist < bestDist) {
+      bestDist = dist
+      best = iso
+    }
+  }
+  return best
+}
+
+export interface TimeStretch {
+  startMin: number
+  endMin: number
+}
+
+export interface VisibleStretchLabel extends TimeStretch {
+  durationMin: number
+  endPct: number
+}
+
+/**
+ * Merge overlapping or contiguous blocks clipped to `[startMinBound, endMinBound]`
+ * into non-overlapping stretches for Date-row outside-right duration labels.
+ */
+export function computeMergedStretches(
+  dayBlocks: ReadonlyArray<Pick<ScheduleBlock, 'startMin' | 'endMin'>>,
+  startMinBound: number,
+  endMinBound: number,
+): TimeStretch[] {
+  const ivs: Array<[number, number]> = []
+  for (const b of dayBlocks) {
+    if (!b) continue
+    if (b.endMin <= startMinBound || b.startMin >= endMinBound) continue
+    const s = Math.max(startMinBound, b.startMin)
+    const e = Math.min(endMinBound, b.endMin)
+    if (e > s) ivs.push([s, e])
+  }
+  if (ivs.length === 0) return []
+  ivs.sort((a, b) => a[0] - b[0] || a[1] - b[1])
+  const out: TimeStretch[] = [{ startMin: ivs[0][0], endMin: ivs[0][1] }]
+  for (let i = 1; i < ivs.length; i += 1) {
+    const last = out[out.length - 1]
+    if (ivs[i][0] <= last.endMin) {
+      last.endMin = Math.max(last.endMin, ivs[i][1])
+    } else {
+      out.push({ startMin: ivs[i][0], endMin: ivs[i][1] })
+    }
+  }
+  return out
+}
+
+/**
+ * Compute collision-avoidant outside-right stretch duration labels for a collapsed Date row.
+ * Labels whose available space before the next stretch or right edge (`100%`) is `< minGapPct`
+ * are omitted so adjacent stretches never collide visually.
+ */
+export function computeVisibleStretchLabels(
+  dayBlocks: ReadonlyArray<Pick<ScheduleBlock, 'startMin' | 'endMin'>>,
+  startMinBound: number,
+  endMinBound: number,
+  minGapPct = 5.5,
+): VisibleStretchLabel[] {
+  const totalMin = Math.max(1, endMinBound - startMinBound)
+  const stretches = computeMergedStretches(dayBlocks, startMinBound, endMinBound)
+  const out: VisibleStretchLabel[] = []
+  for (let i = 0; i < stretches.length; i += 1) {
+    const st = stretches[i]
+    const endPct = ((st.endMin - startMinBound) / totalMin) * 100
+    const nextStartPct =
+      i + 1 < stretches.length ? ((stretches[i + 1].startMin - startMinBound) / totalMin) * 100 : 100
+    if (nextStartPct - endPct < minGapPct) continue
+    out.push({
+      startMin: st.startMin,
+      endMin: st.endMin,
+      durationMin: st.endMin - st.startMin,
+      endPct,
+    })
+  }
+  return out
+}
+
+export interface ScrubMessageHit {
+  block: ScheduleBlock
+  msg: FoldedMessageSegment
+  msgIdx: number
+  viaGap: boolean
+}
+
+export interface ScrubWindowBounds {
+  startMin: number
+  endMin: number
+}
+
+/** Deterministic highlight key (`blockId#msgIdx`, with `msgIdx = 0` for single-message blocks). */
+export function scrubHighlightKey(blockId: string, msgIdx: number): string {
+  return `${blockId}#${msgIdx}`
+}
+
+/**
+ * Compute next ephemeral `tempRevealedDates` list when targeting `targetIso` in Week view.
+ * - Cross-week transitions clear previous week's temporary dates first;
+ * - Hidden weekday is added only when `span === 'week'`, `allowReveal` is true, and `targetIso`'s
+ *   weekday is in `hiddenWeekdays`.
+ */
+export function resolveNextTempRevealedDates(params: {
+  current: ReadonlyArray<string>
+  anchorDate: string
+  targetIso: string
+  span: ScheduleSpan
+  hiddenWeekdays: ReadonlySet<number>
+  allowReveal: boolean
+}): string[] {
+  const { current, anchorDate, targetIso, span, hiddenWeekdays, allowReveal } = params
+  const sameWeek = getMondayOfIso(anchorDate) === getMondayOfIso(targetIso)
+  const shouldReveal = allowReveal && span === 'week' && hiddenWeekdays.has(parseIsoDate(targetIso).getDay())
+  if (shouldReveal) {
+    if (!sameWeek) return [targetIso]
+    return current.includes(targetIso) ? current.slice() : [...current, targetIso]
+  }
+  return sameWeek ? current.slice() : []
+}
+
+export function makeFallbackMessage(b: ScheduleBlock): FoldedMessageSegment {
+  return {
+    index: 1,
+    turn: b.firstTurn || 1,
+    endTurn: b.firstTurn || 1,
+    turnSpan: Math.max(1, b.turnCount || 1),
+    seq: b.firstSeq || b.startSeq,
+    startSeq: b.startSeq,
+    endSeq: b.endSeq,
+    startTs: b.startTs,
+    endTs: b.endTs,
+    startMin: b.startMin,
+    endMin: b.endMin,
+    triggerKind: 'human',
+    isScheduled: false,
+    isFallback: true,
+    userPreview: b.title || b.sessionTitle || '',
+    replyPreview: b.snippet || '',
+    foldedCount: b.foldedWakeupCount || 0,
+    foldedKinds: [],
+    files: b.files || [],
+    fileCount: b.fileCount || 0,
+    isInFlight: b.isLive,
+  }
+}
+
+/**
+ * Resolve active user messages at `hoverMin` (minutes from midnight) with visual tolerance `tolMin`.
+ * - When `windowBounds` is provided, skips blocks completely outside `[startMin, endMin]` so
+ *   unrendered night blocks near `08:00` / `20:00` never trigger phantom scrub hits.
+ * - Matches every visible block spanning `hoverMin ± tolMin`.
+ * - Inside each active block, matches exact messages (`startMin - tolMin .. max(endMin, startMin + 2) + tolMin`).
+ * - If cursor sits in an inter-message gap inside an active block, falls back to the preceding
+ *   (or first) message with `viaGap: true` so scrubbing never flickers blank mid-block.
+ */
+export function resolveActiveMessagesAt(
+  blocks: ReadonlyArray<ScheduleBlock>,
+  hoverMin: number,
+  tolMin: number,
+  windowBounds?: ScrubWindowBounds | null,
+): ScrubMessageHit[] {
+  const safeTol = Math.max(0, Number(tolMin) || 0)
+  const hits: ScrubMessageHit[] = []
+  for (const b of blocks) {
+    if (!b) continue
+    if (windowBounds && (b.endMin <= windowBounds.startMin || b.startMin >= windowBounds.endMin)) {
+      continue
+    }
+    const visStart = windowBounds ? Math.max(windowBounds.startMin, b.startMin) : b.startMin
+    const visEnd = windowBounds ? Math.min(windowBounds.endMin, b.endMin) : b.endMin
+    if (visStart - safeTol > hoverMin || visEnd + safeTol < hoverMin) continue
+    const msgs = Array.isArray(b.messages) && b.messages.length > 0 ? b.messages : [makeFallbackMessage(b)]
+    const exact: ScrubMessageHit[] = []
+    for (let i = 0; i < msgs.length; i += 1) {
+      const m = msgs[i]
+      const ms = m.startMin
+      const me = Math.max(m.endMin || m.startMin + 5, m.startMin + 2)
+      if (ms - safeTol <= hoverMin && me + safeTol >= hoverMin) {
+        exact.push({ block: b, msg: m, msgIdx: m.index || i + 1, viaGap: false })
+      }
+    }
+    if (exact.length > 0) {
+      hits.push(...exact)
+    } else {
+      let chosenIdx = 0
+      for (let i = 0; i < msgs.length; i += 1) {
+        if (msgs[i].startMin <= hoverMin) chosenIdx = i
+        else break
+      }
+      const chosen = msgs[chosenIdx]
+      hits.push({ block: b, msg: chosen, msgIdx: chosen.index || chosenIdx + 1, viaGap: true })
+    }
+  }
+  hits.sort(
+    (a, b) => a.msg.startMin - b.msg.startMin || a.block.startMin - b.block.startMin || a.msgIdx - b.msgIdx,
+  )
+  return hits
 }
 
 export interface MiniMonthCell {
@@ -304,6 +772,27 @@ export function getActiveWorkspaceIdsInWindow(
     if (b.workspaceId) out.add(b.workspaceId)
   }
   return out
+}
+
+/**
+ * Derive Mini-Month calendar pips strictly from blocks matching the active client filters
+ * (hidden workspaces in the Filter panel, search query, archived/short toggles), across all
+ * loaded dates (independent of the main grid's 1d/3d/week `visibleDates` slice).
+ */
+export function buildFilteredMonthPips(
+  blocks: ReadonlyArray<ScheduleBlock>,
+  filters: Omit<ScheduleBlockFilters, 'visibleDates'> = {},
+  wsById?: ReadonlyMap<string, Pick<ScheduleWorkspaceInfo, 'defaultSwatch'>> | null,
+): Record<string, ScheduleMonthPip[]> {
+  const filtered = filterScheduleBlocks(blocks, { ...filters, visibleDates: undefined })
+  let swatchMap: Map<string, WsSwatchKey> | null = null
+  if (wsById && wsById.size > 0) {
+    swatchMap = new Map<string, WsSwatchKey>()
+    for (const [id, ws] of wsById.entries()) {
+      if (ws && ws.defaultSwatch) swatchMap.set(id, ws.defaultSwatch)
+    }
+  }
+  return buildMonthPips(filtered, swatchMap)
 }
 
 export function sortWorkspaces(

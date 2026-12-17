@@ -19,6 +19,7 @@
 import path from 'node:path'
 import {
   analyzeCrossSessionTurnOwnership,
+  assignCollisionFreeSwatches,
   buildMonthPips,
   buildSessionScheduleBlocks,
   clampGapMinutes,
@@ -862,6 +863,10 @@ export function createScheduleService(deps: ScheduleServiceDeps): ScheduleServic
       }
     }
 
+    // Assign collision-free 16-color swatches across ALL known workspaces BEFORE
+    // permanent-exclusion filtering so hiding/restoring any workspace never shifts remaining colors.
+    const defaultSwatchById = assignCollisionFreeSwatches(allWorkspaces)
+
     const visibleWorkspaces: ScheduleWorkspaceInfo[] = allWorkspaces
       .filter((w) => !w.permanentlyExcluded && (includeInternalEffective || !w.isInternal))
       .map((w) => ({
@@ -871,7 +876,7 @@ export function createScheduleService(deps: ScheduleServiceDeps): ScheduleServic
         createdAt: w.createdAt,
         updatedAt: w.updatedAt,
         isInternal: w.isInternal,
-        defaultSwatch: defaultSwatchForWorkspaceKey(w.path || w.id),
+        defaultSwatch: defaultSwatchById.get(w.id) || defaultSwatchForWorkspaceKey(w.path || w.id),
       }))
 
     return { settings, allWorkspaces, visibleWorkspaces, sessions }

@@ -29,12 +29,14 @@ src/
     ├── index.tsx              # Cordis 前端槽位注册（sidebar.panellist / main / settings.section）
     ├── bridge.ts              # 封装 POST /api/session-cal/rpc 调用与错误归一化
     ├── host-nav.ts            # 桥接 uiWorkspace.openSession 与 sidebarRight.openResource
-    ├── state.ts               # UI 持久化状态（dsh.session-cal.ui.v1）与 8 色矿物映射
+    ├── state.ts               # UI 持久化状态（dsh.session-cal.ui.v1）与 16 色预设 / 自定义十六进制色映射
     ├── styles.ts              # 完整 .sc-* CSS 注入与亮暗主题适配
     ├── kit.tsx                # 通用图标、滑动胶囊（Sliding Segmented Control）等基础组件
-    ├── ScheduleView.tsx       # 顶栏三栏固定网格、主时间网格、窗口内零 RPC 缓存与三端联动编排
-    ├── ScheduleGridCard.tsx   # 时间块卡片、多消息块内滚动与零重渲染悬浮提示
-    ├── ScheduleSidebar.tsx    # 迷你月历、双粒度清单（块 / 逐条消息）与工作区筛选/改色器
+    ├── ScheduleView.tsx           # 顶栏三栏固定网格、周视图星期过滤、主时间网格与三端联动编排
+    ├── ScheduleGridCard.tsx       # 纵列时间块卡片、多消息块内滚动与零重渲染悬浮提示
+    ├── ScheduleTransposedView.tsx # 转置分栏水平瀑布流视图（三层树对称折叠、消息级扫视与拖拽分栏）
+    ├── transposed-motion.ts       # 转置视图纯 GPU WAAPI FLIP 与 Scheme B 退隐内容幕布动效引擎（零重排、两阶段读写分离）
+    ├── ScheduleSidebar.tsx        # 迷你月历、双粒度清单（块 / 逐条消息）与工作区筛选/改色器
     ├── SchedulePopover.tsx    # 定向详情浮窗（可拖拽、文件右键菜单、原生跳转与归档）
     └── SettingsPanel.tsx      # 原生设置页与快捷弹窗（永久隐藏工作区/路径前缀/关键词/缓存管理）
 ```

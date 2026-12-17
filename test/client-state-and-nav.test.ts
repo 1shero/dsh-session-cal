@@ -9,15 +9,30 @@ import {
 } from '../src/client/host-nav'
 import clientPlugin from '../src/client/index'
 import { ScheduleGridCard, type ScheduleGridCardProps } from '../src/client/ScheduleGridCard'
+import { ScheduleTransposedView, getEffectiveTableWidth } from '../src/client/ScheduleTransposedView'
+import {
+  TP_FLIP_MAX_ITEMS,
+  TP_STICKY_HEAD_HEIGHT_PX,
+  clampFlipDelta,
+  computeMaxGlide,
+  computePrePaintScrollTop,
+  computeVeilGeometry,
+  playTransposedMotion,
+  type TransposedMotionSnapshot,
+} from '../src/client/transposed-motion'
 import {
   DEFAULT_SCHEDULE_UI,
+  DEFAULT_TRANSPOSED_TABLE_WIDTH,
+  MAX_TRANSPOSED_TABLE_WIDTH,
+  MIN_TRANSPOSED_TABLE_WIDTH,
   SESSION_CAL_UI_KEY,
   loadScheduleUi,
   sanitizeScheduleUi,
   saveScheduleUi,
 } from '../src/client/state'
 import { SESSION_CAL_CSS } from '../src/client/styles'
-import { MESSAGES } from '../src/shared/i18n'
+import { MESSAGES, SWATCH_LABELS } from '../src/shared/i18n'
+import { SCHEDULE_WS_SWATCH_KEYS } from '../src/shared/schedule-engine'
 import type { FoldedMessageSegment, PackedScheduleBlock } from '../src/shared/types'
 
 describe('client state persistence', () => {
@@ -37,13 +52,25 @@ describe('client state persistence', () => {
       span: 'week',
       gapMinutes: 60,
       agendaGranularity: 'message',
-      wsColorMap: { ws1: 'indigo', ws2: 'invalid' as unknown as 'teal' },
+      wsColorMap: {
+        ws1: 'indigo',
+        ws2: 'invalid' as unknown as 'teal',
+        ws3: 'coral',
+        ws4: '#38BDF8',
+        ws5: '#f80',
+        ws6: '#12345' as unknown as 'teal',
+      },
       hiddenWorkspaceIds: ['ws-a', 'ws-a', ''],
     })
     expect(saved.span).toBe('week')
     expect(saved.gapMinutes).toBe(60)
     expect(saved.agendaGranularity).toBe('message')
-    expect(saved.wsColorMap).toEqual({ ws1: 'indigo' })
+    expect(saved.wsColorMap).toEqual({
+      ws1: 'indigo',
+      ws3: 'coral',
+      ws4: '#38bdf8',
+      ws5: '#ff8800',
+    })
     expect(saved.hiddenWorkspaceIds).toEqual(['ws-a'])
     expect(bag.has(SESSION_CAL_UI_KEY)).toBe(true)
 
@@ -131,6 +158,51 @@ describe('client state persistence', () => {
       /\.sc-bar\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto\s+minmax\(0,\s*1fr\)/,
     )
     expect(SESSION_CAL_CSS).toContain('@container scmain (max-width: 900px)')
+    // Transposed view & weekday filter styles stay strictly .sc-* prefixed (zero unprefixed .p1-*)
+    expect(SESSION_CAL_CSS).not.toMatch(/^\.p1-/m)
+    expect(SESSION_CAL_CSS).toContain('.sc-tp-scroll')
+    expect(SESSION_CAL_CSS).toContain('.sc-dow-grid')
+    expect(SESSION_CAL_CSS).toContain('.sc-day-temp-row')
+    expect(SESSION_CAL_CSS).toContain('.sc-temp-tag')
+    expect(SESSION_CAL_CSS).toContain('.sc-scrub-tip')
+  })
+
+  it('sanitizes hiddenWeekdays (max 6 / min 1 visible), layoutMode, and transposedTableWidth cleanly', () => {
+    expect(DEFAULT_SCHEDULE_UI.layoutMode).toBe('vertical')
+    expect(DEFAULT_SCHEDULE_UI.transposedTableWidth).toBe(DEFAULT_TRANSPOSED_TABLE_WIDTH)
+    expect(DEFAULT_SCHEDULE_UI.hiddenWeekdays).toEqual([])
+
+    const sanitized = sanitizeScheduleUi({
+      layoutMode: 'transposed',
+      transposedTableWidth: 999,
+      hiddenWeekdays: [6, 0, 6, -1, 7, 2.5, 'bad'],
+    })
+    expect(sanitized.layoutMode).toBe('transposed')
+    expect(sanitized.transposedTableWidth).toBe(MAX_TRANSPOSED_TABLE_WIDTH)
+    expect(sanitized.hiddenWeekdays).toEqual([0, 6])
+
+    // Clamps low width and invalid layoutMode
+    const low = sanitizeScheduleUi({ layoutMode: 'invalid', transposedTableWidth: 100 })
+    expect(low.layoutMode).toBe('vertical')
+    expect(low.transposedTableWidth).toBe(MIN_TRANSPOSED_TABLE_WIDTH)
+
+    // Attempting to hide all 7 weekdays caps at 6 so at least 1 weekday always remains visible
+    const allSeven = sanitizeScheduleUi({ hiddenWeekdays: [1, 2, 3, 4, 5, 6, 0] })
+    expect(allSeven.hiddenWeekdays).toHaveLength(6)
+
+    // Legacy storage without new keys upgrades smoothly to defaults
+    const bag = new Map<string, string>()
+    const storage = {
+      getItem: (k: string) => bag.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        bag.set(k, v)
+      },
+    }
+    bag.set(SESSION_CAL_UI_KEY, JSON.stringify({ span: 'week' }))
+    const loaded = loadScheduleUi(storage)
+    expect(loaded.layoutMode).toBe('vertical')
+    expect(loaded.transposedTableWidth).toBe(DEFAULT_TRANSPOSED_TABLE_WIDTH)
+    expect(loaded.hiddenWeekdays).toEqual([])
   })
 })
 
@@ -517,5 +589,270 @@ describe('ScheduleGridCard message count badge', () => {
       String(el.props.className || '').includes('sc-msg-time'),
     )
     expect(shownTimes.map(elementText)).toEqual(['10:05', '10:10', '10:15'])
+  })
+})
+
+describe('ScheduleTransposedView & i18n copy contracts', () => {
+  it('provides aligned bilingual copy for weekday filter, temporary reveal, and transposed view', () => {
+    expect(MESSAGES.zh.presetWorkweek).toBe('工作日 (5天)')
+    expect(MESSAGES.en.presetWorkweek).toBe('Workweek (5d)')
+    expect(MESSAGES.zh.presetFullWeek).toBe('整周 (7天)')
+    expect(MESSAGES.en.presetFullWeek).toBe('Full week (7d)')
+    expect(MESSAGES.zh.tempRevealedTag).toBe('临时显示')
+    expect(MESSAGES.en.tempRevealedTag).toBe('Temp')
+    expect(MESSAGES.zh.tpExpandAllMsgs).toBe('展开全部消息')
+    expect(MESSAGES.en.tpExpandAllMsgs).toBe('Expand all')
+  })
+
+  it('clamps transposed table width between 240..560 and <= 55% of main canvas width', () => {
+    expect(typeof ScheduleTransposedView).toBe('function')
+    expect(getEffectiveTableWidth(360, 1400, 1100)).toBe(360)
+    expect(getEffectiveTableWidth(100, 1400, 1100)).toBe(240)
+    expect(getEffectiveTableWidth(700, 1600, 1300)).toBe(560)
+    // Narrow 600px main container caps table width at floor(600 * 0.55) = 330px
+    expect(getEffectiveTableWidth(460, 866, 600)).toBe(330)
+    // Ultra-narrow 400px container still respects the 240px readable minimum
+    expect(getEffectiveTableWidth(460, 666, 400)).toBe(240)
+  })
+})
+
+describe('transposed-motion pure-GPU FLIP & retracting veil engine (Pitfalls #57 & #58)', () => {
+  it('computes clamped glide bounds and suppresses sub-pixel jitter', () => {
+    expect(computeMaxGlide(200)).toBe(180)
+    expect(computeMaxGlide(500)).toBe(275)
+    expect(computeMaxGlide(1200)).toBe(320)
+    expect(computeMaxGlide(0)).toBe(320)
+
+    expect(clampFlipDelta(0.5, 240)).toBe(0)
+    expect(clampFlipDelta(-0.9, 240)).toBe(0)
+    expect(clampFlipDelta(120, 240)).toBe(120)
+    expect(clampFlipDelta(900, 240)).toBe(240)
+    expect(clampFlipDelta(-900, 240)).toBe(-240)
+  })
+
+  it('computes retracting veil geometry strictly below sticky header and clamped to gap/maxGlide/viewport', () => {
+    // Normal collapse below sticky 34px header
+    expect(
+      computeVeilGeometry({
+        anchorBottomRelShell: 136,
+        stickyHeadH: TP_STICKY_HEAD_HEIGHT_PX,
+        shellHeight: 600,
+        sliceHeight: 240,
+        maxGlide: 280,
+        gapHeight: 200,
+      }),
+    ).toEqual({ top: 102, height: 200 })
+
+    // Clamped by maxGlide when collapsing a huge day
+    expect(
+      computeVeilGeometry({
+        anchorBottomRelShell: 70,
+        stickyHeadH: TP_STICKY_HEAD_HEIGHT_PX,
+        shellHeight: 600,
+        sliceHeight: 500,
+        maxGlide: 260,
+        gapHeight: 480,
+      }),
+    ).toEqual({ top: 36, height: 260 })
+
+    // Anchor peeking above sticky header clamps veil top to 0 (right under sticky header)
+    expect(
+      computeVeilGeometry({
+        anchorBottomRelShell: 20,
+        stickyHeadH: TP_STICKY_HEAD_HEIGHT_PX,
+        shellHeight: 500,
+        sliceHeight: 160,
+        maxGlide: 260,
+      }),
+    ).toEqual({ top: 0, height: 160 })
+
+    // Returns null when remaining space or slice height is < 12px
+    expect(
+      computeVeilGeometry({
+        anchorBottomRelShell: 595,
+        stickyHeadH: TP_STICKY_HEAD_HEIGHT_PX,
+        shellHeight: 600,
+        sliceHeight: 120,
+        maxGlide: 260,
+      }),
+    ).toBeNull()
+  })
+
+  it('computes synchronous pre-paint scroll alignment without redundant writes', () => {
+    // Already comfortably in view below sticky header -> null (no scroll write)
+    expect(
+      computePrePaintScrollTop({
+        currentScrollTop: 100,
+        targetRelTop: 120,
+        targetHeight: 33,
+        viewportHeight: 500,
+        stickyHeadH: 34,
+        maxScrollTop: 800,
+      }),
+    ).toBeNull()
+
+    // Partially tucked under 34px sticky header -> scrolls up to stickyHeadH + 6 = 40
+    expect(
+      computePrePaintScrollTop({
+        currentScrollTop: 200,
+        targetRelTop: 10,
+        targetHeight: 33,
+        viewportHeight: 500,
+        stickyHeadH: 34,
+        maxScrollTop: 800,
+      }),
+    ).toBe(170)
+
+    // Below viewport bottom -> scrolls down just enough to bring into view, clamped to maxScrollTop
+    expect(
+      computePrePaintScrollTop({
+        currentScrollTop: 100,
+        targetRelTop: 540,
+        targetHeight: 30,
+        viewportHeight: 500,
+        stickyHeadH: 34,
+        maxScrollTop: 800,
+      }),
+    ).toBe(180)
+  })
+
+  it('enforces strict two-pass Read-Then-Write batching, viewport culling, and TP_FLIP_MAX_ITEMS cap', () => {
+    const events: string[] = []
+    const makeRow = (key: string, top: number, height = 30) => {
+      return {
+        getAttribute: (name: string) => (name === 'data-sc-tp-flip' ? key : null),
+        getBoundingClientRect: () => {
+          events.push(`read:${key}`)
+          return { top, bottom: top + height, height, left: 0, right: 800, width: 800 }
+        },
+        animate: (_frames: unknown, _opts: unknown) => {
+          events.push(`write:${key}`)
+          return { cancel: () => {}, onfinish: null, oncancel: null }
+        },
+      }
+    }
+
+    // Build 60 rows inside viewport + 10 rows far below viewport
+    const rows: ReturnType<typeof makeRow>[] = []
+    const before = new Map<string, number>()
+    for (let i = 0; i < 60; i += 1) {
+      const key = `blk:vis-${i}`
+      before.set(key, 40 + i * 8)
+      rows.push(makeRow(key, 100 + i * 8, 28))
+    }
+    for (let i = 0; i < 10; i += 1) {
+      const key = `blk:off-${i}`
+      before.set(key, 1400 + i * 30)
+      rows.push(makeRow(key, 1500 + i * 30, 28))
+    }
+
+    const scrollerStub = {
+      clientHeight: 600,
+      getBoundingClientRect: () => ({ top: 0, bottom: 600, height: 600, left: 0, right: 800, width: 800 }),
+      querySelector: () => null,
+      querySelectorAll: () => rows,
+    }
+    const snapshot: TransposedMotionSnapshot = {
+      mode: 'expand',
+      anchorKey: '',
+      anchorOrigTop: null,
+      beforeScrollTop: 0,
+      before,
+      veilSlice: null,
+    }
+    const activeAnims: Animation[] = []
+    playTransposedMotion(
+      scrollerStub as unknown as HTMLElement,
+      scrollerStub as unknown as HTMLElement,
+      null,
+      snapshot,
+      activeAnims,
+      { current: null },
+    )
+
+    const firstWriteIdx = events.findIndex((e) => e.startsWith('write:'))
+    const lastReadIdx = events.reduce((acc, e, idx) => (e.startsWith('read:') ? idx : acc), -1)
+    expect(firstWriteIdx).toBeGreaterThan(0)
+    expect(lastReadIdx).toBeLessThan(firstWriteIdx)
+    const writes = events.filter((e) => e.startsWith('write:'))
+    expect(writes).toHaveLength(TP_FLIP_MAX_ITEMS)
+    expect(writes.every((w) => !w.includes('off-'))).toBe(true)
+  })
+
+  it('keeps untracked rows above vs below tracked band gliding coherently when collapse-all clamps scrollTop', () => {
+    const recorded = new Map<string, string>()
+    const makeRow = (key: string, top: number) => ({
+      getAttribute: (name: string) => (name === 'data-sc-tp-flip' ? key : null),
+      getBoundingClientRect: () => ({ top, bottom: top + 30, height: 30, left: 0, right: 800, width: 800 }),
+      animate: (frames: Array<{ transform?: string }>) => {
+        recorded.set(key, String(frames[0]?.transform || ''))
+        return { cancel: () => {}, onfinish: null, oncancel: null }
+      },
+    })
+
+    // User was scrolled to scrollTop=900; collapse-all shrinks doc and clamps scrollTop to 100.
+    // `day:top` was above -viewH (untracked before tracked band), `day:mid` was tracked (moved down),
+    // and `day:bot` entered from far below (untracked after tracked band).
+    const rows = [makeRow('day:top', 40), makeRow('day:mid', 180), makeRow('day:bot', 340)]
+    const before = new Map<string, number>([['day:mid', 40]])
+    const scrollerStub = {
+      clientHeight: 600,
+      scrollTop: 100,
+      getBoundingClientRect: () => ({ top: 0, bottom: 600, height: 600, left: 0, right: 800, width: 800 }),
+      querySelector: () => null,
+      querySelectorAll: () => rows,
+    }
+    playTransposedMotion(
+      scrollerStub as unknown as HTMLElement,
+      scrollerStub as unknown as HTMLElement,
+      null,
+      {
+        mode: 'collapse-all',
+        anchorKey: '',
+        anchorOrigTop: null,
+        beforeScrollTop: 900,
+        before,
+        veilSlice: null,
+      },
+      [],
+      { current: null },
+    )
+
+    // Top untracked row glides DOWN from above (-320px -> 0), matching `day:mid` (-140px -> 0);
+    // Bottom untracked row glides UP from below (+320px -> 0), never criss-crossing!
+    expect(recorded.get('day:top')).toBe('translate3d(0, -320.0px, 0)')
+    expect(recorded.get('day:mid')).toBe('translate3d(0, -140.0px, 0)')
+    expect(recorded.get('day:bot')).toBe('translate3d(0, 320.0px, 0)')
+  })
+
+  it('eliminates grid-template-rows layout transitions and .sc-tp-bg-col DOM bloat in stylesheet', () => {
+    expect(SESSION_CAL_CSS).not.toContain('grid-template-rows')
+    expect(SESSION_CAL_CSS).not.toContain('.sc-tp-bg-col')
+    // Must scope expanded block-header hiding strictly to `.sc-tp-row.is-blk-expanded`
+    // (NOT `.sc-tp-blk-group.is-expanded > .sc-tp-row`, which also hits direct-child `.sc-tp-row.is-msg`!)
+    expect(SESSION_CAL_CSS).not.toContain('.sc-tp-blk-group.is-expanded > .sc-tp-row')
+    expect(SESSION_CAL_CSS).toContain('.sc-tp-row.is-blk-expanded .sc-tp-row-title')
+    expect(SESSION_CAL_CSS).toContain('.sc-tp-shell')
+    expect(SESSION_CAL_CSS).toContain('.sc-tp-veil-layer')
+    expect(SESSION_CAL_CSS).toContain('.sc-tp-veil-slice')
+    expect(SESSION_CAL_CSS).toContain('var(--sc-tp-hrs')
+    expect(SESSION_CAL_CSS).toContain('prefers-reduced-motion: reduce')
+    // Ensure retracting veil slice never applies backdrop-filter
+    const veilSliceMatch = /\.sc-tp-veil-slice\s*\{[^}]*\}/.exec(SESSION_CAL_CSS)
+    expect(veilSliceMatch).toBeTruthy()
+    expect(veilSliceMatch?.[0] || '').not.toContain('backdrop-filter')
+  })
+
+  it('defines all 16 mineral workspace swatches across CSS tokens and bilingual labels', () => {
+    expect(SCHEDULE_WS_SWATCH_KEYS).toHaveLength(16)
+    for (const key of SCHEDULE_WS_SWATCH_KEYS) {
+      expect(SESSION_CAL_CSS).toContain(`--sc-ws-${key}:`)
+      expect(SESSION_CAL_CSS).toContain(`--sc-ws-${key}-bg:`)
+      expect(SWATCH_LABELS.zh[key]).toBeTruthy()
+      expect(SWATCH_LABELS.en[key]).toBeTruthy()
+    }
+    expect(SESSION_CAL_CSS).toContain('.sc-swatch-custom-row')
+    expect(SESSION_CAL_CSS).toContain('.sc-swatch-hex-input')
+    expect(SESSION_CAL_CSS).toContain('.sc-swatch-reset')
   })
 })

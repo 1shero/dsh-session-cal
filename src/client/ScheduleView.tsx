@@ -3,7 +3,7 @@
  *
  * Ported from `dsh-pinocchio/src/supervisor/workspace-schedule-view.js` and
  * rebuilt in strict TypeScript TSX for pure Stage 0:
- * - Pure 8-color low-saturation mineral workspace palette (zero Stage 1 phase toggles/UI);
+ * - Pure 16-color low-saturation mineral workspace palette + custom hex picker (zero Stage 1 phase UI);
  * - Single-message classic 42px square flat card + A1+ composite multi-message card
  *   with ZERO colored dots before user-message rows;
  * - Direct-DOM A2 hover tooltip & popover drag (zero React `setState` per mousemove — Pitfall #17);
@@ -17,15 +17,17 @@
  */
 
 import React from 'react'
-import { createTranslator } from '../shared/i18n'
+import { MESSAGES, createTranslator } from '../shared/i18n'
 import {
   SCHEDULE_MIN_BLOCK_PX,
   SCHEDULE_PX_PER_HOUR,
+  buildFilteredMonthPips,
   computeDurationStats,
   computeHoverTooltipPosition,
   computePopoverPosition,
   computeRequestWindowMs,
   filterScheduleBlocks,
+  findNearestVisibleDate,
   formatDurationLabel,
   formatMinuteHHMM,
   formatRangeTitle,
@@ -33,14 +35,18 @@ import {
   get3DayBucketEnd,
   getActiveWorkspaceIdsInWindow,
   getAgendaDates,
+  getMondayOfIso,
   getVisibleDates,
   packDayBlocks,
   parseIsoDate,
-  resolveWsSwatchKey,
+  resolveNextTempRevealedDates,
+  resolveWsColorCss,
+  scrubHighlightKey,
   shiftIsoDate,
   toLocalIsoDate,
   type PopoverPosition,
   type RectLike,
+  type ScrubMessageHit,
 } from '../shared/schedule-model'
 import type {
   FoldedMessageSegment,
@@ -65,6 +71,7 @@ import { animToggleClass, renderIcon, useDshTheme, useSlidingThumb, type AnimSta
 import { ScheduleGridCard } from './ScheduleGridCard'
 import { SchedulePopover } from './SchedulePopover'
 import { ScheduleSidebar } from './ScheduleSidebar'
+import { ScheduleTransposedView, type TransposedScrollTarget } from './ScheduleTransposedView'
 import { SettingsPanel } from './SettingsPanel'
 import { loadScheduleUi, saveScheduleUi } from './state'
 
@@ -137,6 +144,7 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
   )
   const [anchorDate, setAnchorDate] = React.useState(todayIso)
   const [focusedDate, setFocusedDate] = React.useState(todayIso)
+  const [tempRevealedDates, setTempRevealedDates] = React.useState<string[]>([])
   const [miniYear, setMiniYear] = React.useState(todayYM.year)
   const [miniMonth, setMiniMonth] = React.useState(todayYM.month0)
   const [queryDraft, setQueryDraft] = React.useState('')
@@ -147,6 +155,17 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
   const [swatchOpenFor, setSwatchOpenFor] = React.useState('')
   const [swatchAnchorTop, setSwatchAnchorTop] = React.useState(260)
   const [settingsModalOpen, setSettingsModalOpen] = React.useState(false)
+
+  // Ephemeral Transposed-view tree fold/unfold & scrub-highlight state
+  const [collapsedDays, setCollapsedDays] = React.useState<Record<string, true>>({})
+  const [expandedBlocks, setExpandedBlocks] = React.useState<Record<string, true>>({})
+  const [searchCollapsedBlocks, setSearchCollapsedBlocks] = React.useState<Record<string, true>>({})
+  const [scrubHighlights, setScrubHighlights] = React.useState<Record<string, true>>({})
+  const clearScrubHighlights = React.useCallback(
+    () => setScrubHighlights((prev) => (Object.keys(prev).length > 0 ? {} : prev)),
+    [],
+  )
+  const [tpScrollTarget, setTpScrollTarget] = React.useState<TransposedScrollTarget | null>(null)
 
   const [hoveredGroupKey, setHoveredGroupKey] = React.useState('')
   const [unlockedScrollIds, setUnlockedScrollIds] = React.useState<Record<string, true>>({})
@@ -200,6 +219,8 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
   const gapThumbRef = React.useRef<HTMLSpanElement | null>(null)
   const hoverTipRef = React.useRef<HTMLDivElement | null>(null)
   const hoverTipPosRef = React.useRef({ left: 0, top: 0 })
+  const scrubTipRef = React.useRef<HTMLDivElement | null>(null)
+  const tpScrollSeqRef = React.useRef(0)
   const popRef = React.useRef<HTMLDivElement | null>(null)
 
   const reqSeqRef = React.useRef(0)
@@ -249,11 +270,26 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
       ? stageRef.current.getBoundingClientRect()
       : { left: 0, top: 0, width: 1000, height: 680 }
 
+  const hiddenWeekdaySet = React.useMemo(
+    () => new Set(scheduleUi.hiddenWeekdays),
+    [scheduleUi.hiddenWeekdays],
+  )
+  const tempRevealedSet = React.useMemo(() => new Set(tempRevealedDates), [tempRevealedDates])
+
   const visibleDates = React.useMemo(
-    () => getVisibleDates(anchorDate, scheduleUi.span, todayIso),
-    [anchorDate, scheduleUi.span, todayIso],
+    () =>
+      getVisibleDates(anchorDate, scheduleUi.span, todayIso, {
+        hiddenWeekdays: scheduleUi.hiddenWeekdays,
+        tempRevealedDates,
+      }),
+    [anchorDate, scheduleUi.span, todayIso, scheduleUi.hiddenWeekdays, tempRevealedDates],
   )
   const visibleDatesKey = visibleDates.join(',')
+
+  const requestTpScroll = React.useCallback((target: Omit<TransposedScrollTarget, 'seq'>) => {
+    tpScrollSeqRef.current += 1
+    setTpScrollTarget({ ...target, seq: tpScrollSeqRef.current })
+  }, [])
 
   const reqWindow = React.useMemo(
     () => computeRequestWindowMs(visibleDates, miniYear, miniMonth),
@@ -325,6 +361,11 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
     setUnlockedScrollIds((prev) => (Object.keys(prev).length > 0 ? {} : prev))
     setHoveredMsgTip(null)
   }, [visibleDatesKey, scheduleUi.span])
+
+  // Reset per-query manual collapse overrides whenever search query changes
+  React.useEffect(() => {
+    setSearchCollapsedBlocks((prev) => (Object.keys(prev).length > 0 ? {} : prev))
+  }, [query])
 
   // Cleanup drag & timers on unmount
   React.useEffect(
@@ -495,6 +536,10 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
         dismissDetailPopover()
         return
       }
+      if (Object.keys(scrubHighlights).length > 0) {
+        setScrubHighlights({})
+        return
+      }
       const activeEl = typeof document !== 'undefined' ? document.activeElement : null
       if (isEditableElement(ev.target) || isEditableElement(activeEl)) return
       if (hasExternalModalDialog(rootRef.current)) return
@@ -504,7 +549,16 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [ctx, settingsModalOpen, optionsOpen, sortOpen, swatchOpenFor, selectedBlockId, dismissDetailPopover])
+  }, [
+    ctx,
+    settingsModalOpen,
+    optionsOpen,
+    sortOpen,
+    swatchOpenFor,
+    selectedBlockId,
+    scrubHighlights,
+    dismissDetailPopover,
+  ])
 
   // Exact untransformed `offsetTop + subOffset` Agenda scroll alignment (Pitfalls #56 & #57)
   const scrollAgendaToDate = (iso: string, opts: { subOffset?: number; guardMs?: number } = {}): boolean => {
@@ -560,8 +614,22 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
     setMiniMonth(nextMonth)
   }
 
-  const navigateToDate = (iso: string, opts: { syncAgenda?: boolean; fadeIfSameWindow?: boolean } = {}) => {
+  const navigateToDate = (
+    iso: string,
+    opts: { syncAgenda?: boolean; fadeIfSameWindow?: boolean; allowTempReveal?: boolean } = {},
+  ) => {
     dismissDetailPopover()
+    setScrubHighlights({})
+    setTempRevealedDates(
+      resolveNextTempRevealedDates({
+        current: tempRevealedDates,
+        anchorDate,
+        targetIso: iso,
+        span: scheduleUi.span,
+        hiddenWeekdays: hiddenWeekdaySet,
+        allowReveal: opts.allowTempReveal !== false,
+      }),
+    )
     if (!visibleDates.includes(iso)) {
       const lastVisible = visibleDates[visibleDates.length - 1] || ''
       triggerGridAnim(iso > lastVisible ? 'next' : 'prev')
@@ -578,15 +646,20 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
     setMiniYear(ym.year)
     setMiniMonth(ym.month0)
     if (opts.syncAgenda !== false) requestAgendaScroll(iso, { willChangeMonth })
+    if (scheduleUi.layoutMode === 'transposed') requestTpScroll({ dayIso: iso })
   }
 
   const stepRange = (dir: -1 | 1) => {
     const delta = scheduleUi.span === 'day' ? dir : scheduleUi.span === 'week' ? dir * 7 : dir * 3
     const next = shiftIsoDate(anchorDate, delta)
     const nextAnchor = scheduleUi.span === '3day' ? get3DayBucketEnd(next, todayIso) : next
-    const nextDates = getVisibleDates(nextAnchor, scheduleUi.span, todayIso)
+    const nextDates = getVisibleDates(nextAnchor, scheduleUi.span, todayIso, {
+      hiddenWeekdays: scheduleUi.hiddenWeekdays,
+    })
     const nextFocus = dir > 0 ? nextDates[0] : nextDates[nextDates.length - 1]
     dismissDetailPopover()
+    setScrubHighlights({})
+    setTempRevealedDates([])
     triggerGridAnim(dir > 0 ? 'next' : 'prev')
     setAnchorDate(nextAnchor)
     setFocusedDate(nextFocus)
@@ -623,6 +696,18 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
     () => filterScheduleBlocks(allBlocks, baseFilters),
     [allBlocks, baseFilters],
   )
+  const blocksByDay = React.useMemo(() => {
+    const map = new Map<string, ScheduleBlock[]>()
+    for (const d of visibleDates) map.set(d, [])
+    for (const b of windowBlocks) {
+      const arr = map.get(b.date)
+      if (arr) arr.push(b)
+    }
+    for (const arr of map.values()) {
+      arr.sort((a, b) => a.startMin - b.startMin || a.endMin - b.endMin)
+    }
+    return map
+  }, [visibleDates, windowBlocks])
   const windowStats = React.useMemo(() => computeDurationStats(windowBlocks), [windowBlocks])
 
   const wsDurationById = React.useMemo(() => {
@@ -638,6 +723,21 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
     }
     return out
   }, [allBlocks, baseFilters])
+
+  const filteredMonthPips = React.useMemo(
+    () =>
+      buildFilteredMonthPips(
+        allBlocks,
+        {
+          visibleWorkspaces,
+          includeArchived: scheduleUi.includeArchived,
+          hideShortBlocks: scheduleUi.hideShortBlocks,
+          query,
+        },
+        wsById,
+      ),
+    [allBlocks, visibleWorkspaces, scheduleUi.includeArchived, scheduleUi.hideShortBlocks, query, wsById],
+  )
 
   const agendaDates = React.useMemo(
     () => getAgendaDates(miniYear, miniMonth, visibleDates),
@@ -718,6 +818,8 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
     msgIndex = 0,
   ) => {
     if (!block) return
+    setSwatchOpenFor('')
+    setSortOpen(false)
     const tsNow = nowFn()
     if (
       lastBlockClickRef.current.id === block.id &&
@@ -754,6 +856,7 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
     }
     setSelectedBlockId(block.id)
     setSelectedMsgIndex(msgIndex)
+    setScrubHighlights({})
     setPopoverPos(pos)
     setPopoverDragged(false)
     setHoveredMsgTip(null)
@@ -871,10 +974,42 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
 
     if (effectiveSelectedId) dismissDetailPopover()
     if (topIso !== focusedDate) setFocusedDate(topIso)
-    if (!visibleDates.includes(topIso)) {
-      const lastVisible = visibleDates[visibleDates.length - 1] || ''
-      triggerGridAnim(topIso > lastVisible ? 'next' : 'prev')
-      setAnchorDate(scheduleUi.span === '3day' ? get3DayBucketEnd(topIso, todayIso) : topIso)
+    const dow = parseIsoDate(topIso).getDay()
+    const hasBlocks = (agendaBlocksByDate.get(topIso) || []).length > 0
+    if (scheduleUi.span === 'week') {
+      const sameWeek = getMondayOfIso(anchorDate) === getMondayOfIso(topIso)
+      const isHiddenDow = hiddenWeekdaySet.has(dow)
+      const nextTemp = resolveNextTempRevealedDates({
+        current: tempRevealedDates,
+        anchorDate,
+        targetIso: topIso,
+        span: 'week',
+        hiddenWeekdays: hiddenWeekdaySet,
+        allowReveal: hasBlocks,
+      })
+      if (!sameWeek) {
+        const lastVisible = visibleDates[visibleDates.length - 1] || ''
+        triggerGridAnim(topIso > lastVisible ? 'next' : 'prev')
+        setAnchorDate(topIso)
+        setTempRevealedDates(nextTemp)
+      } else if (nextTemp.length !== tempRevealedDates.length) {
+        setTempRevealedDates(nextTemp)
+      }
+      if (
+        scheduleUi.layoutMode === 'transposed' &&
+        (!isHiddenDow || hasBlocks || tempRevealedSet.has(topIso))
+      ) {
+        requestTpScroll({ dayIso: topIso })
+      }
+    } else {
+      if (!visibleDates.includes(topIso)) {
+        const lastVisible = visibleDates[visibleDates.length - 1] || ''
+        triggerGridAnim(topIso > lastVisible ? 'next' : 'prev')
+        setAnchorDate(scheduleUi.span === '3day' ? get3DayBucketEnd(topIso, todayIso) : topIso)
+      }
+      if (scheduleUi.layoutMode === 'transposed') {
+        requestTpScroll({ dayIso: topIso })
+      }
     }
     if (monthChanged) {
       const subOffset = topGroup ? Math.max(0, rawScrollTop - topGroup.offsetTop) : 0
@@ -895,6 +1030,182 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
     if (hoveredMsgTip) setHoveredMsgTip(null)
     if (nowFn() < programmaticGridScrollUntilRef.current) return
     if (effectiveSelectedId) dismissDetailPopover()
+  }
+
+  const applyHiddenWeekdays = (nextHidden: number[]) => {
+    setTempRevealedDates([])
+    setScrubHighlights({})
+    patchUi({ hiddenWeekdays: nextHidden })
+    if (scheduleUi.span === 'week') {
+      const nextDates = getVisibleDates(anchorDate, 'week', todayIso, { hiddenWeekdays: nextHidden })
+      if (!nextDates.includes(focusedDate)) {
+        setFocusedDate(findNearestVisibleDate(focusedDate, nextDates))
+      }
+      if (selectedBlock && !nextDates.includes(selectedBlock.date)) {
+        dismissDetailPopover()
+      }
+    }
+  }
+
+  const handleRehideTempDate = (iso: string) => {
+    const nextTemp = tempRevealedDates.filter((d) => d !== iso)
+    setTempRevealedDates(nextTemp)
+    const nextDates = getVisibleDates(anchorDate, scheduleUi.span, todayIso, {
+      hiddenWeekdays: scheduleUi.hiddenWeekdays,
+      tempRevealedDates: nextTemp,
+    })
+    if (focusedDate === iso && !nextDates.includes(iso)) {
+      setFocusedDate(findNearestVisibleDate(iso, nextDates))
+    }
+    if (selectedBlock && selectedBlock.date === iso) {
+      dismissDetailPopover()
+    }
+  }
+
+  const handleProgrammaticGridScroll = React.useCallback(
+    (ms = 450) => {
+      programmaticGridScrollUntilRef.current = nowFn() + ms
+    },
+    [nowFn],
+  )
+
+  const handleSuppressStageClick = React.useCallback(
+    (ms = 220) => {
+      suppressStageClickUntilRef.current = nowFn() + ms
+    },
+    [nowFn],
+  )
+
+  const handleDismissOverlays = () => {
+    if (optionsOpen) setOptionsOpen(false)
+    if (sortOpen) setSortOpen(false)
+    if (swatchOpenFor) setSwatchOpenFor('')
+    if (effectiveSelectedId) dismissDetailPopover()
+  }
+
+  const handleToggleDayCollapse = (iso: string) => {
+    setFocusedDate(iso)
+    const willCollapse = !collapsedDays[iso]
+    if (willCollapse && selectedBlock && selectedBlock.date === iso) {
+      dismissDetailPopover()
+    }
+    setCollapsedDays((prev) => {
+      const next = { ...prev }
+      if (next[iso]) delete next[iso]
+      else next[iso] = true
+      return next
+    })
+  }
+
+  const handleCollapseDayFromEmptyTrack = (iso: string) => {
+    setFocusedDate(iso)
+    clearScrubHighlights()
+    setCollapsedDays((prev) => (prev[iso] ? prev : { ...prev, [iso]: true }))
+  }
+
+  const collapseTransposedBlock = (block: ScheduleBlock, dismissIfSelected: boolean) => {
+    setFocusedDate(block.date)
+    clearScrubHighlights()
+    setExpandedBlocks((prev) => {
+      if (!prev[block.id]) return prev
+      const next = { ...prev }
+      delete next[block.id]
+      return next
+    })
+    if (query.trim()) {
+      setSearchCollapsedBlocks((prev) => (prev[block.id] ? prev : { ...prev, [block.id]: true }))
+    }
+    if (dismissIfSelected && effectiveSelectedId === block.id && selectedMsgIndex > 0) {
+      dismissDetailPopover()
+    }
+  }
+
+  const handleToggleBlockExpand = (block: ScheduleBlock, currentlyExpanded: boolean) => {
+    if (currentlyExpanded) {
+      collapseTransposedBlock(block, true)
+      return
+    }
+    setFocusedDate(block.date)
+    clearScrubHighlights()
+    setExpandedBlocks((prev) => (prev[block.id] ? prev : { ...prev, [block.id]: true }))
+    setSearchCollapsedBlocks((prev) => {
+      if (!prev[block.id]) return prev
+      const next = { ...prev }
+      delete next[block.id]
+      return next
+    })
+  }
+
+  const handleCollapseBlockFromEmptyTrack = (block: ScheduleBlock) => {
+    collapseTransposedBlock(block, false)
+  }
+
+  const handleBatchToggleBlocks = (expandAll: boolean, multiBlockIds: string[]) => {
+    clearScrubHighlights()
+    if (expandAll) {
+      setSearchCollapsedBlocks((prev) => (Object.keys(prev).length > 0 ? {} : prev))
+      setExpandedBlocks((prev) => {
+        const next = { ...prev }
+        for (const id of multiBlockIds) next[id] = true
+        return next
+      })
+    } else {
+      setExpandedBlocks((prev) => (Object.keys(prev).length > 0 ? {} : prev))
+      if (query.trim()) {
+        const collapsed: Record<string, true> = {}
+        for (const id of multiBlockIds) collapsed[id] = true
+        setSearchCollapsedBlocks(collapsed)
+      }
+      if (effectiveSelectedId && selectedMsgIndex > 0 && multiBlockIds.includes(effectiveSelectedId)) {
+        dismissDetailPopover()
+      }
+    }
+  }
+
+  const handleScrubClickHits = (iso: string, hits: ScrubMessageHit[]) => {
+    if (hits.length === 0) return
+    setFocusedDate(iso)
+    dismissDetailPopover()
+    setCollapsedDays((prev) => {
+      if (!prev[iso]) return prev
+      const next = { ...prev }
+      delete next[iso]
+      return next
+    })
+    const nextHl: Record<string, true> = {}
+    const toExpand: string[] = []
+    let firstTarget: Omit<TransposedScrollTarget, 'seq'> | null = null
+    for (const h of hits) {
+      const isMulti = (h.block.messages || []).length >= 2
+      if (isMulti) {
+        toExpand.push(h.block.id)
+        nextHl[scrubHighlightKey(h.block.id, h.msgIdx)] = true
+        if (!firstTarget) firstTarget = { dayIso: iso, blockId: h.block.id, msgIdx: h.msgIdx }
+      } else {
+        nextHl[scrubHighlightKey(h.block.id, 0)] = true
+        if (!firstTarget) firstTarget = { dayIso: iso, blockId: h.block.id }
+      }
+    }
+    if (toExpand.length > 0) {
+      setExpandedBlocks((prev) => {
+        const next = { ...prev }
+        for (const id of toExpand) next[id] = true
+        return next
+      })
+      setSearchCollapsedBlocks((prev) => {
+        let changed = false
+        const next = { ...prev }
+        for (const id of toExpand) {
+          if (next[id]) {
+            delete next[id]
+            changed = true
+          }
+        }
+        return changed ? next : prev
+      })
+    }
+    setScrubHighlights(nextHl)
+    if (firstTarget) requestTpScroll(firstTarget)
   }
 
   const enterMsgTooltip = (
@@ -1023,12 +1334,21 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
   const nowTopPx = ((nowMinutes - startHour * 60) / 60) * SCHEDULE_PX_PER_HOUR
 
   const gridTemplateCols = `54px repeat(${visibleDates.length}, minmax(0, 1fr))`
-  const blocksByDay = new Map<string, ScheduleBlock[]>()
-  for (const d of visibleDates) blocksByDay.set(d, [])
-  for (const b of windowBlocks) {
-    const arr = blocksByDay.get(b.date)
-    if (arr) arr.push(b)
-  }
+
+  const isWeekSpan = scheduleUi.span === 'week'
+  const hasHiddenWeekdays = isWeekSpan && scheduleUi.hiddenWeekdays.length > 0
+  const activeTempCount = hasHiddenWeekdays
+    ? visibleDates.filter(
+        (iso) => hiddenWeekdaySet.has(parseIsoDate(iso).getDay()) && tempRevealedSet.has(iso),
+      ).length
+    : 0
+  const hasOpenOverlay = optionsOpen || sortOpen || Boolean(swatchOpenFor) || Boolean(effectiveSelectedId)
+  const dowLabels = (MESSAGES[locale] || MESSAGES.zh).weekdayShort
+  const monFirstDowNums = [1, 2, 3, 4, 5, 6, 0]
+  const visibleDowCount = 7 - scheduleUi.hiddenWeekdays.length
+  const isWorkweekPreset =
+    scheduleUi.hiddenWeekdays.length === 2 && hiddenWeekdaySet.has(6) && hiddenWeekdaySet.has(0)
+  const isFullWeekPreset = scheduleUi.hiddenWeekdays.length === 0
 
   const hourLabels: React.ReactElement[] = []
   const halfLines: React.ReactElement[] = []
@@ -1077,10 +1397,12 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
           if (sortOpen) setSortOpen(false)
           if (swatchOpenFor) setSwatchOpenFor('')
           if (effectiveSelectedId) dismissDetailPopover()
+          else if (Object.keys(scrubHighlights).length > 0) setScrubHighlights({})
         }}
       >
         <ScheduleSidebar
           locale={locale}
+          theme={theme}
           collapsed={sideCollapsed}
           miniYear={miniYear}
           miniMonth={miniMonth}
@@ -1089,7 +1411,7 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
           todayIso={todayIso}
           focusedDate={focusedDate}
           visibleDates={visibleDates}
-          monthPips={scheduleData.monthPips || {}}
+          monthPips={filteredMonthPips}
           agendaDates={agendaDates}
           agendaBlocksByDate={agendaBlocksByDate}
           selectedBlockId={effectiveSelectedId}
@@ -1108,27 +1430,63 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
           dockThumbRef={dockThumbRef}
           onMiniPrev={() => stepMiniMonth(-1)}
           onMiniNext={() => stepMiniMonth(1)}
-          onSelectMiniDate={(iso) => navigateToDate(iso, { syncAgenda: true })}
+          onSelectMiniDate={(iso) => navigateToDate(iso, { syncAgenda: true, allowTempReveal: true })}
           onAgendaScroll={handleAgendaScroll}
           onSelectAgendaBlock={(block, ev, msgIndex = 0) => {
             stickyAgendaTargetRef.current = null
             setFocusedDate(block.date)
+            setTempRevealedDates(
+              resolveNextTempRevealedDates({
+                current: tempRevealedDates,
+                anchorDate,
+                targetIso: block.date,
+                span: scheduleUi.span,
+                hiddenWeekdays: hiddenWeekdaySet,
+                allowReveal: true,
+              }),
+            )
             if (!visibleDates.includes(block.date)) {
               const lastVisible = visibleDates[visibleDates.length - 1] || ''
               triggerGridAnim(block.date > lastVisible ? 'next' : 'prev')
               setAnchorDate(scheduleUi.span === '3day' ? get3DayBucketEnd(block.date, todayIso) : block.date)
             }
-            const gridEl = calScrollRef.current
-            if (gridEl) {
-              const blockTopPx =
-                ((Math.max(startHour * 60, block.startMin) - startHour * 60) / 60) * SCHEDULE_PX_PER_HOUR
-              programmaticGridScrollUntilRef.current = nowFn() + 450
-              gridEl.scrollTop = Math.max(0, blockTopPx - 80)
+            if (scheduleUi.layoutMode === 'transposed') {
+              setCollapsedDays((prev) => {
+                if (!prev[block.date]) return prev
+                const next = { ...prev }
+                delete next[block.date]
+                return next
+              })
+              const isMulti = (block.messages || []).length >= 2
+              if (isMulti) {
+                setExpandedBlocks((prev) => (prev[block.id] ? prev : { ...prev, [block.id]: true }))
+                setSearchCollapsedBlocks((prev) => {
+                  if (!prev[block.id]) return prev
+                  const next = { ...prev }
+                  delete next[block.id]
+                  return next
+                })
+              }
+              requestTpScroll(
+                msgIndex > 0 && isMulti
+                  ? { dayIso: block.date, blockId: block.id, msgIdx: msgIndex }
+                  : { dayIso: block.date, blockId: block.id },
+              )
+            } else {
+              const gridEl = calScrollRef.current
+              if (gridEl) {
+                const blockTopPx =
+                  ((Math.max(startHour * 60, block.startMin) - startHour * 60) / 60) * SCHEDULE_PX_PER_HOUR
+                programmaticGridScrollUntilRef.current = nowFn() + 450
+                gridEl.scrollTop = Math.max(0, blockTopPx - 80)
+              }
             }
             const agendaRect = ev.currentTarget.getBoundingClientRect()
             openBlockDetail(block, ev, agendaRect, msgIndex)
           }}
           onSetSideTab={(tab) => {
+            setSwatchOpenFor('')
+            setSortOpen(false)
             if (tab === 'agenda')
               pendingAgendaScrollRef.current = { iso: focusedDate, subOffset: 0, guardMs: 240 }
             patchUi({ sideTab: tab })
@@ -1136,7 +1494,11 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
           onToggleAgendaGranularity={() =>
             patchUi({ agendaGranularity: scheduleUi.agendaGranularity === 'message' ? 'block' : 'message' })
           }
-          onToggleWsSection={() => patchUi({ wsSectionCollapsed: !scheduleUi.wsSectionCollapsed })}
+          onToggleWsSection={() => {
+            setSwatchOpenFor('')
+            setSortOpen(false)
+            patchUi({ wsSectionCollapsed: !scheduleUi.wsSectionCollapsed })
+          }}
           onToggleSortOpen={() => {
             setSwatchOpenFor('')
             setOptionsOpen(false)
@@ -1150,7 +1512,11 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
             }
             setSortOpen(false)
           }}
-          onToggleWsShowAll={() => patchUi({ wsShowAll: !scheduleUi.wsShowAll })}
+          onToggleWsShowAll={() => {
+            setSwatchOpenFor('')
+            setSortOpen(false)
+            patchUi({ wsShowAll: !scheduleUi.wsShowAll })
+          }}
           onToggleAllWorkspaces={(checked, list) => {
             const hidden = new Set(scheduleUi.hiddenWorkspaceIds)
             for (const w of list) {
@@ -1183,13 +1549,24 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
             const btnR = ev.currentTarget.getBoundingClientRect()
             const stR = getStageRect()
             const relY = btnR.bottom - stR.top + 4
-            setSwatchAnchorTop(Math.max(12, Math.min(Math.max(40, (Number(stR.height) || 680) - 96), relY)))
+            setSwatchAnchorTop(Math.max(12, Math.min(Math.max(24, (Number(stR.height) || 680) - 236), relY)))
             setSwatchOpenFor(wsId)
           }}
-          onPickWorkspaceSwatch={(wsId, swatch) => {
-            patchUi({ wsColorMap: { ...scheduleUi.wsColorMap, [wsId]: swatch } })
+          onPickWorkspaceSwatch={(wsId, color, opts) => {
+            if (scheduleUi.wsColorMap[wsId] !== color) {
+              patchUi({ wsColorMap: { ...scheduleUi.wsColorMap, [wsId]: color } })
+            }
+            if (!opts?.keepOpen) setSwatchOpenFor('')
+          }}
+          onResetWorkspaceSwatch={(wsId) => {
+            if (Object.prototype.hasOwnProperty.call(scheduleUi.wsColorMap, wsId)) {
+              const nextMap = { ...scheduleUi.wsColorMap }
+              delete nextMap[wsId]
+              patchUi({ wsColorMap: nextMap })
+            }
             setSwatchOpenFor('')
           }}
+          onCloseSwatch={() => setSwatchOpenFor('')}
         />
 
         {/* Main Calendar Area */}
@@ -1204,6 +1581,8 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
                 aria-label={sideCollapsed ? t('expandSidebar') : t('collapseSidebar')}
                 onClick={(ev) => {
                   ev.stopPropagation()
+                  setSwatchOpenFor('')
+                  setSortOpen(false)
                   patchUi({ sideCollapsed: !sideCollapsed })
                 }}
               >
@@ -1227,7 +1606,11 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
                   type="button"
                   onClick={(ev) => {
                     ev.stopPropagation()
-                    navigateToDate(todayIso, { syncAgenda: true, fadeIfSameWindow: true })
+                    navigateToDate(todayIso, {
+                      syncAgenda: true,
+                      fadeIfSameWindow: true,
+                      allowTempReveal: true,
+                    })
                   }}
                 >
                   {t('today')}
@@ -1247,6 +1630,24 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
               </div>
 
               <div className="sc-range-title">{formatRangeTitle(visibleDates, locale)}</div>
+
+              {hasHiddenWeekdays ? (
+                <button
+                  type="button"
+                  className="sc-days-pill"
+                  title={t('weekDaysPillTitle')}
+                  onClick={(ev) => {
+                    ev.stopPropagation()
+                    setSortOpen(false)
+                    setSwatchOpenFor('')
+                    setOptionsOpen(true)
+                  }}
+                >
+                  {activeTempCount > 0
+                    ? t('weekDaysPillWithTemp', { count: visibleDates.length })
+                    : t('weekDaysPill', { count: visibleDates.length })}
+                </button>
+              ) : null}
 
               <div className="sc-net-stat" title={netTooltip}>
                 <span className="sc-net-lbl">{t('netLabel')}</span>
@@ -1281,10 +1682,20 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
                     className={scheduleUi.span === item.key ? 'on' : ''}
                     onClick={() => {
                       dismissDetailPopover()
+                      setScrubHighlights({})
+                      setTempRevealedDates([])
                       if (item.key !== scheduleUi.span) triggerGridAnim('fade')
-                      setAnchorDate(
-                        item.key === '3day' ? get3DayBucketEnd(focusedDate, todayIso) : focusedDate,
-                      )
+                      const nextAnchor =
+                        item.key === '3day' ? get3DayBucketEnd(focusedDate, todayIso) : focusedDate
+                      setAnchorDate(nextAnchor)
+                      if (item.key === 'week' && scheduleUi.hiddenWeekdays.length > 0) {
+                        const nextDates = getVisibleDates(nextAnchor, 'week', todayIso, {
+                          hiddenWeekdays: scheduleUi.hiddenWeekdays,
+                        })
+                        if (!nextDates.includes(focusedDate)) {
+                          setFocusedDate(findNearestVisibleDate(focusedDate, nextDates))
+                        }
+                      }
                       patchUi({ span: item.key })
                     }}
                   >
@@ -1320,6 +1731,30 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
               </div>
 
               <div className="sc-bar-actions">
+                <button
+                  type="button"
+                  className={`sc-icon-btn${scheduleUi.layoutMode === 'transposed' ? ' on' : ''}`}
+                  title={
+                    scheduleUi.layoutMode === 'transposed' ? t('layoutToVertical') : t('layoutToTransposed')
+                  }
+                  aria-label={
+                    scheduleUi.layoutMode === 'transposed' ? t('layoutToVertical') : t('layoutToTransposed')
+                  }
+                  aria-pressed={scheduleUi.layoutMode === 'transposed'}
+                  onClick={(ev) => {
+                    ev.stopPropagation()
+                    dismissDetailPopover()
+                    clearScrubHighlights()
+                    setTpScrollTarget(null)
+                    triggerGridAnim('fade')
+                    patchUi({
+                      layoutMode: scheduleUi.layoutMode === 'transposed' ? 'vertical' : 'transposed',
+                    })
+                  }}
+                >
+                  {renderIcon('transpose', 14)}
+                </button>
+
                 <div className="sc-pop-anchor">
                   <button
                     type="button"
@@ -1334,10 +1769,66 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
                     }}
                   >
                     {renderIcon('sliders', 13)}
+                    {hasHiddenWeekdays ? <span className="sc-opts-dot" aria-hidden="true" /> : null}
                   </button>
 
                   {optionsOpen ? (
                     <div className="sc-opts-pop" onClick={(ev) => ev.stopPropagation()}>
+                      <div>
+                        <div className="sc-opts-title">
+                          <span>{t('optionsWeekdaysTitle')}</span>
+                          <span className="sc-opts-title-sub">
+                            {isWeekSpan
+                              ? t('optionsWeekdaysCount', { count: visibleDowCount })
+                              : t('optionsWeekdaysOnlyWeek')}
+                          </span>
+                        </div>
+                        <div className="sc-dow-grid">
+                          {monFirstDowNums.map((dowNum) => {
+                            const isShown = !hiddenWeekdaySet.has(dowNum)
+                            const isLastVisible = isShown && visibleDowCount <= 1
+                            return (
+                              <button
+                                key={dowNum}
+                                type="button"
+                                className={`sc-dow-btn${isShown ? ' on' : ''}`}
+                                disabled={isLastVisible}
+                                title={isLastVisible ? t('keepAtLeastOneWeekday') : undefined}
+                                onClick={() => {
+                                  const nextSet = new Set(scheduleUi.hiddenWeekdays)
+                                  if (nextSet.has(dowNum)) {
+                                    nextSet.delete(dowNum)
+                                  } else if (7 - nextSet.size > 1) {
+                                    nextSet.add(dowNum)
+                                  }
+                                  applyHiddenWeekdays(Array.from(nextSet).sort((a, b) => a - b))
+                                }}
+                              >
+                                {dowLabels[dowNum]}
+                              </button>
+                            )
+                          })}
+                        </div>
+                        <div className="sc-dow-presets">
+                          <button
+                            type="button"
+                            className={`sc-dow-preset${isWorkweekPreset ? ' on' : ''}`}
+                            onClick={() => applyHiddenWeekdays([0, 6])}
+                          >
+                            {t('presetWorkweek')}
+                          </button>
+                          <button
+                            type="button"
+                            className={`sc-dow-preset${isFullWeekPreset ? ' on' : ''}`}
+                            onClick={() => applyHiddenWeekdays([])}
+                          >
+                            {t('presetFullWeek')}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="sc-opts-divider" />
+
                       <div>
                         <div className="sc-opts-title">{t('optionsGapTitle')}</div>
                         <div ref={gapSegRef} className="sc-seg compact">
@@ -1478,158 +1969,237 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
             </div>
           ) : null}
 
-          {/* Scrollable Time Grid */}
-          <div ref={calScrollRef} className="sc-cal-scroll" onScroll={handleGridScroll}>
-            <div className="sc-col-headers" style={{ gridTemplateColumns: gridTemplateCols }}>
-              <div className="sc-gutter-head">{tzGmtLabel()}</div>
-              {visibleDates.map((iso) => {
-                const dayBlocks = blocksByDay.get(iso) || []
-                const stats = computeDurationStats(dayBlocks)
-                const dayNum = Number(iso.slice(8, 10))
-                const wd = formatWeekday(iso, locale)
-                const dow = new Date(`${iso}T00:00:00`).getDay()
-                const isWeekend = dow === 0 || dow === 6
-                const isToday = iso === todayIso
-                const isFocused = iso === focusedDate
-                const pct = Math.min(100, Math.round((stats.netMinutes / 480) * 100))
-                const cls = ['sc-day-head']
-                if (isWeekend) cls.push('is-weekend')
-                if (isToday) cls.push('is-today')
-                if (isFocused) cls.push('is-focused')
+          {/* Scrollable Time Grid OR Transposed Waterfall View */}
+          {scheduleUi.layoutMode === 'transposed' ? (
+            <ScheduleTransposedView
+              locale={locale}
+              theme={theme}
+              visibleDates={visibleDates}
+              blocksByDay={blocksByDay}
+              wsById={wsById}
+              wsColorMap={scheduleUi.wsColorMap}
+              todayIso={todayIso}
+              focusedDate={focusedDate}
+              startHour={startHour}
+              endHour={endHour}
+              showNight={scheduleUi.showNight}
+              showNowLine={showNowLine}
+              nowMinutes={nowMinutes}
+              isWeekSpan={isWeekSpan}
+              hiddenWeekdaySet={hiddenWeekdaySet}
+              tempRevealedSet={tempRevealedSet}
+              showMessageBadge={scheduleUi.showMessageBadge}
+              trimmedQuery={trimmedQuery}
+              selectedBlockId={effectiveSelectedId}
+              selectedMsgIndex={selectedMsgIndex}
+              hasOpenOverlay={hasOpenOverlay}
+              collapsedDays={collapsedDays}
+              expandedBlocks={expandedBlocks}
+              searchCollapsedBlocks={searchCollapsedBlocks}
+              scrubHighlights={scrubHighlights}
+              tableWidth={scheduleUi.transposedTableWidth}
+              stageWidth={stageWidth}
+              scrollTarget={tpScrollTarget}
+              stageRef={stageRef}
+              scrubTipRef={scrubTipRef}
+              gridAnimCls={gridAnimCls}
+              onGridAnimEnd={() => setGridAnim({ dir: '', seq: 0 })}
+              onScrollCanvas={handleGridScroll}
+              onProgrammaticScroll={handleProgrammaticGridScroll}
+              onSuppressStageClick={handleSuppressStageClick}
+              onDismissOverlays={handleDismissOverlays}
+              onCommitTableWidth={(widthPx) => patchUi({ transposedTableWidth: widthPx })}
+              onToggleDayCollapse={handleToggleDayCollapse}
+              onCollapseDayFromEmptyTrack={handleCollapseDayFromEmptyTrack}
+              onToggleBlockExpand={handleToggleBlockExpand}
+              onCollapseBlockFromEmptyTrack={handleCollapseBlockFromEmptyTrack}
+              onBatchToggleBlocks={handleBatchToggleBlocks}
+              onScrubClickHits={handleScrubClickHits}
+              onRehideTempDate={handleRehideTempDate}
+              onOpenBlockDetail={openBlockDetail}
+              onOpenSessionChat={(blk) => openSessionInHost(ctx, blk.sessionId)}
+              onEnterMsgTooltip={enterMsgTooltip}
+              onMoveMsgTooltip={moveMsgTooltip}
+              onClearMsgTooltip={() => setHoveredMsgTip(null)}
+              now={nowFn}
+            />
+          ) : (
+            <div ref={calScrollRef} className="sc-cal-scroll" onScroll={handleGridScroll}>
+              <div className="sc-col-headers" style={{ gridTemplateColumns: gridTemplateCols }}>
+                <div className="sc-gutter-head">{tzGmtLabel()}</div>
+                {visibleDates.map((iso) => {
+                  const dayBlocks = blocksByDay.get(iso) || []
+                  const stats = computeDurationStats(dayBlocks)
+                  const dayNum = Number(iso.slice(8, 10))
+                  const wd = formatWeekday(iso, locale)
+                  const dow = parseIsoDate(iso).getDay()
+                  const isWeekend = dow === 0 || dow === 6
+                  const isToday = iso === todayIso
+                  const isFocused = iso === focusedDate
+                  const isTemp = isWeekSpan && hiddenWeekdaySet.has(dow) && tempRevealedSet.has(iso)
+                  const pct = Math.min(100, Math.round((stats.netMinutes / 480) * 100))
+                  const cls = ['sc-day-head']
+                  if (isWeekend) cls.push('is-weekend')
+                  if (isToday) cls.push('is-today')
+                  if (isFocused) cls.push('is-focused')
 
-                return (
-                  <div
-                    key={iso}
-                    className={cls.join(' ')}
-                    onClick={(ev) => {
-                      ev.stopPropagation()
-                      setFocusedDate(iso)
-                      scrollAgendaToDate(iso)
-                    }}
-                  >
-                    <div className="sc-day-head-inner">
-                      <div className="sc-day-left">
-                        <span className="sc-day-wd">{wd}</span>
-                        <span className="sc-day-num">{dayNum}</span>
-                      </div>
-                      <div className="sc-day-right">
-                        <span className="sc-day-dur">
-                          {stats.netMinutes > 0 ? formatDurationLabel(stats.netMinutes, locale) : '—'}
-                        </span>
-                        <div className="sc-day-bar-track">
-                          <div className="sc-day-bar-fill" style={{ width: `${pct}%` }} />
+                  return (
+                    <div
+                      key={iso}
+                      className={cls.join(' ')}
+                      onClick={(ev) => {
+                        ev.stopPropagation()
+                        setFocusedDate(iso)
+                        scrollAgendaToDate(iso)
+                      }}
+                    >
+                      <div className="sc-day-head-inner">
+                        <div className="sc-day-left">
+                          <span className="sc-day-wd">{wd}</span>
+                          <span className="sc-day-num">{dayNum}</span>
+                        </div>
+                        <div className="sc-day-right">
+                          <span className="sc-day-dur">
+                            {stats.netMinutes > 0 ? formatDurationLabel(stats.netMinutes, locale) : '—'}
+                          </span>
+                          <div className="sc-day-bar-track">
+                            <div className="sc-day-bar-fill" style={{ width: `${pct}%` }} />
+                          </div>
                         </div>
                       </div>
+                      {isTemp ? (
+                        <div className="sc-day-temp-row">
+                          <span className="sc-temp-tag">
+                            <span>{t('tempRevealedTag')}</span>
+                            <button
+                              type="button"
+                              className="sc-temp-x"
+                              title={t('tempRehideTitle')}
+                              aria-label={t('tempRehideTitle')}
+                              onClick={(ev) => {
+                                ev.stopPropagation()
+                                handleRehideTempDate(iso)
+                              }}
+                            >
+                              ×
+                            </button>
+                          </span>
+                        </div>
+                      ) : null}
                     </div>
-                  </div>
-                )
-              })}
-            </div>
-
-            <div
-              className={`sc-grid-body${gridAnimCls ? ` ${gridAnimCls}` : ''}`}
-              style={{ gridTemplateColumns: gridTemplateCols }}
-              onAnimationEnd={(ev) => {
-                if (ev.target === ev.currentTarget) setGridAnim({ dir: '', seq: 0 })
-              }}
-            >
-              {halfLines}
-              <div className="sc-gutter" style={{ height: `${gridHeightPx}px` }}>
-                {hourLabels}
-                {showNowLine ? (
-                  <div className="sc-now-lbl" style={{ top: `${nowTopPx}px` }}>
-                    {formatMinuteHHMM(nowMinutes)}
-                  </div>
-                ) : null}
+                  )
+                })}
               </div>
 
-              {visibleDates.map((iso) => {
-                const origBoundsById = new Map<string, { startMin: number; endMin: number }>()
-                const dayBlocks = (blocksByDay.get(iso) || [])
-                  .filter((b) => b.endMin > startHour * 60 && b.startMin < endHour * 60)
-                  .map((b) => {
-                    origBoundsById.set(b.id, { startMin: b.startMin, endMin: b.endMin })
-                    return {
-                      ...b,
-                      startMin: Math.max(startHour * 60, b.startMin),
-                      endMin: Math.min(endHour * 60, b.endMin),
-                    }
-                  })
-                const packed = packDayBlocks(dayBlocks)
-                const dow = new Date(`${iso}T00:00:00`).getDay()
-                const isWeekend = dow === 0 || dow === 6
-                const isToday = iso === todayIso
-                const isFocused = iso === focusedDate
-                const colCls = ['sc-day-col']
-                if (isWeekend) colCls.push('is-weekend')
-                if (isToday) colCls.push('is-today')
-                if (isFocused) colCls.push('is-focused')
+              <div
+                className={`sc-grid-body${gridAnimCls ? ` ${gridAnimCls}` : ''}`}
+                style={{ gridTemplateColumns: gridTemplateCols }}
+                onAnimationEnd={(ev) => {
+                  if (ev.target === ev.currentTarget) setGridAnim({ dir: '', seq: 0 })
+                }}
+              >
+                {halfLines}
+                <div className="sc-gutter" style={{ height: `${gridHeightPx}px` }}>
+                  {hourLabels}
+                  {showNowLine ? (
+                    <div className="sc-now-lbl" style={{ top: `${nowTopPx}px` }}>
+                      {formatMinuteHHMM(nowMinutes)}
+                    </div>
+                  ) : null}
+                </div>
 
-                return (
-                  <div
-                    key={iso}
-                    className={colCls.join(' ')}
-                    style={{ height: `${gridHeightPx}px`, backgroundSize: `100% ${SCHEDULE_PX_PER_HOUR}px` }}
-                  >
-                    {isToday && showNowLine ? (
-                      <div className="sc-now-line" style={{ top: `${nowTopPx}px` }} />
-                    ) : null}
+                {visibleDates.map((iso) => {
+                  const origBoundsById = new Map<string, { startMin: number; endMin: number }>()
+                  const dayBlocks = (blocksByDay.get(iso) || [])
+                    .filter((b) => b.endMin > startHour * 60 && b.startMin < endHour * 60)
+                    .map((b) => {
+                      origBoundsById.set(b.id, { startMin: b.startMin, endMin: b.endMin })
+                      return {
+                        ...b,
+                        startMin: Math.max(startHour * 60, b.startMin),
+                        endMin: Math.min(endHour * 60, b.endMin),
+                      }
+                    })
+                  const packed = packDayBlocks(dayBlocks)
+                  const dow = parseIsoDate(iso).getDay()
+                  const isWeekend = dow === 0 || dow === 6
+                  const isToday = iso === todayIso
+                  const isFocused = iso === focusedDate
+                  const colCls = ['sc-day-col']
+                  if (isWeekend) colCls.push('is-weekend')
+                  if (isToday) colCls.push('is-today')
+                  if (isFocused) colCls.push('is-focused')
 
-                    {packed.map((b) => {
-                      const colW = 100 / Math.max(1, b.totalCols)
-                      const leftPct = b.col * colW
-                      const origBounds = origBoundsById.get(b.id)
-                      const displayStart = origBounds ? origBounds.startMin : b.startMin
-                      const displayEnd = origBounds ? origBounds.endMin : b.endMin
-                      const topPx = ((b.startMin - startHour * 60) / 60) * SCHEDULE_PX_PER_HOUR
-                      const rawH = ((b.endMin - b.startMin) / 60) * SCHEDULE_PX_PER_HOUR
-                      const heightPx = Math.max(SCHEDULE_MIN_BLOCK_PX, Math.round(rawH - 2))
+                  return (
+                    <div
+                      key={iso}
+                      className={colCls.join(' ')}
+                      style={{
+                        height: `${gridHeightPx}px`,
+                        backgroundSize: `100% ${SCHEDULE_PX_PER_HOUR}px`,
+                      }}
+                    >
+                      {isToday && showNowLine ? (
+                        <div className="sc-now-line" style={{ top: `${nowTopPx}px` }} />
+                      ) : null}
 
-                      const ws = wsById.get(b.workspaceId) || { id: b.workspaceId, path: b.workspacePath }
-                      const sw = resolveWsSwatchKey(ws, scheduleUi.wsColorMap)
-                      const isSelected = b.id === effectiveSelectedId
-                      const isSibling = Boolean(
-                        hoveredGroupKey && b.groupKey === hoveredGroupKey && !isSelected,
-                      )
+                      {packed.map((b) => {
+                        const colW = 100 / Math.max(1, b.totalCols)
+                        const leftPct = b.col * colW
+                        const origBounds = origBoundsById.get(b.id)
+                        const displayStart = origBounds ? origBounds.startMin : b.startMin
+                        const displayEnd = origBounds ? origBounds.endMin : b.endMin
+                        const topPx = ((b.startMin - startHour * 60) / 60) * SCHEDULE_PX_PER_HOUR
+                        const rawH = ((b.endMin - b.startMin) / 60) * SCHEDULE_PX_PER_HOUR
+                        const heightPx = Math.max(SCHEDULE_MIN_BLOCK_PX, Math.round(rawH - 2))
 
-                      return (
-                        <ScheduleGridCard
-                          key={b.id}
-                          block={b}
-                          locale={locale}
-                          displayStart={displayStart}
-                          displayEnd={displayEnd}
-                          topPx={topPx}
-                          heightPx={heightPx}
-                          leftPct={leftPct}
-                          colW={colW}
-                          barCss={`var(--sc-ws-${sw})`}
-                          bgCss={`var(--sc-ws-${sw}-bg)`}
-                          isSelected={isSelected}
-                          isSibling={isSibling}
-                          selectedMsgIndex={selectedMsgIndex}
-                          showMessageBadge={scheduleUi.showMessageBadge}
-                          hideMsgTime={scheduleUi.span === 'week' && scheduleUi.hideWeekMsgTime}
-                          isScrollOpen={Boolean(unlockedScrollIds[b.id])}
-                          trimmedQuery={trimmedQuery}
-                          onOpenBlockDetail={openBlockDetail}
-                          onHoverGroup={setHoveredGroupKey}
-                          onLeaveGroup={(gk) => {
-                            if (hoveredGroupKey === gk) setHoveredGroupKey('')
-                          }}
-                          onToggleCardScroll={toggleCardScroll}
-                          onUnlockCardScroll={unlockCardScroll}
-                          onEnterMsgTooltip={enterMsgTooltip}
-                          onMoveMsgTooltip={moveMsgTooltip}
-                          onClearMsgTooltip={() => setHoveredMsgTip(null)}
-                        />
-                      )
-                    })}
-                  </div>
-                )
-              })}
+                        const ws = wsById.get(b.workspaceId) || { id: b.workspaceId, path: b.workspacePath }
+                        const col = resolveWsColorCss(ws, scheduleUi.wsColorMap, theme)
+                        const isSelected = b.id === effectiveSelectedId
+                        const isSibling = Boolean(
+                          hoveredGroupKey && b.groupKey === hoveredGroupKey && !isSelected,
+                        )
+
+                        return (
+                          <ScheduleGridCard
+                            key={b.id}
+                            block={b}
+                            locale={locale}
+                            displayStart={displayStart}
+                            displayEnd={displayEnd}
+                            topPx={topPx}
+                            heightPx={heightPx}
+                            leftPct={leftPct}
+                            colW={colW}
+                            barCss={col.barCss}
+                            bgCss={col.bgCss}
+                            textCss={col.textCss}
+                            isSelected={isSelected}
+                            isSibling={isSibling}
+                            selectedMsgIndex={selectedMsgIndex}
+                            showMessageBadge={scheduleUi.showMessageBadge}
+                            hideMsgTime={scheduleUi.span === 'week' && scheduleUi.hideWeekMsgTime}
+                            isScrollOpen={Boolean(unlockedScrollIds[b.id])}
+                            trimmedQuery={trimmedQuery}
+                            onOpenBlockDetail={openBlockDetail}
+                            onHoverGroup={setHoveredGroupKey}
+                            onLeaveGroup={(gk) => {
+                              if (hoveredGroupKey === gk) setHoveredGroupKey('')
+                            }}
+                            onToggleCardScroll={toggleCardScroll}
+                            onUnlockCardScroll={unlockCardScroll}
+                            onEnterMsgTooltip={enterMsgTooltip}
+                            onMoveMsgTooltip={moveMsgTooltip}
+                            onClearMsgTooltip={() => setHoveredMsgTip(null)}
+                          />
+                        )
+                      })}
+                    </div>
+                  )
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Directional Non-Occluding Detail Popover */}
@@ -1642,7 +2212,9 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
           detail={activeDetailMatch ? detailState.data : null}
           detailLoading={activeDetailMatch && detailState.loading}
           detailError={activeDetailMatch ? detailState.error : ''}
+          workspace={selectedBlock ? wsById.get(selectedBlock.workspaceId) || null : null}
           wsColorMap={scheduleUi.wsColorMap}
+          theme={theme}
           popRef={popRef}
           onStartDrag={handlePopoverDragStart}
           onOpenChat={(blk) => openSessionInHost(ctx, blk.sessionId)}
@@ -1651,6 +2223,9 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
           onPreviewFile={handlePreviewFile}
           onOpenFileOs={handleOpenFileOs}
         />
+
+        {/* Direct-DOM Transposed Scrub Tooltip (zero React setState per mousemove) */}
+        <div ref={scrubTipRef} className="sc-scrub-tip" role="tooltip" />
 
         {/* A2 Direct-DOM Hover Tooltip */}
         {hoveredMsgTip ? (

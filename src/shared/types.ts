@@ -3,9 +3,30 @@
  * Pure Stage 0 (zero-Token) data model — no LLM phases, no turn LLM summaries.
  */
 
-export type WsSwatchKey = 'teal' | 'ochre' | 'indigo' | 'terracotta' | 'moss' | 'plum' | 'umber' | 'steel'
+export type WsSwatchKey =
+  | 'teal'
+  | 'ochre'
+  | 'indigo'
+  | 'terracotta'
+  | 'moss'
+  | 'plum'
+  | 'umber'
+  | 'steel'
+  | 'coral'
+  | 'jade'
+  | 'cyan'
+  | 'violet'
+  | 'amber'
+  | 'rose'
+  | 'olive'
+  | 'slate'
+
+export type WsCustomHexColor = `#${string}`
+export type WsColorValue = WsSwatchKey | WsCustomHexColor
+export type ThemeMode = 'dark' | 'light'
 
 export type ScheduleSpan = 'day' | '3day' | 'week'
+export type ScheduleLayoutMode = 'vertical' | 'transposed'
 export type SideTab = 'agenda' | 'filter'
 export type AgendaGranularity = 'block' | 'message'
 export type WsSortKey = 'updatedAt' | 'createdAt' | 'name'
@@ -258,6 +279,10 @@ export interface SettingsResponse {
 
 export interface ScheduleUiState {
   span: ScheduleSpan
+  layoutMode: ScheduleLayoutMode
+  transposedTableWidth: number
+  /** Week-view hidden JS weekdays (`0=Sun..6=Sat`), max 6 entries (always >=1 visible day). */
+  hiddenWeekdays: number[]
   gapMinutes: GapMinutes
   showNight: boolean
   includeArchived: boolean
@@ -275,7 +300,7 @@ export interface ScheduleUiState {
   wsSortKey: WsSortKey
   wsSortDir: WsSortDir
   wsShowAll: boolean
-  wsColorMap: Record<string, WsSwatchKey>
+  wsColorMap: Record<string, WsColorValue>
   hiddenWorkspaceIds: string[]
 }
 
