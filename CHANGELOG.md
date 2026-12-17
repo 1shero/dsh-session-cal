@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Week View Hide Message Times Toggle (`src/client/ScheduleGridCard.tsx`, `src/client/ScheduleView.tsx`, `src/client/state.ts`, `src/shared/i18n.ts`, `src/shared/types.ts`, `docs/demo/index.html`)**:
+  - Added a client UI option `hideWeekMsgTime` (`周视图隐藏消息时间` / `Hide message times in Week view`, enabled by default) in the Options dropdown (`显示与过滤`) to hide per-message leading timestamps (`.sc-msg-time`) inside multi-message cards in Week view (including while in-card scroll is open), freeing horizontal space for prompt text while keeping the card header time and hover tooltip intact; Day and 3-Day views are unaffected.
+  - Synced the toggle into `docs/demo/index.html` and aligned its narrow-card `.sc-msg-time` fallback container query from `156px` to `96px` so toggling off in Week view reveals timestamps as expected.
+
 ### Changed
 
 - **Align Card Badge Option to Message Count & Enable by Default (`src/client/ScheduleGridCard.tsx`, `src/client/ScheduleView.tsx`, `src/client/state.ts`, `src/shared/i18n.ts`, `src/shared/types.ts`, `docs/demo/index.html`)**:

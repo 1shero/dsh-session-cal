@@ -1389,7 +1389,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
 .sc-ev.is-live { border-top: 1px dashed var(--sc-ev-bar); border-right: 1px dashed var(--sc-ev-bar); border-bottom: 1px dashed var(--sc-ev-bar); }
 .sc-ev-strip { position: absolute; left: 0; top: 0; bottom: 0; width: 2.5px; pointer-events: none; z-index: 2; }
 
-@container evcard (max-width: 156px) { .sc-msg-time { display: none; } }
+@container evcard (max-width: 96px) { .sc-msg-time { display: none; } }
 @container evcard (max-width: 122px) { .sc-ev-ws, .sc-ev-time-end, .sc-ev-count-pill:not(.is-scroll-on) { display: none; } }
 
 .sc-ev-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 10px; line-height: 1.25; min-width: 0; flex: 0 0 auto; }
@@ -2117,6 +2117,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       optHideShort: '隐藏极短对话（1轮≤2分）',
       optNight: '24 小时全天视图',
       optMessageBadge: '卡片显示消息条数徽章',
+      optHideWeekMsgTime: '周视图隐藏消息时间',
       optSidechat: '包含原生 Sidechat',
       optSubagent: '包含子智能体',
       optInternal: '显示内部工作区',
@@ -2235,6 +2236,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       optHideShort: 'Hide very short blocks (1 turn ≤ 2m)',
       optNight: '24-hour full day grid',
       optMessageBadge: 'Show message count badge',
+      optHideWeekMsgTime: 'Hide message times in Week view',
       optSidechat: 'Include native Sidechats',
       optSubagent: 'Include subagents',
       optInternal: 'Show internal workspaces',
@@ -3058,6 +3060,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
         includeArchived: true,
         hideShortBlocks: false,
         showMessageBadge: true,
+        hideWeekMsgTime: true,
         includeSidechat: false,
         includeSubagent: false,
         includeInternal: false,
@@ -4177,7 +4180,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     // Options slot (only rebuilds when options state changes; gap thumb instant on open, glides on switch!)
     const optsSlot = document.getElementById('sc-opts-slot');
     const permTotal = S.hostSettings.hiddenWorkspaceIds.length + S.hostSettings.hiddenPathPrefixes.length + S.hostSettings.hiddenTitleKeywords.length;
-    const optsKey = `${S.optionsOpen}|${S.ui.gapMinutes}|${S.ui.includeArchived}|${S.ui.hideShortBlocks}|${S.ui.showNight}|${S.ui.showMessageBadge}|${S.ui.includeSidechat}|${S.ui.includeSubagent}|${S.ui.includeInternal}|${permTotal}|${S.lang}`;
+    const optsKey = `${S.optionsOpen}|${S.ui.gapMinutes}|${S.ui.includeArchived}|${S.ui.hideShortBlocks}|${S.ui.showNight}|${S.ui.showMessageBadge}|${S.ui.hideWeekMsgTime}|${S.ui.includeSidechat}|${S.ui.includeSubagent}|${S.ui.includeInternal}|${permTotal}|${S.lang}`;
     if (optsSlot && optsKey !== DOM_STATE.optsKey) {
       const justOpened = S.optionsOpen && !DOM_STATE.lastOptionsOpen;
       const gapChanged = S.ui.gapMinutes !== DOM_STATE.lastGap;
@@ -4201,6 +4204,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                 { k: 'hideShortBlocks', l: tr.optHideShort },
                 { k: 'showNight', l: tr.optNight },
                 { k: 'showMessageBadge', l: tr.optMessageBadge },
+                { k: 'hideWeekMsgTime', l: tr.optHideWeekMsgTime },
                 { k: 'includeSidechat', l: tr.optSidechat },
                 { k: 'includeSubagent', l: tr.optSubagent },
                 { k: 'includeInternal', l: tr.optInternal },
@@ -4248,7 +4252,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     const headersSlot = document.getElementById('sc-col-headers-slot');
     const gridBody = document.getElementById('sc-grid-body');
     const unlockedSig = Object.keys(S.unlockedScrollIds).sort().join(',');
-    const gridKey = `${visibleDatesKey}|${S.ui.showNight}|${S.ui.showMessageBadge}|${unlockedSig}|${commonDataSig}`;
+    const gridKey = `${visibleDatesKey}|${S.ui.showNight}|${S.ui.showMessageBadge}|${S.ui.hideWeekMsgTime}|${unlockedSig}|${commonDataSig}`;
     const playGridAnim = S.gridAnim.seq !== DOM_STATE.lastGridAnimSeq;
 
     if (headersSlot && gridBody) {
@@ -4358,11 +4362,12 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
             if (isScrollOpen) cardCls.push('is-scroll-open');
             if (b.isLive) cardCls.push('is-live');
 
+            const hideMsgTime = S.ui.span === 'week' && S.ui.hideWeekMsgTime;
             const renderMsgRow = (m, inlineMore = 0) => {
               const isRowMatch = Boolean(q && mInfo && mInfo.matchedSeqs.has(m.seq));
               return `
                 <div class="sc-msg-row ${isRowMatch ? 'is-match' : ''}" data-action="open-msg" data-block-id="${esc(b.id)}" data-seq="${m.seq}">
-                  <span class="sc-msg-time">${formatMinuteHHMM(m.startMin)}</span>
+                  ${hideMsgTime ? '' : `<span class="sc-msg-time">${formatMinuteHHMM(m.startMin)}</span>`}
                   ${m.isExternalTrigger ? `<span class="sc-msg-trig">${tr.triggerCron}</span>` : ''}
                   <span class="sc-msg-title">${esc(m.text)}</span>
                   ${inlineMore > 0 ? `<button type="button" class="sc-msg-inline-more" data-action="unlock-scroll" data-block-id="${esc(b.id)}" title="${esc(tr.unlockScrollTitle(b.messages.length))}">+${inlineMore}</button>` : ''}

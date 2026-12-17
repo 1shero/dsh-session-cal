@@ -29,6 +29,7 @@ export interface ScheduleGridCardProps {
   isSibling: boolean
   selectedMsgIndex: number
   showMessageBadge: boolean
+  hideMsgTime?: boolean
   isScrollOpen: boolean
   trimmedQuery: string
   onOpenBlockDetail: (
@@ -66,6 +67,7 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
     isSibling,
     selectedMsgIndex,
     showMessageBadge,
+    hideMsgTime = false,
     isScrollOpen,
     trimmedQuery,
   } = props
@@ -176,7 +178,7 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
           )
         }}
       >
-        <span className="sc-msg-time">{formatMinuteHHMM(msg.startMin)}</span>
+        {hideMsgTime ? null : <span className="sc-msg-time">{formatMinuteHHMM(msg.startMin)}</span>}
         {schedTag ? <span className="sc-msg-sched-tag">{schedTag}</span> : null}
         <span className="sc-msg-text">{msg.userPreview || b.title}</span>
         {inlineMoreCount > 0 ? (

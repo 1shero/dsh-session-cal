@@ -1362,6 +1362,7 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
                             { key: 'includeArchived', label: t('optIncludeArchived') },
                             { key: 'hideShortBlocks', label: t('optHideShortBlocks') },
                             { key: 'showMessageBadge', label: t('optShowMessageBadge') },
+                            { key: 'hideWeekMsgTime', label: t('optHideWeekMsgTime') },
                             { key: 'includeSidechat', label: t('optIncludeSidechat') },
                             { key: 'includeSubagent', label: t('optIncludeSubagent') },
                             { key: 'includeInternal', label: t('optIncludeInternal') },
@@ -1608,6 +1609,7 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
                           isSibling={isSibling}
                           selectedMsgIndex={selectedMsgIndex}
                           showMessageBadge={scheduleUi.showMessageBadge}
+                          hideMsgTime={scheduleUi.span === 'week' && scheduleUi.hideWeekMsgTime}
                           isScrollOpen={Boolean(unlockedScrollIds[b.id])}
                           trimmedQuery={trimmedQuery}
                           onOpenBlockDetail={openBlockDetail}

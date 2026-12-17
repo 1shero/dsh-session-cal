@@ -55,6 +55,7 @@ describe('client state persistence', () => {
       gapMinutes: 30,
       agendaGranularity: 'block',
       showMessageBadge: true,
+      hideWeekMsgTime: true,
       includeInternal: null,
     })
     expect(sanitizeScheduleUi({ includeInternal: true }).includeInternal).toBe(true)
@@ -95,6 +96,29 @@ describe('client state persistence', () => {
     expect(MESSAGES.en.msgCountUnit).toBe('{count}')
     expect(MESSAGES.en.msgCountScrollOn).toBe('{count} ↕')
     expect(MESSAGES.zh.turnCountUnit).toBe('{count}轮')
+  })
+
+  it('defaults hideWeekMsgTime to true, upgrades existing storage without the key, and persists explicit false', () => {
+    const bag = new Map<string, string>()
+    const storage = {
+      getItem: (k: string) => bag.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        bag.set(k, v)
+      },
+    }
+
+    expect(DEFAULT_SCHEDULE_UI.hideWeekMsgTime).toBe(true)
+
+    bag.set(SESSION_CAL_UI_KEY, JSON.stringify({ span: 'week' }))
+    const migrated = loadScheduleUi(storage)
+    expect(migrated.hideWeekMsgTime).toBe(true)
+
+    const savedOff = saveScheduleUi(storage, { ...migrated, hideWeekMsgTime: false })
+    expect(savedOff.hideWeekMsgTime).toBe(false)
+    expect(loadScheduleUi(storage).hideWeekMsgTime).toBe(false)
+
+    expect(MESSAGES.zh.optHideWeekMsgTime).toBe('周视图隐藏消息时间')
+    expect(MESSAGES.en.optHideWeekMsgTime).toBe('Hide message times in Week view')
   })
 
   it('scopes slide animation classes under .sc-root with distinct A/B keyframes, keeps .sc-pop caret unclipped, and pins toolbar view switcher in CSS grid', () => {
@@ -379,6 +403,7 @@ function makeCardProps(
     isSibling: false,
     selectedMsgIndex: 0,
     showMessageBadge: true,
+    hideMsgTime: false,
     isScrollOpen: false,
     trimmedQuery: '',
     onOpenBlockDetail: () => {},
@@ -467,5 +492,30 @@ describe('ScheduleGridCard message count badge', () => {
     )
     expect(singlePills.map(elementText)).toEqual(['1/2'])
     expect(multiPills.map(elementText)).toEqual(['2/2'])
+  })
+
+  it('hides per-message timestamps when hideMsgTime is true (both collapsed and scroll-open) while preserving card header time', () => {
+    for (const isScrollOpen of [false, true]) {
+      const hiddenTree = ScheduleGridCard(makeCardProps({ hideMsgTime: true, isScrollOpen }))
+      const msgTimes = collectElements(hiddenTree, (el) =>
+        String(el.props.className || '').includes('sc-msg-time'),
+      )
+      const headerTimes = collectElements(hiddenTree, (el) =>
+        String(el.props.className || '').includes('sc-ev-time'),
+      )
+      const msgTexts = collectElements(hiddenTree, (el) =>
+        String(el.props.className || '').includes('sc-msg-text'),
+      )
+      expect(msgTimes).toHaveLength(0)
+      expect(headerTimes.length).toBeGreaterThan(0)
+      expect(elementText(headerTimes[0])).toContain('10:00')
+      expect(msgTexts.map(elementText)).toEqual(['Message 1', 'Message 2', 'Message 3'])
+    }
+
+    const shownTree = ScheduleGridCard(makeCardProps({ hideMsgTime: false, isScrollOpen: true }))
+    const shownTimes = collectElements(shownTree, (el) =>
+      String(el.props.className || '').includes('sc-msg-time'),
+    )
+    expect(shownTimes.map(elementText)).toEqual(['10:05', '10:10', '10:15'])
   })
 })
