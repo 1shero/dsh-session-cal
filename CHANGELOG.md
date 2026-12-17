@@ -5,6 +5,15 @@ All notable changes to `dsh-session-cal` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Align Card Badge Option to Message Count & Enable by Default (`src/client/ScheduleGridCard.tsx`, `src/client/ScheduleView.tsx`, `src/client/state.ts`, `src/shared/i18n.ts`, `src/shared/types.ts`, `docs/demo/index.html`)**:
+  - Removed the legacy `{turnCount}轮` card pill and renamed `showTurnBadge` / `optShowTurnBadge` to `showMessageBadge` / `optShowMessageBadge` (`卡片显示消息条数徽章` / `Show message count badge`), defaulting to `true` (existing users with legacy `showTurnBadge: false` in `localStorage` upgrade smoothly to enabled).
+  - Bound the option directly to the interactive `N条` pill on multi-message cards (`>= 2` messages), omitting `1条` on single-message cards; when toggled off, unlocking in-card scroll via `+N` / `+ 其余 N 条消息` still temporarily displays `N条 ↕` so users can collapse it back.
+  - Synced the same behavior and default-enabled state into the interactive demo playground (`docs/demo/index.html`) and updated user documentation (`docs/wiki/user-guide.md`).
+
 ## [0.1.3] - 2026-12-17
 
 ### Added

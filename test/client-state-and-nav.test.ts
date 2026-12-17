@@ -1,3 +1,4 @@
+import React from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import {
   buildDshSessionFileUri,
@@ -7,6 +8,7 @@ import {
   resolveAbsoluteFilePath,
 } from '../src/client/host-nav'
 import clientPlugin from '../src/client/index'
+import { ScheduleGridCard, type ScheduleGridCardProps } from '../src/client/ScheduleGridCard'
 import {
   DEFAULT_SCHEDULE_UI,
   SESSION_CAL_UI_KEY,
@@ -15,6 +17,8 @@ import {
   saveScheduleUi,
 } from '../src/client/state'
 import { SESSION_CAL_CSS } from '../src/client/styles'
+import { MESSAGES } from '../src/shared/i18n'
+import type { FoldedMessageSegment, PackedScheduleBlock } from '../src/shared/types'
 
 describe('client state persistence', () => {
   it('sanitizes and persists UI preferences under dsh.session-cal.ui.v1', () => {
@@ -50,10 +54,47 @@ describe('client state persistence', () => {
       span: '3day',
       gapMinutes: 30,
       agendaGranularity: 'block',
+      showMessageBadge: true,
       includeInternal: null,
     })
     expect(sanitizeScheduleUi({ includeInternal: true }).includeInternal).toBe(true)
     expect(sanitizeScheduleUi({ includeInternal: false }).includeInternal).toBe(false)
+  })
+
+  it('defaults showMessageBadge to true, upgrades legacy showTurnBadge:false storage, and persists explicit false', () => {
+    const bag = new Map<string, string>()
+    const storage = {
+      getItem: (k: string) => bag.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        bag.set(k, v)
+      },
+    }
+
+    expect(DEFAULT_SCHEDULE_UI.showMessageBadge).toBe(true)
+    expect('showTurnBadge' in DEFAULT_SCHEDULE_UI).toBe(false)
+
+    // Legacy user storage containing old default `showTurnBadge: false` smoothly upgrades to true
+    bag.set(SESSION_CAL_UI_KEY, JSON.stringify({ span: 'week', showTurnBadge: false }))
+    const migrated = loadScheduleUi(storage)
+    expect(migrated.span).toBe('week')
+    expect(migrated.showMessageBadge).toBe(true)
+    expect('showTurnBadge' in migrated).toBe(false)
+
+    // Explicit false persists across save/load
+    const savedOff = saveScheduleUi(storage, { ...migrated, showMessageBadge: false })
+    expect(savedOff.showMessageBadge).toBe(false)
+    expect(loadScheduleUi(storage).showMessageBadge).toBe(false)
+    expect(JSON.parse(bag.get(SESSION_CAL_UI_KEY) || '{}')).not.toHaveProperty('showTurnBadge')
+  })
+
+  it('exposes aligned bilingual message-count badge option copy while keeping compact EN count units and popover turn unit', () => {
+    expect(MESSAGES.zh.optShowMessageBadge).toBe('卡片显示消息条数徽章')
+    expect(MESSAGES.en.optShowMessageBadge).toBe('Show message count badge')
+    expect('optShowTurnBadge' in MESSAGES.zh).toBe(false)
+    expect('optShowTurnBadge' in MESSAGES.en).toBe(false)
+    expect(MESSAGES.en.msgCountUnit).toBe('{count}')
+    expect(MESSAGES.en.msgCountScrollOn).toBe('{count} ↕')
+    expect(MESSAGES.zh.turnCountUnit).toBe('{count}轮')
   })
 
   it('scopes slide animation classes under .sc-root with distinct A/B keyframes, keeps .sc-pop caret unclipped, and pins toolbar view switcher in CSS grid', () => {
@@ -218,5 +259,213 @@ describe('client plugin registration contract', () => {
     expect(registered.find((m) => m.name === 'main' && m.key === 'session-cal')).toBeTruthy()
     expect(registered.find((m) => m.name === 'sidebar.panellist' && m.id === 'session-cal')).toBeTruthy()
     expect(registered.find((m) => m.name === 'settings.section' && m.id === 'session-cal')).toBeTruthy()
+  })
+})
+
+function collectElements(
+  node: React.ReactNode,
+  predicate: (el: React.ReactElement<Record<string, unknown>>) => boolean,
+  out: Array<React.ReactElement<Record<string, unknown>>> = [],
+): Array<React.ReactElement<Record<string, unknown>>> {
+  if (Array.isArray(node)) {
+    for (const child of node) collectElements(child, predicate, out)
+    return out
+  }
+  if (!React.isValidElement(node)) return out
+  const el = node as React.ReactElement<Record<string, unknown>>
+  if (predicate(el)) out.push(el)
+  if (el.props && 'children' in el.props) {
+    collectElements(el.props.children as React.ReactNode, predicate, out)
+  }
+  return out
+}
+
+function elementText(node: React.ReactNode): string {
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(elementText).join('')
+  if (React.isValidElement(node)) {
+    const props = node.props as Record<string, unknown>
+    return elementText(props.children as React.ReactNode)
+  }
+  return ''
+}
+
+function makeMessage(index: number): FoldedMessageSegment {
+  return {
+    index,
+    turn: index,
+    endTurn: index,
+    turnSpan: 1,
+    seq: index * 2,
+    startSeq: index * 2 - 1,
+    endSeq: index * 2,
+    startTs: 1000 + index * 60_000,
+    endTs: 1000 + (index + 1) * 60_000,
+    startMin: 600 + index * 5,
+    endMin: 605 + index * 5,
+    triggerKind: 'human',
+    isScheduled: false,
+    isFallback: false,
+    userPreview: `Message ${index}`,
+    replyPreview: `Reply ${index}`,
+    foldedCount: 0,
+    foldedKinds: [],
+    files: [],
+    fileCount: 0,
+    isInFlight: false,
+  }
+}
+
+function makeCardProps(
+  overrides: Partial<ScheduleGridCardProps> & {
+    messages?: FoldedMessageSegment[]
+    turnCount?: number
+    partIdx?: number
+    partTotal?: number
+  } = {},
+): ScheduleGridCardProps {
+  const messages = overrides.messages ?? [makeMessage(1), makeMessage(2), makeMessage(3)]
+  const block: PackedScheduleBlock = {
+    id: 's1:2026-12-16:1-10',
+    groupKey: 's1:seg:0',
+    sessionId: 's1',
+    sessionTitle: 'Badge alignment test',
+    workspaceId: 'ws1',
+    workspaceName: 'dsh-session-cal',
+    workspacePath: 'd:/dsh-session-cal',
+    date: '2026-12-16',
+    startTs: 1000,
+    endTs: 5000,
+    startMin: 600,
+    endMin: 660,
+    durationMin: 60,
+    partIdx: overrides.partIdx ?? 1,
+    partTotal: overrides.partTotal ?? 1,
+    startSeq: 1,
+    endSeq: 10,
+    firstSeq: 1,
+    firstTurn: 1,
+    turnCount: overrides.turnCount ?? 5,
+    title: messages[0]?.userPreview || 'Prompt',
+    snippet: messages[0]?.replyPreview || '',
+    messages,
+    messageCount: messages.length,
+    foldedWakeupCount: Math.max(0, (overrides.turnCount ?? 5) - messages.length),
+    files: [],
+    fileCount: 0,
+    isLive: false,
+    archived: false,
+    isSidechat: false,
+    isSubagent: false,
+    isInternal: false,
+    sharedForkCount: 0,
+    forkInfo: null,
+    col: 0,
+    totalCols: 1,
+  }
+  const { messages: _m, turnCount: _t, partIdx: _pi, partTotal: _pt, ...rest } = overrides
+  return {
+    block,
+    locale: 'zh',
+    displayStart: 600,
+    displayEnd: 660,
+    topPx: 0,
+    heightPx: 96,
+    leftPct: 0,
+    colW: 100,
+    barCss: 'var(--sc-ws-teal)',
+    bgCss: 'var(--sc-ws-teal-bg)',
+    isSelected: false,
+    isSibling: false,
+    selectedMsgIndex: 0,
+    showMessageBadge: true,
+    isScrollOpen: false,
+    trimmedQuery: '',
+    onOpenBlockDetail: () => {},
+    onHoverGroup: () => {},
+    onLeaveGroup: () => {},
+    onToggleCardScroll: () => {},
+    onUnlockCardScroll: () => {},
+    onEnterMsgTooltip: () => {},
+    onMoveMsgTooltip: () => {},
+    onClearMsgTooltip: () => {},
+    ...rest,
+  }
+}
+
+describe('ScheduleGridCard message count badge', () => {
+  it('omits both turn and 1-message badges on single-message cards even when showMessageBadge is enabled', () => {
+    const tree = ScheduleGridCard(
+      makeCardProps({ messages: [makeMessage(1)], turnCount: 4, showMessageBadge: true }),
+    )
+    const pills = collectElements(tree, (el) => String(el.props.className || '').includes('sc-ev-pill'))
+    expect(pills).toHaveLength(0)
+    expect(elementText(tree)).not.toContain('轮')
+    expect(elementText(tree)).not.toContain('1条')
+  })
+
+  it('shows only the N条 message count pill (never N轮) on multi-message cards when enabled', () => {
+    const tree = ScheduleGridCard(
+      makeCardProps({ turnCount: 5, showMessageBadge: true, isScrollOpen: false }),
+    )
+    const pills = collectElements(tree, (el) => String(el.props.className || '').includes('sc-ev-pill'))
+    expect(pills).toHaveLength(1)
+    expect(String(pills[0].props.className)).toContain('sc-ev-count-pill')
+    expect(elementText(pills[0])).toBe('3条')
+    expect(elementText(tree)).not.toContain('5轮')
+  })
+
+  it('hides the N条 pill when showMessageBadge is off and card scroll is closed', () => {
+    const tree = ScheduleGridCard(makeCardProps({ showMessageBadge: false, isScrollOpen: false }))
+    const countPills = collectElements(tree, (el) =>
+      String(el.props.className || '').includes('sc-ev-count-pill'),
+    )
+    expect(countPills).toHaveLength(0)
+    expect(elementText(tree)).not.toContain('3条')
+    expect(elementText(tree)).not.toContain('5轮')
+  })
+
+  it('temporarily shows N条 ↕ while card scroll is unlocked even when showMessageBadge is off', () => {
+    const tree = ScheduleGridCard(makeCardProps({ showMessageBadge: false, isScrollOpen: true }))
+    const countPills = collectElements(tree, (el) =>
+      String(el.props.className || '').includes('sc-ev-count-pill'),
+    )
+    expect(countPills).toHaveLength(1)
+    expect(String(countPills[0].props.className)).toContain('is-scroll-on')
+    expect(elementText(countPills[0])).toBe('3条 ↕')
+  })
+
+  it('keeps compact English count unit formatting on multi-message cards', () => {
+    const closedTree = ScheduleGridCard(
+      makeCardProps({ locale: 'en', showMessageBadge: true, isScrollOpen: false }),
+    )
+    const openTree = ScheduleGridCard(
+      makeCardProps({ locale: 'en', showMessageBadge: false, isScrollOpen: true }),
+    )
+    const closedPill = collectElements(closedTree, (el) =>
+      String(el.props.className || '').includes('sc-ev-count-pill'),
+    )
+    const openPill = collectElements(openTree, (el) =>
+      String(el.props.className || '').includes('sc-ev-count-pill'),
+    )
+    expect(elementText(closedPill[0])).toBe('3')
+    expect(elementText(openPill[0])).toBe('3 ↕')
+  })
+
+  it('preserves overnight part badges when showMessageBadge is off on single and multi-message cards', () => {
+    const singleOvernight = ScheduleGridCard(
+      makeCardProps({ messages: [makeMessage(1)], partIdx: 1, partTotal: 2, showMessageBadge: false }),
+    )
+    const multiOvernight = ScheduleGridCard(
+      makeCardProps({ partIdx: 2, partTotal: 2, showMessageBadge: false, isScrollOpen: false }),
+    )
+    const singlePills = collectElements(singleOvernight, (el) =>
+      String(el.props.className || '').includes('sc-ev-pill'),
+    )
+    const multiPills = collectElements(multiOvernight, (el) =>
+      String(el.props.className || '').includes('sc-ev-pill'),
+    )
+    expect(singlePills.map(elementText)).toEqual(['1/2'])
+    expect(multiPills.map(elementText)).toEqual(['2/2'])
   })
 })

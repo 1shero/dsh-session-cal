@@ -1361,7 +1361,7 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
                           [
                             { key: 'includeArchived', label: t('optIncludeArchived') },
                             { key: 'hideShortBlocks', label: t('optHideShortBlocks') },
-                            { key: 'showTurnBadge', label: t('optShowTurnBadge') },
+                            { key: 'showMessageBadge', label: t('optShowMessageBadge') },
                             { key: 'includeSidechat', label: t('optIncludeSidechat') },
                             { key: 'includeSubagent', label: t('optIncludeSubagent') },
                             { key: 'includeInternal', label: t('optIncludeInternal') },
@@ -1607,7 +1607,7 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
                           isSelected={isSelected}
                           isSibling={isSibling}
                           selectedMsgIndex={selectedMsgIndex}
-                          showTurnBadge={scheduleUi.showTurnBadge}
+                          showMessageBadge={scheduleUi.showMessageBadge}
                           isScrollOpen={Boolean(unlockedScrollIds[b.id])}
                           trimmedQuery={trimmedQuery}
                           onOpenBlockDetail={openBlockDetail}

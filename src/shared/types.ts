@@ -262,7 +262,7 @@ export interface ScheduleUiState {
   showNight: boolean
   includeArchived: boolean
   hideShortBlocks: boolean
-  showTurnBadge: boolean
+  showMessageBadge: boolean
   includeSidechat: boolean
   includeSubagent: boolean
   /** `null` follows Host `settings.hideInternalByDefault`; explicit `true`/`false` overrides it. */

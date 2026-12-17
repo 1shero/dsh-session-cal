@@ -1390,7 +1390,6 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
 .sc-ev-strip { position: absolute; left: 0; top: 0; bottom: 0; width: 2.5px; pointer-events: none; z-index: 2; }
 
 @container evcard (max-width: 156px) { .sc-msg-time { display: none; } }
-@container evcard (max-width: 148px) { .sc-ev-turn-pill { display: none; } }
 @container evcard (max-width: 122px) { .sc-ev-ws, .sc-ev-time-end, .sc-ev-count-pill:not(.is-scroll-on) { display: none; } }
 
 .sc-ev-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 10px; line-height: 1.25; min-width: 0; flex: 0 0 auto; }
@@ -1398,7 +1397,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
 .sc-ev-time { font-family: var(--sc-font-mono); font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .92; flex: 0 0 auto; white-space: nowrap; }
 .sc-ev-ws { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
 .sc-ev-badges { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
-.sc-ev-turn-pill, .sc-ev-count-pill {
+.sc-ev-count-pill {
   display: inline-flex;
   align-items: center;
   height: 15px;
@@ -2117,7 +2116,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       optArchived: '显示已归档会话',
       optHideShort: '隐藏极短对话（1轮≤2分）',
       optNight: '24 小时全天视图',
-      optTurnBadge: '卡片显示轮数徽章',
+      optMessageBadge: '卡片显示消息条数徽章',
       optSidechat: '包含原生 Sidechat',
       optSubagent: '包含子智能体',
       optInternal: '显示内部工作区',
@@ -2235,7 +2234,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       optArchived: 'Show archived sessions',
       optHideShort: 'Hide very short blocks (1 turn ≤ 2m)',
       optNight: '24-hour full day grid',
-      optTurnBadge: 'Show turn count badge on cards',
+      optMessageBadge: 'Show message count badge',
       optSidechat: 'Include native Sidechats',
       optSubagent: 'Include subagents',
       optInternal: 'Show internal workspaces',
@@ -3058,7 +3057,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
         showNight: false,
         includeArchived: true,
         hideShortBlocks: false,
-        showTurnBadge: false,
+        showMessageBadge: true,
         includeSidechat: false,
         includeSubagent: false,
         includeInternal: false,
@@ -4178,7 +4177,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     // Options slot (only rebuilds when options state changes; gap thumb instant on open, glides on switch!)
     const optsSlot = document.getElementById('sc-opts-slot');
     const permTotal = S.hostSettings.hiddenWorkspaceIds.length + S.hostSettings.hiddenPathPrefixes.length + S.hostSettings.hiddenTitleKeywords.length;
-    const optsKey = `${S.optionsOpen}|${S.ui.gapMinutes}|${S.ui.includeArchived}|${S.ui.hideShortBlocks}|${S.ui.showNight}|${S.ui.showTurnBadge}|${S.ui.includeSidechat}|${S.ui.includeSubagent}|${S.ui.includeInternal}|${permTotal}|${S.lang}`;
+    const optsKey = `${S.optionsOpen}|${S.ui.gapMinutes}|${S.ui.includeArchived}|${S.ui.hideShortBlocks}|${S.ui.showNight}|${S.ui.showMessageBadge}|${S.ui.includeSidechat}|${S.ui.includeSubagent}|${S.ui.includeInternal}|${permTotal}|${S.lang}`;
     if (optsSlot && optsKey !== DOM_STATE.optsKey) {
       const justOpened = S.optionsOpen && !DOM_STATE.lastOptionsOpen;
       const gapChanged = S.ui.gapMinutes !== DOM_STATE.lastGap;
@@ -4201,7 +4200,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                 { k: 'includeArchived', l: tr.optArchived },
                 { k: 'hideShortBlocks', l: tr.optHideShort },
                 { k: 'showNight', l: tr.optNight },
-                { k: 'showTurnBadge', l: tr.optTurnBadge },
+                { k: 'showMessageBadge', l: tr.optMessageBadge },
                 { k: 'includeSidechat', l: tr.optSidechat },
                 { k: 'includeSubagent', l: tr.optSubagent },
                 { k: 'includeInternal', l: tr.optInternal },
@@ -4249,7 +4248,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     const headersSlot = document.getElementById('sc-col-headers-slot');
     const gridBody = document.getElementById('sc-grid-body');
     const unlockedSig = Object.keys(S.unlockedScrollIds).sort().join(',');
-    const gridKey = `${visibleDatesKey}|${S.ui.showNight}|${S.ui.showTurnBadge}|${unlockedSig}|${commonDataSig}`;
+    const gridKey = `${visibleDatesKey}|${S.ui.showNight}|${S.ui.showMessageBadge}|${unlockedSig}|${commonDataSig}`;
     const playGridAnim = S.gridAnim.seq !== DOM_STATE.lastGridAnimSeq;
 
     if (headersSlot && gridBody) {
@@ -4340,10 +4339,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                       <span class="sc-ev-time">${formatMinuteHHMM(b.startMin)}<span class="sc-ev-time-end">–${formatMinuteHHMM(b.endMin)}</span></span>
                       <span class="sc-ev-ws" style="color:${barCss}">${esc(b.workspaceName)}</span>
                     </div>
-                    <div class="sc-ev-badges">
-                      ${m0 && m0.isExternalTrigger ? `<span class="sc-msg-trig">${tr.triggerCron}</span>` : ''}
-                      ${S.ui.showTurnBadge ? `<span class="sc-ev-turn-pill">${tr.turnCount(b.turnCount)}</span>` : ''}
-                    </div>
+                    ${m0 && m0.isExternalTrigger ? `<div class="sc-ev-badges"><span class="sc-msg-trig">${tr.triggerCron}</span></div>` : ''}
                   </div>
                   <div class="sc-ev-title">${esc(b.title)}</div>
                   ${heightPx >= 64 && b.snippet ? `<div class="sc-ev-snippet">${esc(b.snippet)}</div>` : ''}
@@ -4398,12 +4394,12 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                     <span class="sc-ev-time">${formatMinuteHHMM(b.startMin)}<span class="sc-ev-time-end">–${formatMinuteHHMM(b.endMin)}</span></span>
                     <span class="sc-ev-ws" style="color:${barCss}">${esc(b.workspaceName)}</span>
                   </div>
+                  ${S.ui.showMessageBadge || isScrollOpen ? `
                   <div class="sc-ev-badges">
-                    ${S.ui.showTurnBadge ? `<span class="sc-ev-turn-pill">${tr.turnCount(b.turnCount)}</span>` : ''}
                     <button type="button" class="sc-ev-count-pill ${isScrollOpen ? 'is-scroll-on' : ''}" data-action="toggle-scroll" data-block-id="${esc(b.id)}" title="${esc(tr.toggleScrollTitle(isScrollOpen))}">
                       ${isScrollOpen ? `${tr.msgCount(b.messages.length)} ↕` : tr.msgCount(b.messages.length)}
                     </button>
-                  </div>
+                  </div>` : ''}
                 </div>
                 <div class="sc-msg-list ${isScrollOpen ? 'is-scroll' : ''}">${bodyRowsHtml}</div>
               </div>

@@ -28,7 +28,7 @@ export interface ScheduleGridCardProps {
   isSelected: boolean
   isSibling: boolean
   selectedMsgIndex: number
-  showTurnBadge: boolean
+  showMessageBadge: boolean
   isScrollOpen: boolean
   trimmedQuery: string
   onOpenBlockDetail: (
@@ -65,12 +65,12 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
     isSelected,
     isSibling,
     selectedMsgIndex,
-    showTurnBadge,
+    showMessageBadge,
     isScrollOpen,
     trimmedQuery,
   } = props
 
-  const t = React.useMemo(() => createTranslator(locale), [locale])
+  const t = createTranslator(locale)
   const msgs = b.messages || []
   const isMulti = msgs.length >= 2
 
@@ -118,16 +118,13 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
               {b.workspaceName}
             </span>
           </div>
-          <div className="sc-ev-badges">
-            {b.partTotal > 1 ? (
+          {b.partTotal > 1 ? (
+            <div className="sc-ev-badges">
               <span className="sc-ev-pill">
                 {b.partIdx}/{b.partTotal}
               </span>
-            ) : null}
-            {showTurnBadge ? (
-              <span className="sc-ev-pill">{t('turnCountUnit', { count: b.turnCount })}</span>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
         <div className="sc-ev-title">{b.title}</div>
         {heightPx >= 64 && b.snippet ? <div className="sc-ev-snippet">{b.snippet}</div> : null}
@@ -251,31 +248,32 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
             {b.workspaceName}
           </span>
         </div>
-        <div className="sc-ev-badges">
-          {b.partTotal > 1 ? (
-            <span className="sc-ev-pill">
-              {b.partIdx}/{b.partTotal}
-            </span>
-          ) : null}
-          {showTurnBadge ? (
-            <span className="sc-ev-pill">{t('turnCountUnit', { count: b.turnCount })}</span>
-          ) : null}
-          <button
-            type="button"
-            className={`sc-ev-pill sc-ev-count-pill${isScrollOpen ? ' is-scroll-on' : ''}`}
-            title={
-              isScrollOpen ? t('lockCardScrollTitle') : t('unlockCardScrollTitle', { count: msgs.length })
-            }
-            onClick={(ev) => {
-              ev.stopPropagation()
-              props.onToggleCardScroll(b.id)
-            }}
-          >
-            {isScrollOpen
-              ? t('msgCountScrollOn', { count: msgs.length })
-              : t('msgCountUnit', { count: msgs.length })}
-          </button>
-        </div>
+        {b.partTotal > 1 || showMessageBadge || isScrollOpen ? (
+          <div className="sc-ev-badges">
+            {b.partTotal > 1 ? (
+              <span className="sc-ev-pill">
+                {b.partIdx}/{b.partTotal}
+              </span>
+            ) : null}
+            {showMessageBadge || isScrollOpen ? (
+              <button
+                type="button"
+                className={`sc-ev-pill sc-ev-count-pill${isScrollOpen ? ' is-scroll-on' : ''}`}
+                title={
+                  isScrollOpen ? t('lockCardScrollTitle') : t('unlockCardScrollTitle', { count: msgs.length })
+                }
+                onClick={(ev) => {
+                  ev.stopPropagation()
+                  props.onToggleCardScroll(b.id)
+                }}
+              >
+                {isScrollOpen
+                  ? t('msgCountScrollOn', { count: msgs.length })
+                  : t('msgCountUnit', { count: msgs.length })}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <div className={`sc-msg-list${isScrollOpen ? ' is-scroll' : ''}`} onScroll={props.onClearMsgTooltip}>
