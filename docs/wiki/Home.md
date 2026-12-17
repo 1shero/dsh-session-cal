@@ -1,6 +1,6 @@
 # `dsh-session-cal` 技术文档首页（Wiki Home）
 
-> **当前版本**：`0.1.2` · **定位**：DeepSeek Harness 独立、纯 Stage 0（零 Token）、TypeScript 构建的工作区会话日程表插件。
+> **当前版本**：`0.1.3` · **定位**：DeepSeek Harness 独立、纯 Stage 0（零 Token）、TypeScript 构建的工作区会话日程表插件。
 >
 > **验证平台**：Windows 10/11 × DeepSeek Harness `0.2.2-rc.5` & `0.3.0-rc.2`（代码已兼容 POSIX 路径与 `$XDG_DATA_HOME`，待社区在 macOS / Linux 实机验证）。
 
@@ -36,6 +36,6 @@
 
 ## 项目工程状态快照
 
-- **测试套件**：9 个 Vitest 测试文件 / 47 项自动化测试（涵盖轮次提取、时间块引擎、日期模型、SQLite 持久化与增量尾扫、设置存储、HTTP 路由鉴权、Host 生命周期与客户端状态/导航）。
+- **测试套件**：9 个 Vitest 测试文件 / 48 项自动化测试（涵盖轮次提取、时间块引擎、日期模型、SQLite 持久化与增量尾扫、设置存储、HTTP 路由鉴权、Host 生命周期与客户端状态/导航）。
 - **构建产物**：`dist/host/index.js`（Host ESM 包，external `sql.js`）与 `dist/client.js`（Client React/TSX 包，external `react` / `cordis`），随仓库提交并通过 CI 校验新鲜度。
 - **相关仓库文档**：[README](../../README.md) · [CHANGELOG](../../CHANGELOG.md) · [CONTRIBUTING](../../CONTRIBUTING.md) · [SECURITY](../../SECURITY.md) · [THIRD_PARTY_NOTICES](../../THIRD_PARTY_NOTICES.md)。

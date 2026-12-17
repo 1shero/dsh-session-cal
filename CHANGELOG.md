@@ -5,6 +5,15 @@ All notable changes to `dsh-session-cal` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-12-17
+
+### Added
+
+- **One-Click Close & Layered `Esc` Return to Original Conversation (`src/client/host-nav.ts`, `src/client/ScheduleView.tsx`, `src/client/styles.ts`)**:
+  - Added a compact `×` close button with subtle vertical divider at the far right of the topbar (and a "Back to Chat" fallback button in the unavailable state) that calls `layout.selectPanel(null)` on DSH `0.3.0+` (with automatic `layout.selectPanel('conversation')` fallback on DSH `0.2.2`), returning directly to the user's untouched original conversation without searching the sidebar.
+  - Extended the `Esc` priority cascade (`file context menu → settings modal → options/sort/swatch popovers → detail popover → close schedule panel`) while safely ignoring editable inputs, IME composition, `defaultPrevented` events, and external host dialogs.
+  - Synced the close button and layered `Esc` behavior into the interactive demo playground (`docs/demo/index.html`) and refreshed the 1080p dark/light README screenshots.
+
 ## [0.1.2] - 2026-12-17
 
 ### Changed
@@ -61,6 +70,7 @@ First public open-source release of **`dsh-session-cal`** — a standalone TypeS
   - Interactive zero-backend playground (`docs/demo/index.html`) synced with all v0.1.0 features.
   - 9 Vitest test suites (43 tests), zero-BOM manifest guard (`scripts/check-manifests.mjs`), offline release packager (`scripts/build-release.mjs`), GitHub Actions CI & Release workflows, and bilingual documentation.
 
+[0.1.3]: https://github.com/1shero/dsh-session-cal/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/1shero/dsh-session-cal/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/1shero/dsh-session-cal/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/1shero/dsh-session-cal/releases/tag/v0.1.0
