@@ -9,7 +9,7 @@
 <br />
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version: 0.1.3](https://img.shields.io/badge/version-0.1.3-10b981.svg)](CHANGELOG.md)
+[![Version: 0.2.0](https://img.shields.io/badge/version-0.2.0-10b981.svg)](CHANGELOG.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6.svg)](tsconfig.json)
 [![DeepSeek Harness 0.2.2 / 0.3.0](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5%20%7C%200.3.0--rc.2-0969da.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![CI](https://github.com/1shero/dsh-session-cal/actions/workflows/ci.yml/badge.svg)](https://github.com/1shero/dsh-session-cal/actions/workflows/ci.yml)
@@ -43,7 +43,7 @@
 - **单插件极简依赖**：唯一运行时依赖只有 `sql.js`（纯 WebAssembly SQLite，无原生 `.node` 编译门槛），可与 `dsh-pinocchio` **完全并行共存、零冲突**（独立 HTTP 路由 `/api/session-cal/rpc`、独立数据目录、独立 `.sc-*` 样式作用域与独立本地存储键）。
 
 > **零后端交互式试玩页（无需安装即可点击体验）**
-> - 在线体验（开启 GitHub Pages 后直接访问）：**[https://1shero.github.io/dsh-session-cal/demo/](https://1shero.github.io/dsh-session-cal/demo/)**（支持 `?theme=light` / `?lang=en` / `?shot=1`）
+> - 在线体验（开启 GitHub Pages 后直接访问）：**[https://1shero.github.io/dsh-session-cal/demo/](https://1shero.github.io/dsh-session-cal/demo/)**（支持 `?theme=light` / `?lang=en` / `?layout=transposed&span=week&hideDays=0,6` / `?shot=1`）
 > - 本地离线体验：克隆仓库后直接用浏览器打开 [`docs/demo/index.html`](docs/demo/index.html)（单文件零外链静态 HTML）。
 
 <div align="center">
@@ -51,10 +51,20 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-schedule-dark.jpg" />
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/demo-schedule-light.jpg" />
-  <img alt="dsh-session-cal 1080p 使用界面（自动适配亮暗主题）：左侧迷你月历与双粒度清单、右侧三天分钟级时间网格、块内用户消息分块与并行重叠卡片" src="docs/assets/demo-schedule-light.jpg" width="100%" />
+  <img alt="dsh-session-cal 1080p 标准纵列视图（自动适配亮暗主题）：左侧迷你月历与双粒度清单、右侧三天分钟级时间网格、块内用户消息分块与并行重叠卡片" src="docs/assets/demo-schedule-light.jpg" width="100%" />
 </picture>
 
-<sub>自动随 GitHub 亮暗主题切换 · 独立查看 1080p 原图：<a href="docs/assets/demo-schedule-dark.jpg">暗色主题</a> · <a href="docs/assets/demo-schedule-light.jpg">亮色主题</a></sub>
+<sub>标准纵列视图（自动随 GitHub 亮暗主题切换）· 1080p 原图：<a href="docs/assets/demo-schedule-dark.jpg">暗色主题</a> · <a href="docs/assets/demo-schedule-light.jpg">亮色主题</a></sub>
+
+<br /><br />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/demo-transposed-dark.jpg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/demo-transposed-light.jpg" />
+  <img alt="dsh-session-cal 1080p 转置横向瀑布流视图（自动适配亮暗主题）：周视图隐藏周六周日 5 天工作日、日期按行时间按列、日期汇总/会话块/子消息三级折叠展开" src="docs/assets/demo-transposed-light.jpg" width="100%" />
+</picture>
+
+<sub>转置横向瀑布流视图 + 5 天工作日筛选 · 1080p 原图：<a href="docs/assets/demo-transposed-dark.jpg">暗色主题</a> · <a href="docs/assets/demo-transposed-light.jpg">亮色主题</a></sub>
 
 </div>
 
@@ -62,18 +72,19 @@
 
 ## 核心能力
 
-### 1. 日 / 三天 / 周分钟级时间网格与块内用户消息分块
+### 1. 日 / 三天 / 周时间网格、转置瀑布流与工作日筛选
 
-- **固定居中三栏顶栏**：顶栏采用 3 列网格固定结构，无论日期范围或净投入时长怎样变化，中央「**日 / 三天 / 周**」胶囊切换器始终锚定在视觉正中不漂移。
-- **静默间隔自动拆段 + 块内用户消息分块**：按可调静默阈值（15 / 30 / 60 分钟）把长会话拆分为连续时间块，并在卡片内部按真实时间顺序直接展示你发出的用户消息；自动将 `subagent-settled` / `tool-jobs` / `goal` / `agent-message` 等系统续跑折叠进前一条人工消息，同时独立标注 `cron` / `schedule` / `webhook` 外部触发与进行中（Live）脉动状态。
-- **块内滚动与零重渲染悬浮提示**：多消息长卡片支持点击解锁块内滚动查看全部用户消息，鼠标悬停单条消息即弹出零重渲染悬浮摘要（含时间段、回复预览与折叠系统续跑计数）。
-- **跨并行去重净投入统计**：顶栏自动展示当前窗口的**并集净投入时长**，悬停可查看含并行重叠的累计总时长与并行重叠时长；默认聚焦 `08:00–20:00`，有清晨/深夜记录时自动提示并一键展开 24 小时全天网格。
+- **固定居中三栏顶栏 + 一键转置视图（`⇄`）**：顶栏采用 3 列网格固定结构，中央「**日 / 三天 / 周**」胶囊切换器始终锚定在视觉正中；右侧一键切换**标准纵列网格**（日期为列、时间为行）与**转置横向瀑布流**（日期为行、时间为列），避免周视图下长标题被窄列过度压缩。
+- **转置视图三级渐进展开与纯 GPU 动效**：左栏表格（可拖拽调宽）与右栏横向时间轴联动，支持「**日期汇总行 → 会话块行 → 逐条子消息行**」三级折叠展开；日期汇总条与会话块条均支持消息级悬浮扫读（点击直达高亮对应消息），展开后自动隐藏重复汇总条并将空白轨道转为折叠热区，配合纯 CSS 网格、WAAPI FLIP 与幕布平滑收起保持零卡顿。
+- **周视图任意隐藏星期（5 天工作日）与临时唤出**：在选项下拉中可按需隐藏任意 1–6 天（内置一键隐藏周六/周日的 5 天工作日预设），顶栏实时显示 `N天` 胶囊、迷你月历同步淡化隐藏列；点击隐藏日或滚动清单至有记录的隐藏日时自动临时展开该天。
+- **静默间隔自动拆段 + 块内用户消息分块**：按可调静默阈值（15 / 30 / 60 分钟）把长会话拆分为连续时间块，并在卡片内部按真实时间顺序直接展示用户消息（支持周视图默认隐藏逐条前缀时间与显示 `N条` 消息计数徽章）；自动将 `subagent-settled` / `tool-jobs` / `goal` / `agent-message` 等系统续跑折叠进前一条人工消息，同时独立标注 `cron` / `schedule` / `webhook` 外部触发与进行中（Live）脉动状态。
+- **块内滚动、零重渲染悬浮提示与净投入统计**：多消息长卡片支持点击解锁块内滚动查看全部用户消息，鼠标悬停即弹出零重渲染悬浮摘要；顶栏实时展示当前窗口扣除并行重叠后的**并集净投入时长**，默认聚焦 `08:00–20:00` 并在有清晨/深夜记录时一键展开 24 小时全天网格。
 
-### 2. 三端双向联动与双粒度清单侧栏
+### 2. 三端双向联动、双粒度清单与 16 色自定义色板
 
-- **迷你月历 ↔ 清单 ↔ 时间网格三端联动**：点击迷你月历任意日期、滚动清单列表或切换时间网格，三端实时保持焦点对齐，并支持自由滚动翻阅历史/未来任意年份。
-- **清单双粒度一键切换**：底部 Dock 旁的粒度切换按钮支持在「**按时间块**」与「**逐条用户消息**」两种清单视图间即时切换，既适合宏观回看每日工作块，也适合按发言流水线逐条检索。
-- **8 色矿物工作区色板 + 临时筛选**：每个工作区自动按路径哈希分配高区分度矿物色调，支持自定义改色、按活跃度/创建时间/名称排序、勾选隐藏与一键「仅看」单工作区。
+- **迷你月历 ↔ 清单 ↔ 时间网格三端联动**：点击迷你月历任意日期、滚动清单列表或切换时间网格，三端实时保持焦点对齐，支持自由滚动翻阅历史/未来任意年份，且迷你月历工作区圆点严格对齐当前筛选状态（隐藏工作区不再残留圆点）。
+- **清单双粒度一键切换**：底部 Dock 旁的粒度切换按钮支持在「**按时间块**」与「**逐条用户消息**」两种清单视图间即时切换，在转置视图下点击清单项会自动展开对应日期与会话块并精准高亮目标消息行。
+- **16 色双主题矿物色板 + 自定义颜色**：内置 16 种亮/暗双主题校色矿物色，按无碰撞顺序自动分配默认颜色（16 个以内工作区零重复，隐藏或新增不跳色）；支持 4×4 预设色块、原生取色器与 `#RRGGBB` 十六进制自定义改色（自动做 WCAG 文本对比度适配），并支持排序、勾选隐藏与一键「仅看」单工作区。
 
 ### 3. 定向详情浮窗与原生 DSH 右侧栏联动
 
@@ -130,7 +141,7 @@ dsh plugin --profile web add github:1shero/dsh-session-cal
 
 ### 方式二：GitHub Releases 离线压缩包安装（无网络 / 兜底方式）
 
-1. 前往 [GitHub Releases](https://github.com/1shero/dsh-session-cal/releases) 下载最新离线包（例如 `dsh-session-cal-v0.1.3.zip`），解压到本地父目录（例如 `D:\Plugins\`）——压缩包内已自带顶层目录 `dsh-session-cal-0.1.3\`（内置 `dist/` 与最小化 `node_modules/sql.js/`，解压即用，请勿先建同名文件夹以免双层嵌套）。
+1. 前往 [GitHub Releases](https://github.com/1shero/dsh-session-cal/releases) 下载最新离线包（例如 `dsh-session-cal-v0.2.0.zip`），解压到本地父目录（例如 `D:\Plugins\`）——压缩包内已自带顶层目录 `dsh-session-cal-0.2.0\`（内置 `dist/` 与最小化 `node_modules/sql.js/`，解压即用，请勿先建同名文件夹以免双层嵌套）。
 2. 将直接包含 `package.json` 的目录路径交给 DSH 中的 AI 助手，请它调用 `plugin_manager` 的 `install_bundle` 安装该目录；或参照解压目录内附带的 `INSTALL.md` 手动安装。
 3. **完整退出并重新启动 DSH**。
 
@@ -162,10 +173,10 @@ dsh-session-cal/
 │   └── client/                # React 客户端（时间网格、双粒度清单侧栏、定向浮窗、设置页与样式）
 ├── locale/                    # 插件元信息中英文词典（zh.json / en.json，严格无 UTF-8 BOM）
 ├── scripts/                   # esbuild 构建、本地安装、Manifest 无 BOM 守卫与 Release 离线打包脚本
-├── test/                      # Vitest 单元测试与契约/生命周期集成测试（9 个套件 / 43 项测试）
+├── test/                      # Vitest 单元测试与契约/生命周期集成测试（9 个套件 / 74 项测试）
 ├── docs/wiki/                 # 正式技术文档（架构、Host 传输与鉴权、用户使用指南）
 ├── docs/demo/                 # 零后端单文件交互式试玩页（支持 GitHub Pages，不打入发行包）
-├── docs/assets/               # README 双主题矢量 Banner（不打入发行包）
+├── docs/assets/               # README 双主题矢量 Banner 与 1080p 界面截图（不打入发行包）
 ├── THIRD_PARTY_NOTICES.md     # 上游代码来源登记与完整开源许可文本
 ├── CONTRIBUTING.md            # 开发者指南、联调步骤与 PR 检查清单
 ├── SECURITY.md                # 安全边界、鉴权模型与负责任漏洞披露说明

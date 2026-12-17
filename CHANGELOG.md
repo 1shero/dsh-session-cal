@@ -5,10 +5,22 @@ All notable changes to `dsh-session-cal` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.2.0] - 2026-12-18
 
 ### Added
 
+- **Transposed Split-Table + Horizontal Waterfall View & Pure-GPU Motion Engine (`src/client/ScheduleTransposedView.tsx`, `src/client/transposed-motion.ts`, `src/client/ScheduleView.tsx`, `src/client/styles.ts`, `docs/demo/index.html`)**:
+  - Added a topbar layout toggle (`⇄`) switching between the standard vertical time grid (dates as columns, hours as rows) and a transposed split-table horizontal waterfall layout (dates as rows, hours as columns) with resizable split divider (`240px–560px`).
+  - Implemented 3-level progressive disclosure (**Day summary → Session block → Individual user message**): collapsed days show multi-workspace 20px summary bars with message-level hover scrub tooltips (click to expand & highlight the exact message); expanded days hide their summary bar and turn the blank timeline track into a collapse hotzone; expanded multi-message blocks hide their duplicate title & bar, display `start–end` + duration in the left header, and unfold `#1/#2/...` child message rows with unified 9px horizontal pill bars.
+  - Built a zero-jank pure-GPU expand/collapse engine modeled on compositor-only primitives: collapsed subtrees are unmounted, per-row background grid divs are replaced by pure CSS `background-image` gradients (`~90%` fewer DOM nodes), strict two-pass Read-Then-Write WAAPI FLIP animates sibling shifts (`<= 48` rows), and a Retracting Content Veil (`overflow: hidden` + inner `translateY`) smoothly glides large collapses without layout thrashing.
+  - Scoped detail popover opening strictly to explicit interactive targets (left session/message hit areas and right timeline pills) so clicking whitespace cleanly dismisses open popovers or collapses rows.
+- **Week-View Arbitrary Weekday Hiding & Temporary Reveal (`src/shared/schedule-model.ts`, `src/client/ScheduleView.tsx`, `src/client/ScheduleSidebar.tsx`, `src/client/state.ts`, `docs/demo/index.html`)**:
+  - Added Week-view weekday visibility toggles in the Options dropdown (hide any 1–6 weekdays, with one-click **5-day workweek** hiding Sat & Sun and one-click restore-all), displaying an active `N天` / `N days` pill in the topbar and dimming hidden weekday columns on the mini-month calendar.
+  - Clicking a hidden weekday on the mini-month calendar or scrolling the Agenda onto a hidden date that has recorded activity temporarily reveals that day in-place with an inline dismiss chip (auto-clearing on range/span switches).
+- **16-Color Dual-Theme Mineral Palette, Collision-Free Defaults & Custom `#RRGGBB` Picker (`src/shared/schedule-engine.ts`, `src/shared/schedule-model.ts`, `src/host/schedule-service.ts`, `src/client/ScheduleSidebar.tsx`, `src/client/styles.ts`, `docs/demo/index.html`)**:
+  - Expanded the built-in palette from 8 to 16 calibrated dual-theme mineral swatches (`teal, ochre, indigo, terracotta, moss, plum, umber, steel, coral, jade, cyan, violet, amber, rose, olive, slate`).
+  - Added deterministic collision-free swatch assignment (`assignCollisionFreeSwatches`, ordered by `createdAt asc, normalizedPath asc, id asc` before permanent-exclusion filtering) so up to 16 workspaces never share duplicate default colors and hiding/adding workspaces never shifts existing assignments.
+  - Upgraded the workspace swatch popover to a 4×4 preset grid plus native color picker, `#RRGGBB` hex input, and Reset button, with automatic WCAG relative-luminance text contrast clamping for both dark and light themes.
 - **Week View Hide Message Times Toggle (`src/client/ScheduleGridCard.tsx`, `src/client/ScheduleView.tsx`, `src/client/state.ts`, `src/shared/i18n.ts`, `src/shared/types.ts`, `docs/demo/index.html`)**:
   - Added a client UI option `hideWeekMsgTime` (`周视图隐藏消息时间` / `Hide message times in Week view`, enabled by default) in the Options dropdown (`显示与过滤`) to hide per-message leading timestamps (`.sc-msg-time`) inside multi-message cards in Week view (including while in-card scroll is open), freeing horizontal space for prompt text while keeping the card header time and hover tooltip intact; Day and 3-Day views are unaffected.
   - Synced the toggle into `docs/demo/index.html` and aligned its narrow-card `.sc-msg-time` fallback container query from `156px` to `96px` so toggling off in Week view reveals timestamps as expected.
@@ -19,6 +31,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Removed the legacy `{turnCount}轮` card pill and renamed `showTurnBadge` / `optShowTurnBadge` to `showMessageBadge` / `optShowMessageBadge` (`卡片显示消息条数徽章` / `Show message count badge`), defaulting to `true` (existing users with legacy `showTurnBadge: false` in `localStorage` upgrade smoothly to enabled).
   - Bound the option directly to the interactive `N条` pill on multi-message cards (`>= 2` messages), omitting `1条` on single-message cards; when toggled off, unlocking in-card scroll via `+N` / `+ 其余 N 条消息` still temporarily displays `N条 ↕` so users can collapse it back.
   - Synced the same behavior and default-enabled state into the interactive demo playground (`docs/demo/index.html`) and updated user documentation (`docs/wiki/user-guide.md`).
+
+### Fixed
+
+- **Mini-Month Calendar Pip Alignment with Active Filters (`src/shared/schedule-model.ts`, `src/client/ScheduleView.tsx`)**:
+  - Filtered mini-month workspace dots (`buildFilteredMonthPips`) against active workspace visibility checkboxes, search query, and archived/short-block filters so sessions hidden in the Filter panel no longer leave orphan dots on the mini-month calendar.
+
+### Docs
+
+- Refreshed 1080p dual-theme (`dark` / `light`) README showcase screenshots for both the standard vertical timeline (`demo-schedule-*.jpg`) and the new transposed horizontal waterfall + 5-day workweek view (`demo-transposed-*.jpg`).
+- Added `?layout=transposed`, `?span=week|3day|day`, `?hideDays=0,6`, and `?tpDemo=1` URL query parameters to the interactive playground (`docs/demo/index.html`), and expanded the Vitest suite to 74 tests across 9 suites.
 
 ## [0.1.3] - 2026-12-17
 
@@ -85,6 +107,7 @@ First public open-source release of **`dsh-session-cal`** — a standalone TypeS
   - Interactive zero-backend playground (`docs/demo/index.html`) synced with all v0.1.0 features.
   - 9 Vitest test suites (43 tests), zero-BOM manifest guard (`scripts/check-manifests.mjs`), offline release packager (`scripts/build-release.mjs`), GitHub Actions CI & Release workflows, and bilingual documentation.
 
+[0.2.0]: https://github.com/1shero/dsh-session-cal/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/1shero/dsh-session-cal/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/1shero/dsh-session-cal/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/1shero/dsh-session-cal/compare/v0.1.0...v0.1.1
