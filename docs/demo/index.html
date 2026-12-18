@@ -56,6 +56,7 @@ html[data-dsh-theme="dark"] {
   --dsw-alias-brand: #0a84ff;
 
   --sc-font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "HarmonyOS Sans SC", "Noto Sans SC", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --sc-font: var(--sc-font-display);
   --sc-font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --sc-accent: #0a84ff;
@@ -611,10 +612,10 @@ html[data-dsh-theme="light"] .sc-seg-thumb {
   color: var(--sc-ink-3);
 }
 .sc-agenda-item-left {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-width: 0;
 }
 .sc-agenda-item-time {
   font-family: var(--sc-font-mono);
@@ -648,12 +649,22 @@ html[data-dsh-theme="light"] .sc-seg-thumb {
   flex: 0 0 auto;
 }
 .sc-agenda-item-ws {
+  flex: 1 1 0%;
+  min-width: 0;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 100px;
+  text-align: right;
 }
+.sc-agenda-item-ws.sc-swap-lbl {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+}
+.sc-agenda-item-ws.sc-swap-lbl > span { max-width: 100%; }
+.sc-agenda-item:hover .sc-agenda-item-ws.sc-swap-lbl .sc-swap-primary { opacity: 0; transform: translateY(-4px); }
+.sc-agenda-item:hover .sc-agenda-item-ws.sc-swap-lbl .sc-swap-alt { opacity: 1; transform: translateY(0); }
 .sc-agenda-item-title {
   font-size: 11.5px;
   font-weight: 500;
@@ -1400,7 +1411,7 @@ html[data-dsh-theme="light"] .sc-btn.sc-btn-primary.on { background: var(--sc-ac
 .sc-tp-ws-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--sc-ev-bar); flex: 0 0 7px; }
 .sc-tp-msg-idx { font-family: var(--sc-font-mono); font-size: 10px; font-weight: 600; flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 .sc-tp-row-time { font-family: var(--sc-font-mono); font-size: 10.5px; color: var(--sc-ink-3); flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-.sc-tp-row-mid { flex: 1 1 auto; min-width: 0; position: relative; display: flex; align-items: center; height: 100%; }
+.sc-tp-row-mid { flex: 1 1 0%; min-width: 0; position: relative; display: flex; align-items: center; height: 100%; }
 .sc-tp-row-title { flex: 1 1 auto; min-width: 0; font-size: 12px; font-weight: 500; color: var(--sc-ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 150ms ease; }
 .sc-tp-row-exp-meta {
   position: absolute; top: 0; bottom: 0; left: -5px; right: 0; display: flex; align-items: center; gap: 6px;
@@ -1408,13 +1419,19 @@ html[data-dsh-theme="light"] .sc-btn.sc-btn-primary.on { background: var(--sc-ac
   white-space: nowrap; overflow: hidden; opacity: 0; pointer-events: none; transition: opacity 150ms ease;
 }
 .sc-tp-row-exp-dur { font-weight: 600; color: var(--sc-ink-2); padding: 0 5px; height: 16px; line-height: 16px; border-radius: 4px; background: var(--sc-pill-bg); border: 1px solid var(--sc-rule-soft); }
-.sc-tp-row.is-blk-expanded .sc-tp-row-title { opacity: 0; pointer-events: none; }
-.sc-tp-row.is-blk-expanded .sc-tp-row-exp-meta { opacity: 1; }
+.sc-tp-row.is-blk-expanded .sc-tp-row-mid { flex: 0 0 auto; }
+.sc-tp-row.is-blk-expanded .sc-tp-row-title { position: absolute; top: 50%; left: 0; right: 0; transform: translateY(-50%); opacity: 0; pointer-events: none; transition: none; }
+.sc-tp-row.is-blk-expanded .sc-tp-row-exp-meta { position: relative; top: auto; bottom: auto; left: 0; right: auto; margin-left: -5px; opacity: 1; }
+.sc-tp-row.is-blk-expanded .sc-tp-row-ws { flex: 1 1 0%; max-width: none; }
 .sc-tp-row.is-blk-expanded .sc-tp-bar,
 .sc-tp-row.is-blk-expanded .sc-tp-scrub-line { opacity: 0; pointer-events: none; }
 .sc-tp-row.is-blk-expanded .sc-tp-cell-right { cursor: pointer; }
 .sc-tp-row.is-msg .sc-tp-row-title { font-size: 11.5px; font-weight: 400; color: var(--sc-ink-2); }
-.sc-tp-row-ws { font-size: 10.5px; font-weight: 600; color: var(--sc-ev-text, var(--sc-ev-bar)); flex: 0 0 auto; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-tp-row-ws { font-size: 10.5px; font-weight: 600; color: var(--sc-ev-text, var(--sc-ev-bar)); flex: 0 1 auto; min-width: 0; max-width: clamp(72px, 26%, 156px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+.sc-tp-row-ws.sc-swap-lbl { display: inline-grid; grid-template-columns: minmax(0, 1fr); justify-items: end; }
+.sc-tp-row-ws.sc-swap-lbl > span { max-width: 100%; }
+.sc-tp-cell-left:hover .sc-tp-row-ws.sc-swap-lbl .sc-swap-primary { opacity: 0; transform: translateY(-4px); }
+.sc-tp-cell-left:hover .sc-tp-row-ws.sc-swap-lbl .sc-swap-alt { opacity: 1; transform: translateY(0); }
 .sc-tp-count-pill {
   border: 1px solid var(--sc-rule-soft); background: var(--sc-pill-bg); color: var(--sc-ink-2);
   font-family: var(--sc-font-mono); font-size: 9.5px; font-weight: 600; padding: 0 6px; height: 17px; line-height: 15px;
@@ -1438,9 +1455,10 @@ html[data-dsh-theme="light"] .sc-btn.sc-btn-primary.on { background: var(--sc-ac
 .sc-tp-cell-right.has-hit { cursor: pointer; }
 .sc-tp-now-v { position: absolute; top: 0; bottom: 0; width: 1.5px; background: var(--sc-red); z-index: 6; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
-  .sc-tp-day-summary-seg, .sc-tp-day-dur-lbl, .sc-tp-row-title, .sc-tp-row-exp-meta, .sc-tp-count-chev, .sc-tp-bar, .sc-tp-msg-span {
+  .sc-tp-day-summary-seg, .sc-tp-day-dur-lbl, .sc-tp-row-title, .sc-tp-row-exp-meta, .sc-tp-count-chev, .sc-tp-bar, .sc-tp-msg-span, .sc-swap-primary, .sc-swap-alt {
     transition: none !important;
   }
+  .sc-swap-primary, .sc-swap-alt { transform: none !important; }
 }
 
 .sc-tp-bar, .sc-tp-msg-span {
@@ -1461,14 +1479,17 @@ html[data-dsh-theme="light"] .sc-btn.sc-btn-primary.on { background: var(--sc-ac
   box-shadow: var(--sc-shadow-pop); pointer-events: none; display: none;
 }
 .sc-scrub-tip.is-show { display: block; }
-.sc-scrub-tip-head { font-family: var(--sc-font-mono); font-size: 10.5px; font-weight: 700; color: var(--sc-ink-2); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 10px; }
-.sc-scrub-tip-cnt { color: var(--sc-accent); white-space: nowrap; }
+.sc-scrub-tip-head { font-family: var(--sc-font-mono); font-size: 10.5px; font-weight: 700; color: var(--sc-ink-2); margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sc-scrub-tip-head-left { display: inline-flex; align-items: center; gap: 4px; min-width: 0; flex: 1 1 auto; }
+.sc-scrub-tip-scope-title { font-family: var(--sc-font); font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sc-scrub-tip-scope-time { flex: 0 0 auto; white-space: nowrap; }
+.sc-scrub-tip-cnt { color: var(--sc-accent); white-space: nowrap; flex: 0 0 auto; }
 .sc-scrub-tip-list { display: flex; flex-direction: column; gap: 7px; }
 .sc-scrub-tip-item { display: flex; align-items: flex-start; gap: 7px; }
 .sc-scrub-tip-dot { width: 7px; height: 7px; border-radius: 99px; margin-top: 5px; flex: 0 0 7px; }
 .sc-scrub-tip-body { min-width: 0; flex: 1 1 auto; }
 .sc-scrub-tip-meta { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--sc-ink-3); font-family: var(--sc-font-mono); margin-bottom: 1px; flex-wrap: wrap; }
-.sc-scrub-tip-ws { font-family: inherit; font-weight: 700; }
+.sc-scrub-tip-ws { font-family: var(--sc-font); font-weight: 700; max-width: 185px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-scrub-tip-gap { font-size: 9px; padding: 0 4px; border-radius: 3px; background: var(--sc-pill-bg); color: var(--sc-ink-3); }
 .sc-scrub-tip-title { font-size: 12px; font-weight: 500; color: var(--sc-ink-1); line-height: 1.38; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .sc-scrub-tip-hint { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--sc-rule-soft); font-size: 10px; color: var(--sc-ink-3); }
@@ -1689,13 +1710,24 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
 .sc-ev.is-live { border-top: 1px dashed var(--sc-ev-bar); border-right: 1px dashed var(--sc-ev-bar); border-bottom: 1px dashed var(--sc-ev-bar); }
 .sc-ev-strip { position: absolute; left: 0; top: 0; bottom: 0; width: 2.5px; pointer-events: none; z-index: 2; }
 
-@container evcard (max-width: 96px) { .sc-msg-time { display: none; } }
-@container evcard (max-width: 122px) { .sc-ev-ws, .sc-ev-time-end, .sc-ev-count-pill:not(.is-scroll-on) { display: none; } }
-
 .sc-ev-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 10px; line-height: 1.25; min-width: 0; flex: 0 0 auto; }
-.sc-ev-meta { display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--sc-ink-2); }
+.sc-ev-meta { flex: 1 1 auto; display: inline-flex; align-items: center; gap: 5px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--sc-ink-2); }
 .sc-ev-time { font-family: var(--sc-font-mono); font-size: 9.5px; font-weight: 600; font-variant-numeric: tabular-nums; opacity: .92; flex: 0 0 auto; white-space: nowrap; }
-.sc-ev-ws { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.sc-ev-ws { flex: 1 1 0%; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.sc-ev-ws.sc-swap-lbl { display: inline-grid; grid-template-columns: minmax(0, 1fr); justify-items: start; }
+.sc-ev-ws.sc-swap-lbl > span { max-width: 100%; }
+.sc-ev:hover .sc-ev-ws.sc-swap-lbl .sc-swap-primary { opacity: 0; transform: translateY(-4px); }
+.sc-ev:hover .sc-ev-ws.sc-swap-lbl .sc-swap-alt { opacity: 1; transform: translateY(0); }
+.sc-swap-lbl { position: relative; display: inline-grid; align-items: center; overflow: hidden; vertical-align: middle; }
+.sc-swap-primary, .sc-swap-alt {
+  grid-area: 1 / 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: opacity 160ms cubic-bezier(0.22, 1, 0.36, 1), transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sc-swap-primary { opacity: 1; transform: translateY(0); }
+.sc-swap-alt { opacity: 0; transform: translateY(4px); pointer-events: none; }
+
+@container evcard (max-width: 96px) { .sc-msg-time { display: none; } }
+@container evcard (max-width: 122px) { .sc-ev-ws, .sc-ev-ws.sc-swap-lbl, .sc-ev-time-end, .sc-ev-count-pill:not(.is-scroll-on) { display: none; } }
 .sc-ev-badges { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
 .sc-ev-count-pill {
   display: inline-flex;
@@ -1833,7 +1865,9 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
   gap: 3px;
 }
 .sc-msg-tip.is-hidden { display: none; }
-.sc-msg-tip-meta { font-family: var(--sc-font-mono); font-size: 10px; color: rgba(245, 246, 250, .74); font-variant-numeric: tabular-nums; }
+.sc-msg-tip-meta { display: flex; align-items: center; gap: 4px; min-width: 0; font-family: var(--sc-font-mono); font-size: 10px; color: rgba(245, 246, 250, .74); font-variant-numeric: tabular-nums; }
+.sc-msg-tip-time, .sc-msg-tip-trig { flex: 0 0 auto; white-space: nowrap; }
+.sc-msg-tip-sess { font-family: var(--sc-font); font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sc-msg-tip-title { font-size: 11.5px; font-weight: 600; line-height: 1.35; color: #ffffff; }
 .sc-msg-tip-snip { font-size: 10.5px; line-height: 1.38; color: rgba(245, 246, 250, .82); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .sc-msg-tip-fold { font-size: 10px; color: #7fd6cc; margin-top: 1px; }
@@ -2443,13 +2477,15 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       tpScrubGapTag: '间隙归属',
       tpScrubHintSingle: '点击展开并高亮此消息行',
       tpScrubHintMulti: (n) => `点击展开并高亮全部 ${n} 条并行消息`,
-      tpScrubBlockScope: (ws) => `${ws}（块内）`,
       netLabel: '净投入',
       netTooltip: (raw, ov) => `含并行累计 ${raw}${ov ? `（并行重叠 ${ov}）` : ''}`,
       searchPlaceholder: '搜索消息 / 会话 / 工作区…',
       optionsTitle: '日程选项',
       closePanelTitle: '关闭并返回对话 (Esc)',
       gapTitle: '静默拆段间隔',
+      blockLabelTitle: '时间块默认标签',
+      blockLabelSession: '会话标题',
+      blockLabelWorkspace: '工作区名',
       optArchived: '显示已归档会话',
       optHideShort: '隐藏极短对话（1轮≤2分）',
       optNight: '24 小时全天视图',
@@ -2593,13 +2629,15 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       tpScrubGapTag: 'Gap',
       tpScrubHintSingle: 'Click to expand & highlight this message',
       tpScrubHintMulti: (n) => `Click to expand & highlight all ${n} parallel messages`,
-      tpScrubBlockScope: (ws) => `${ws} (block)`,
       netLabel: 'Net',
       netTooltip: (raw, ov) => `Cumulative ${raw}${ov ? ` (parallel overlap ${ov})` : ''}`,
       searchPlaceholder: 'Search messages / sessions / workspaces…',
       optionsTitle: 'Schedule Options',
       closePanelTitle: 'Close & return to conversation (Esc)',
       gapTitle: 'Silent Gap Split',
+      blockLabelTitle: 'Default Block Label',
+      blockLabelSession: 'Session Title',
+      blockLabelWorkspace: 'Workspace',
       optArchived: 'Show archived sessions',
       optHideShort: 'Hide very short blocks (1 turn ≤ 2m)',
       optNight: '24-hour full day grid',
@@ -3645,9 +3683,10 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       ui: {
         span: initSpan, // 'day' | '3day' | 'week'
         layoutMode: initLayout, // 'vertical' | 'transposed'
-        transposedTableWidth: 360,
+        transposedTableWidth: 400,
         hiddenWeekdays: initHiddenWeekdays, // JS getDay() 0..6, applies only in Week view
         gapMinutes: 30, // 15 | 30 | 60
+        blockLabelMode: 'session', // 'session' | 'workspace'
         showNight: false,
         includeArchived: true,
         hideShortBlocks: false,
@@ -3719,6 +3758,30 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  function resolveBlockSessionLabel(block) {
+    const ws = String(block.workspaceName || '').trim();
+    const title = String(block.title || '').trim();
+    const sess = String(block.sessionTitle || '').trim();
+    if (!sess || sess === title) return ws || sess || title;
+    return sess;
+  }
+
+  function resolveBlockLabelPair(block, mode = S.ui.blockLabelMode) {
+    const ws = String(block.workspaceName || '').trim();
+    const title = String(block.title || '').trim();
+    const sess = String(block.sessionTitle || '').trim();
+    if (!sess || sess === title) return { primary: ws || sess || title, alternate: '', canSwap: false };
+    if (!ws || sess === ws) return { primary: sess, alternate: '', canSwap: false };
+    if (mode === 'workspace') return { primary: ws, alternate: sess, canSwap: true };
+    return { primary: sess, alternate: ws, canSwap: true };
+  }
+
+  function renderSwapLabelHtml(pair, extraCls, styleAttr = '') {
+    const st = styleAttr ? ` style="${styleAttr}"` : '';
+    if (!pair.canSwap) return `<span class="${extraCls}"${st}>${esc(pair.primary)}</span>`;
+    return `<span class="${extraCls} sc-swap-lbl"${st}><span class="sc-swap-primary">${esc(pair.primary)}</span><span class="sc-swap-alt" aria-hidden="true">${esc(pair.alternate)}</span></span>`;
   }
 
   function formatRangeTitle(dates) {
@@ -4439,6 +4502,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     lastMiniAnimSeq: 0,
     lastSpan: '',
     lastGap: 0,
+    lastBlockLabelMode: '',
     lastOptionsOpen: false,
   };
 
@@ -4454,6 +4518,9 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     DOM_STATE.swatchKey = '';
     DOM_STATE.modalKey = '';
     DOM_STATE.lastSideTab = '';
+    DOM_STATE.lastGap = 0;
+    DOM_STATE.lastBlockLabelMode = '';
+    DOM_STATE.lastOptionsOpen = false;
     demoPendingTpMotion = null;
     cancelDemoTpAnims();
     clearDemoTpVeil();
@@ -4686,11 +4753,11 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       });
     }
 
-    // 5. Delegated A2 zero-rerender hover tooltip on vertical multi-message rows AND transposed message/single pills
+    // 5. Delegated A2 zero-rerender hover tooltip on vertical single/multi cards AND transposed message/single rows & pills
     let hoveredRow = null;
     stage.addEventListener('mouseover', (ev) => {
       const tEl = ev.target instanceof Element ? ev.target : null;
-      const row = tEl ? tEl.closest('.sc-msg-row, [data-tp-msg-tip]') : null;
+      const row = tEl ? tEl.closest('.sc-msg-row, .sc-ev:not(.is-multi), [data-tp-msg-tip]') : null;
       if (tEl && tEl.closest('.sc-msg-inline-more')) {
         hoveredRow = null;
         hideHoverTip();
@@ -4790,6 +4857,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       S.lang,
       S.theme,
       S.ui.gapMinutes,
+      S.ui.blockLabelMode,
       S.ui.includeArchived ? 1 : 0,
       S.ui.hideShortBlocks ? 1 : 0,
       S.ui.includeSidechat ? 1 : 0,
@@ -4903,7 +4971,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                         <span class="sc-agenda-item-time">${b.isLive ? '<span class="sc-live-dot"></span>' : ''}${formatMinuteHHMM(b.startMin)}–${formatMinuteHHMM(b.endMin)}</span>
                         ${b.messageCount > 1 ? `<span class="sc-agenda-count-tag">${tr.msgCount(b.messageCount)}</span>` : ''}
                       </span>
-                      <span class="sc-agenda-item-ws" style="color:${col.textCss}">${esc(b.workspaceName)}</span>
+                      ${renderSwapLabelHtml(resolveBlockLabelPair(b), 'sc-agenda-item-ws', `color:${col.textCss}`)}
                     </div>
                     <div class="sc-agenda-item-title">${esc(b.title)}</div>
                   </div>
@@ -4930,7 +4998,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                           <span class="sc-agenda-item-time">${m.isInFlight ? '<span class="sc-live-dot"></span>' : ''}${formatMinuteHHMM(m.startMin)}</span>
                           ${m.isExternalTrigger ? `<span class="sc-agenda-trigger-tag">${tr.triggerCron}</span>` : ''}
                         </span>
-                        <span class="sc-agenda-item-ws" style="color:${col.textCss}">${esc(b.workspaceName)}</span>
+                        ${renderSwapLabelHtml(resolveBlockLabelPair(b), 'sc-agenda-item-ws', `color:${col.textCss}`)}
                       </div>
                       <div class="sc-agenda-item-title">${esc(m.text)}</div>
                     </div>
@@ -5245,13 +5313,15 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     // Options slot (only rebuilds when options state changes; gap thumb instant on open, glides on switch!)
     const optsSlot = document.getElementById('sc-opts-slot');
     const permTotal = S.hostSettings.hiddenWorkspaceIds.length + S.hostSettings.hiddenPathPrefixes.length + S.hostSettings.hiddenTitleKeywords.length;
-    const optsKey = `${S.optionsOpen}|${S.ui.span}|${S.ui.hiddenWeekdays.join(',')}|${S.ui.gapMinutes}|${S.ui.includeArchived}|${S.ui.hideShortBlocks}|${S.ui.showNight}|${S.ui.showMessageBadge}|${S.ui.hideWeekMsgTime}|${S.ui.includeSidechat}|${S.ui.includeSubagent}|${S.ui.includeInternal}|${permTotal}|${S.lang}`;
+    const optsKey = `${S.optionsOpen}|${S.ui.span}|${S.ui.hiddenWeekdays.join(',')}|${S.ui.gapMinutes}|${S.ui.blockLabelMode}|${S.ui.includeArchived}|${S.ui.hideShortBlocks}|${S.ui.showNight}|${S.ui.showMessageBadge}|${S.ui.hideWeekMsgTime}|${S.ui.includeSidechat}|${S.ui.includeSubagent}|${S.ui.includeInternal}|${permTotal}|${S.lang}`;
     if (optsSlot && optsKey !== DOM_STATE.optsKey) {
       const justOpened = S.optionsOpen && !DOM_STATE.lastOptionsOpen;
       const gapChanged = S.ui.gapMinutes !== DOM_STATE.lastGap;
+      const labelModeChanged = S.ui.blockLabelMode !== DOM_STATE.lastBlockLabelMode;
       DOM_STATE.optsKey = optsKey;
       DOM_STATE.lastOptionsOpen = S.optionsOpen;
       DOM_STATE.lastGap = S.ui.gapMinutes;
+      DOM_STATE.lastBlockLabelMode = S.ui.blockLabelMode;
       const monFirstDows = [1, 2, 3, 4, 5, 6, 0];
       const visDowCnt = 7 - S.ui.hiddenWeekdays.length;
       const isWorkPreset = S.ui.hiddenWeekdays.length === 2 && hiddenDowSet.has(6) && hiddenDowSet.has(0);
@@ -5289,6 +5359,13 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
               </div>
             </div>
             <div>
+              <div class="sc-opts-title">${tr.blockLabelTitle}</div>
+              <div class="sc-glass-seg compact" id="sc-label-seg" style="width:100%;justify-content:space-between">
+                <div class="sc-seg-thumb" id="sc-label-thumb"></div>
+                ${['session', 'workspace'].map((mode) => `<button type="button" style="flex:1" class="${S.ui.blockLabelMode === mode ? 'on' : ''}" data-action="set-block-label" data-mode="${mode}">${mode === 'session' ? tr.blockLabelSession : tr.blockLabelWorkspace}</button>`).join('')}
+              </div>
+            </div>
+            <div>
               ${[
                 { k: 'includeArchived', l: tr.optArchived },
                 { k: 'hideShortBlocks', l: tr.optHideShort },
@@ -5318,7 +5395,10 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
           </div>
         ` : ''}
       `;
-      if (S.optionsOpen) updateThumb('sc-gap-seg', 'sc-gap-thumb', justOpened || !gapChanged);
+      if (S.optionsOpen) {
+        updateThumb('sc-gap-seg', 'sc-gap-thumb', justOpened || !gapChanged);
+        updateThumb('sc-label-seg', 'sc-label-thumb', justOpened || !labelModeChanged);
+      }
     }
 
     // 6. Night Banner
@@ -5443,7 +5523,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                     <div class="sc-ev-meta">
                       ${b.isLive ? '<span class="sc-live-dot"></span>' : ''}
                       <span class="sc-ev-time">${formatMinuteHHMM(b.startMin)}<span class="sc-ev-time-end">–${formatMinuteHHMM(b.endMin)}</span></span>
-                      <span class="sc-ev-ws" style="color:${textCss}">${esc(b.workspaceName)}</span>
+                      ${renderSwapLabelHtml(resolveBlockLabelPair(b), 'sc-ev-ws', `color:${textCss}`)}
                     </div>
                     ${m0 && m0.isExternalTrigger ? `<div class="sc-ev-badges"><span class="sc-msg-trig">${tr.triggerCron}</span></div>` : ''}
                   </div>
@@ -5499,7 +5579,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
                   <div class="sc-ev-meta">
                     ${b.isLive ? '<span class="sc-live-dot"></span>' : ''}
                     <span class="sc-ev-time">${formatMinuteHHMM(b.startMin)}<span class="sc-ev-time-end">–${formatMinuteHHMM(b.endMin)}</span></span>
-                    <span class="sc-ev-ws" style="color:${textCss}">${esc(b.workspaceName)}</span>
+                    ${renderSwapLabelHtml(resolveBlockLabelPair(b), 'sc-ev-ws', `color:${textCss}`)}
                   </div>
                   ${S.ui.showMessageBadge || isScrollOpen ? `
                   <div class="sc-ev-badges">
@@ -5833,6 +5913,9 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
         DOM_STATE.popoverKey = '';
         DOM_STATE.swatchKey = '';
         DOM_STATE.lastSideTab = '';
+    DOM_STATE.lastGap = 0;
+    DOM_STATE.lastBlockLabelMode = '';
+    DOM_STATE.lastOptionsOpen = false;
         demoPendingTpMotion = null;
         cancelDemoTpAnims();
         clearDemoTpVeil();
@@ -5865,12 +5948,26 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     const stage = document.getElementById('sc-stage');
     if (!tip || !stage) return;
     const tr = t();
-    const dur = Math.max(1, msg.endMin - msg.startMin);
+    const isMulti = (block.messages || []).length >= 2;
+    const msgIdx = Math.max(1, (block.messages || []).indexOf(msg) + 1);
+    const singleDur = Math.max(1, block.endMin - block.startMin);
+    const timePrefix = isMulti
+      ? `#${msgIdx} · ${formatMinuteHHMM(msg.startMin)}–${formatMinuteHHMM(msg.endMin)} ·`
+      : `${formatMinuteHHMM(block.startMin)}–${formatMinuteHHMM(block.endMin)} (${formatDurationLabel(singleDur)}) ·`;
+    const ws = (lastModel && lastModel.wsById.get(block.workspaceId)) || { id: block.workspaceId, path: block.workspacePath };
+    const tipCol = resolveWsColorCss(ws, S.ui.wsColorMap, 'dark');
+    // `.sc-msg-tip` is always dark (`#171a23`), so resolve preset swatches to their dark hex (not page-themed CSS vars)
+    const tipTextColor = tipCol.isCustom ? tipCol.textCss : tipCol.hexPreview;
+    const sessLabel = resolveBlockSessionLabel(block);
     const foldHtml = msg.foldedCount > 0
       ? `<div class="sc-msg-tip-fold">${esc(tr.foldedHint(msg.foldedCount, msg.foldedKinds.join(', ')))}</div>`
       : '';
     tip.innerHTML = `
-      <div class="sc-msg-tip-meta">${formatMinuteHHMM(msg.startMin)}–${formatMinuteHHMM(msg.endMin)} (${formatDurationLabel(dur)}) · ${esc(block.workspaceName)}${msg.isExternalTrigger ? ` · [${tr.triggerCron}]` : ''}</div>
+      <div class="sc-msg-tip-meta">
+        <span class="sc-msg-tip-time">${timePrefix}</span>
+        <span class="sc-msg-tip-sess" style="color:${tipTextColor}">${esc(sessLabel)}</span>
+        ${msg.isExternalTrigger ? `<span class="sc-msg-tip-trig">· [${tr.triggerCron}]</span>` : ''}
+      </div>
       <div class="sc-msg-tip-title">${esc(msg.text)}</div>
       ${msg.replyPreview ? `<div class="sc-msg-tip-snip">${esc(msg.replyPreview)}</div>` : ''}
       ${foldHtml}
@@ -5920,16 +6017,23 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     tip.style.left = `${Math.round(left)}px`;
     tip.style.top = `${Math.round(top)}px`;
   }
-  function showScrubTip(iso, hoverMin, hits, ev, model, scopeLabel) {
+  function showScrubTip(iso, hoverMin, hits, ev, model, scopeBlock) {
     const tip = document.getElementById('sc-scrub-tip');
     if (!tip || !hits.length) { hideScrubTip(); return; }
     const tr = t();
     const dow = new Date(parseIsoUtc(iso)).getUTCDay();
     const timeStr = formatMinuteHHMM(hoverMin);
-    const headLeft = scopeLabel ? `${scopeLabel} · ${timeStr}` : `${iso} ${tr.weekdaysFull[dow]} · ${timeStr}`;
+    let headLeftHtml = '';
+    if (scopeBlock) {
+      const sWs = model.wsById.get(scopeBlock.workspaceId) || { id: scopeBlock.workspaceId, path: scopeBlock.workspacePath };
+      const sCol = resolveWsColorCss(sWs, S.ui.wsColorMap, S.theme);
+      headLeftHtml = `<span class="sc-scrub-tip-head-left"><span class="sc-scrub-tip-scope-title" style="color:${sCol.textCss}">${esc(resolveBlockSessionLabel(scopeBlock))}</span><span class="sc-scrub-tip-scope-time">· ${timeStr}</span></span>`;
+    } else {
+      headLeftHtml = `<span class="sc-scrub-tip-head-left">${esc(`${iso} ${tr.weekdaysFull[dow]} · ${timeStr}`)}</span>`;
+    }
     tip.innerHTML = `
       <div class="sc-scrub-tip-head">
-        <span>${esc(headLeft)}</span>
+        ${headLeftHtml}
         <span class="sc-scrub-tip-cnt">${esc(tr.tpScrubActiveMsgs(hits.length))}</span>
       </div>
       <div class="sc-scrub-tip-list">
@@ -5941,7 +6045,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
               <span class="sc-scrub-tip-dot" style="background:${col.barCss}"></span>
               <div class="sc-scrub-tip-body">
                 <div class="sc-scrub-tip-meta">
-                  <span class="sc-scrub-tip-ws" style="color:${col.textCss}">${esc(b.workspaceName)}</span>
+                  ${scopeBlock ? '' : `<span class="sc-scrub-tip-ws" style="color:${col.textCss}">${esc(resolveBlockSessionLabel(b))}</span>`}
                   <span>#${msgIdx} · ${formatMinuteHHMM(m.startMin)}–${formatMinuteHHMM(Math.max(m.endMin || m.startMin + 5, m.startMin + 1))}</span>
                   ${viaGap ? `<span class="sc-scrub-tip-gap">${esc(tr.tpScrubGapTag)}</span>` : ''}
                 </div>
@@ -6048,14 +6152,14 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
 
             return `<div class="sc-tp-blk-group" data-tp-blk="${esc(b.id)}" data-tp-multi="${isMulti ? '1' : '0'}">
               <div class="sc-tp-row" style="--sc-ev-bar:${barCss};--sc-ev-bg:${bgCss};--sc-ev-text:${textCss}" data-tp-blk-row="${esc(b.id)}" data-tp-flip="blk:${esc(b.id)}">
-                <div class="sc-tp-cell-left" data-tp-blk-left="${esc(b.id)}" title="${esc(isMulti ? tr.tpToggleBlockTitle : tr.tpOpenSingleBlockTitle)}">
+                <div class="sc-tp-cell-left" data-tp-blk-left="${esc(b.id)}" ${isMulti ? `title="${esc(tr.tpToggleBlockTitle)}"` : `data-tp-msg-tip="1" data-block-id="${esc(b.id)}" data-seq="${firstSeq}"`}>
                   ${b.isLive ? '<span class="sc-live-dot"></span>' : '<span class="sc-tp-ws-dot"></span>'}
                   <span class="sc-tp-row-time">${formatMinuteHHMM(b.startMin)}</span>
                   <span class="sc-tp-row-mid">
                     <span class="sc-tp-row-title">${esc(b.title)}</span>
                     ${isMulti ? `<span class="sc-tp-row-exp-meta"><span>–${formatMinuteHHMM(b.endMin)}</span><span class="sc-tp-row-exp-dur">${formatDurationLabel(b.durationMin)}</span></span>` : ''}
                   </span>
-                  <span class="sc-tp-row-ws">${esc(b.workspaceName)}</span>
+                  ${renderSwapLabelHtml(resolveBlockLabelPair(b), 'sc-tp-row-ws')}
                   ${isMulti ? `<span class="sc-tp-count-pill"><span>${esc(tr.msgCount(b.messages.length))}</span><span class="sc-tp-count-chev">▾</span></span>` : ''}
                 </div>
                 <div class="sc-tp-cell-right" ${isMulti ? `data-tp-blk-scrub="${esc(b.id)}"` : ''}>
@@ -6216,7 +6320,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
         if (hits.length) {
           track.classList.add('has-hit');
           if (line) { line.style.display = 'block'; line.style.left = `${relX}px`; }
-          showScrubTip(iso, hoverMin, hits, ev, model, '');
+          showScrubTip(iso, hoverMin, hits, ev, model, null);
         } else clearTrack();
       });
       track.addEventListener('mouseleave', clearTrack);
@@ -6287,6 +6391,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
           }
           render();
         } else {
+          hideHoverTip();
           openBlockDetail(b, cell.getBoundingClientRect(), b.messages[0] ? b.messages[0].seq : 0);
         }
       };
@@ -6315,7 +6420,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
         if (hits.length) {
           track.classList.add('has-hit');
           if (line) { line.style.display = 'block'; line.style.left = `${relX}px`; }
-          showScrubTip(b.date, hoverMin, hits, ev, model, tr.tpScrubBlockScope(b.workspaceName));
+          showScrubTip(b.date, hoverMin, hits, ev, model, b);
         } else clearTrack();
       });
       track.addEventListener('mouseleave', clearTrack);
@@ -6537,6 +6642,11 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
       if (act === 'set-gap') {
         S.ui.gapMinutes = Number(actEl.getAttribute('data-gap')) || 30;
         closePopovers();
+        render();
+        return;
+      }
+      if (act === 'set-block-label') {
+        S.ui.blockLabelMode = actEl.getAttribute('data-mode') === 'workspace' ? 'workspace' : 'session';
         render();
         return;
       }
@@ -6810,6 +6920,7 @@ html[data-dsh-theme="light"] .sc-ev:hover { filter: brightness(.96); }
     updateThumb('sc-span-seg', 'sc-span-thumb', true);
     updateThumb('sc-dock-seg', 'sc-dock-thumb', true);
     updateThumb('sc-gap-seg', 'sc-gap-thumb', true);
+    updateThumb('sc-label-seg', 'sc-label-thumb', true);
     syncDemoTpColsWidth();
   });
 

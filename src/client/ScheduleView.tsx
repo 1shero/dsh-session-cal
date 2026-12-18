@@ -39,6 +39,7 @@ import {
   getVisibleDates,
   packDayBlocks,
   parseIsoDate,
+  resolveBlockSessionLabel,
   resolveNextTempRevealedDates,
   resolveWsColorCss,
   scrubHighlightKey,
@@ -49,6 +50,7 @@ import {
   type ScrubMessageHit,
 } from '../shared/schedule-model'
 import type {
+  BlockLabelMode,
   FoldedMessageSegment,
   GapMinutes,
   LocaleId,
@@ -217,6 +219,8 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
   const dockThumbRef = React.useRef<HTMLSpanElement | null>(null)
   const gapSegRef = React.useRef<HTMLDivElement | null>(null)
   const gapThumbRef = React.useRef<HTMLSpanElement | null>(null)
+  const labelSegRef = React.useRef<HTMLDivElement | null>(null)
+  const labelThumbRef = React.useRef<HTMLSpanElement | null>(null)
   const hoverTipRef = React.useRef<HTMLDivElement | null>(null)
   const hoverTipPosRef = React.useRef({ left: 0, top: 0 })
   const scrubTipRef = React.useRef<HTMLDivElement | null>(null)
@@ -331,6 +335,12 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
     gapSegRef,
     gapThumbRef,
     String(scheduleUi.gapMinutes),
+    `${optionsOpen ? 'open' : 'closed'}:${locale}`,
+  )
+  useSlidingThumb(
+    labelSegRef,
+    labelThumbRef,
+    scheduleUi.blockLabelMode,
     `${optionsOpen ? 'open' : 'closed'}:${locale}`,
   )
 
@@ -1847,6 +1857,23 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
                       </div>
 
                       <div>
+                        <div className="sc-opts-title">{t('optionsBlockLabelTitle')}</div>
+                        <div ref={labelSegRef} className="sc-seg compact">
+                          <span ref={labelThumbRef} className="sc-seg-thumb" aria-hidden="true" />
+                          {(['session', 'workspace'] as BlockLabelMode[]).map((mode) => (
+                            <button
+                              key={mode}
+                              type="button"
+                              className={scheduleUi.blockLabelMode === mode ? 'on' : ''}
+                              onClick={() => patchUi({ blockLabelMode: mode })}
+                            >
+                              {mode === 'session' ? t('blockLabelSession') : t('blockLabelWorkspace')}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div>
                         <div className="sc-opts-title">{t('optionsDisplayTitle')}</div>
                         {(
                           [
@@ -1989,6 +2016,7 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
               hiddenWeekdaySet={hiddenWeekdaySet}
               tempRevealedSet={tempRevealedSet}
               showMessageBadge={scheduleUi.showMessageBadge}
+              blockLabelMode={scheduleUi.blockLabelMode}
               trimmedQuery={trimmedQuery}
               selectedBlockId={effectiveSelectedId}
               selectedMsgIndex={selectedMsgIndex}
@@ -2179,6 +2207,7 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
                             selectedMsgIndex={selectedMsgIndex}
                             showMessageBadge={scheduleUi.showMessageBadge}
                             hideMsgTime={scheduleUi.span === 'week' && scheduleUi.hideWeekMsgTime}
+                            blockLabelMode={scheduleUi.blockLabelMode}
                             isScrollOpen={Boolean(unlockedScrollIds[b.id])}
                             trimmedQuery={trimmedQuery}
                             onOpenBlockDetail={openBlockDetail}
@@ -2228,31 +2257,50 @@ export function ScheduleView(props: ScheduleViewProps): React.ReactElement {
         <div ref={scrubTipRef} className="sc-scrub-tip" role="tooltip" />
 
         {/* A2 Direct-DOM Hover Tooltip */}
-        {hoveredMsgTip ? (
-          <div
-            ref={hoverTipRef}
-            className="sc-hover-tip"
-            role="tooltip"
-            style={{
-              left: `${hoverTipPosRef.current.left}px`,
-              top: `${hoverTipPosRef.current.top}px`,
-            }}
-          >
-            <div className="sc-hover-tip-meta">
-              #{hoveredMsgTip.msg.index} · {formatMinuteHHMM(hoveredMsgTip.msg.startMin)}–
-              {formatMinuteHHMM(hoveredMsgTip.msg.endMin)} · {hoveredMsgTip.block.workspaceName}
-              {hoveredMsgTip.msg.foldedCount > 0
-                ? ` · ${t('foldedWakeupBadge', { count: hoveredMsgTip.msg.foldedCount })}`
-                : ''}
-            </div>
-            <div className="sc-hover-tip-title">
-              {hoveredMsgTip.msg.userPreview || hoveredMsgTip.block.title}
-            </div>
-            {hoveredMsgTip.msg.replyPreview ? (
-              <div className="sc-hover-tip-snip">{hoveredMsgTip.msg.replyPreview}</div>
-            ) : null}
-          </div>
-        ) : null}
+        {hoveredMsgTip
+          ? (() => {
+              const tipWs = wsById.get(hoveredMsgTip.block.workspaceId) || {
+                id: hoveredMsgTip.block.workspaceId,
+                path: hoveredMsgTip.block.workspacePath,
+              }
+              const tipCol = resolveWsColorCss(tipWs, scheduleUi.wsColorMap, theme)
+              const isMultiTip = (hoveredMsgTip.block.messages || []).length >= 2
+              const singleDurMin = Math.max(1, hoveredMsgTip.block.endMin - hoveredMsgTip.block.startMin)
+              return (
+                <div
+                  ref={hoverTipRef}
+                  className="sc-hover-tip"
+                  role="tooltip"
+                  style={{
+                    left: `${hoverTipPosRef.current.left}px`,
+                    top: `${hoverTipPosRef.current.top}px`,
+                  }}
+                >
+                  <div className="sc-hover-tip-meta">
+                    <span className="sc-hover-tip-time">
+                      {isMultiTip
+                        ? `#${hoveredMsgTip.msg.index} · ${formatMinuteHHMM(hoveredMsgTip.msg.startMin)}–${formatMinuteHHMM(hoveredMsgTip.msg.endMin)} ·`
+                        : `${formatMinuteHHMM(hoveredMsgTip.block.startMin)}–${formatMinuteHHMM(hoveredMsgTip.block.endMin)} (${formatDurationLabel(singleDurMin, locale)}) ·`}
+                    </span>
+                    <span className="sc-hover-tip-sess" style={{ color: tipCol.textCss }}>
+                      {resolveBlockSessionLabel(hoveredMsgTip.block)}
+                    </span>
+                    {hoveredMsgTip.msg.foldedCount > 0 ? (
+                      <span className="sc-hover-tip-fold">
+                        · {t('foldedWakeupBadge', { count: hoveredMsgTip.msg.foldedCount })}
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="sc-hover-tip-title">
+                    {hoveredMsgTip.msg.userPreview || hoveredMsgTip.block.title}
+                  </div>
+                  {hoveredMsgTip.msg.replyPreview ? (
+                    <div className="sc-hover-tip-snip">{hoveredMsgTip.msg.replyPreview}</div>
+                  ) : null}
+                </div>
+              )
+            })()
+          : null}
 
         {/* Shortcut Settings Modal opened from toolbar Options */}
         {settingsModalOpen ? (

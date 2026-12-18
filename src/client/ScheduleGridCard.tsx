@@ -11,8 +11,21 @@
 
 import React from 'react'
 import { createTranslator } from '../shared/i18n'
-import { formatMinuteHHMM, matchMessageSegment, type RectLike } from '../shared/schedule-model'
-import type { FoldedMessageSegment, LocaleId, PackedScheduleBlock, ScheduleBlock } from '../shared/types'
+import {
+  formatMinuteHHMM,
+  makeFallbackMessage,
+  matchMessageSegment,
+  resolveBlockLabelPair,
+  type RectLike,
+} from '../shared/schedule-model'
+import type {
+  BlockLabelMode,
+  FoldedMessageSegment,
+  LocaleId,
+  PackedScheduleBlock,
+  ScheduleBlock,
+} from '../shared/types'
+import { renderSwapLabel } from './kit'
 
 export interface ScheduleGridCardProps {
   block: PackedScheduleBlock
@@ -31,6 +44,7 @@ export interface ScheduleGridCardProps {
   selectedMsgIndex: number
   showMessageBadge: boolean
   hideMsgTime?: boolean
+  blockLabelMode?: BlockLabelMode
   isScrollOpen: boolean
   trimmedQuery: string
   onOpenBlockDetail: (
@@ -70,6 +84,7 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
     selectedMsgIndex,
     showMessageBadge,
     hideMsgTime = false,
+    blockLabelMode = 'session',
     isScrollOpen,
     trimmedQuery,
   } = props
@@ -95,21 +110,27 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
   const fullBlock: ScheduleBlock = { ...b, startMin: displayStart, endMin: displayEnd }
 
   const wsTextCss = textCss || barCss
+  const labelPair = resolveBlockLabelPair(b, blockLabelMode)
 
   // 1 user message -> classic crisp 42px flat editorial card
   if (!isMulti) {
+    const singleMsg = msgs[0] || makeFallbackMessage(fullBlock)
     return (
       <div
         className={cardCls.join(' ')}
         style={cardStyle}
         onClick={(ev) => {
           ev.stopPropagation()
+          props.onClearMsgTooltip()
           props.onOpenBlockDetail(fullBlock, ev, null, 1)
         }}
-        onMouseEnter={() => {
+        onMouseEnter={(ev) => {
+          props.onEnterMsgTooltip(fullBlock, singleMsg, ev)
           if (b.partTotal > 1) props.onHoverGroup(b.groupKey)
         }}
+        onMouseMove={props.onMoveMsgTooltip}
         onMouseLeave={() => {
+          props.onClearMsgTooltip()
           if (b.partTotal > 1) props.onLeaveGroup(b.groupKey)
         }}
       >
@@ -120,9 +141,7 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
               {formatMinuteHHMM(displayStart)}
               <span className="sc-ev-time-end">–{formatMinuteHHMM(displayEnd)}</span>
             </span>
-            <span className="sc-ev-ws" style={{ color: wsTextCss }}>
-              {b.workspaceName}
-            </span>
+            {renderSwapLabel(labelPair, 'sc-ev-ws', { color: wsTextCss })}
           </div>
           {b.partTotal > 1 ? (
             <div className="sc-ev-badges">
@@ -250,9 +269,7 @@ export function ScheduleGridCard(props: ScheduleGridCardProps): React.ReactEleme
             {formatMinuteHHMM(displayStart)}
             <span className="sc-ev-time-end">–{formatMinuteHHMM(displayEnd)}</span>
           </span>
-          <span className="sc-ev-ws" style={{ color: wsTextCss }}>
-            {b.workspaceName}
-          </span>
+          {renderSwapLabel(labelPair, 'sc-ev-ws', { color: wsTextCss })}
         </div>
         {b.partTotal > 1 || showMessageBadge || isScrollOpen ? (
           <div className="sc-ev-badges">

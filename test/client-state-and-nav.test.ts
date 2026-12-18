@@ -856,3 +856,154 @@ describe('transposed-motion pure-GPU FLIP & retracting veil engine (Pitfalls #57
     expect(SESSION_CAL_CSS).toContain('.sc-swatch-reset')
   })
 })
+
+describe('block session-title default label & hover-swap', () => {
+  it('defaults blockLabelMode to session and DEFAULT_TRANSPOSED_TABLE_WIDTH to 400, persisting workspace override', () => {
+    const bag = new Map<string, string>()
+    const storage = {
+      getItem: (k: string) => bag.get(k) ?? null,
+      setItem: (k: string, v: string) => {
+        bag.set(k, v)
+      },
+    }
+
+    expect(DEFAULT_TRANSPOSED_TABLE_WIDTH).toBe(400)
+    expect(DEFAULT_SCHEDULE_UI.blockLabelMode).toBe('session')
+    expect(sanitizeScheduleUi({ blockLabelMode: 'invalid' }).blockLabelMode).toBe('session')
+    expect(sanitizeScheduleUi({ blockLabelMode: 'workspace' }).blockLabelMode).toBe('workspace')
+
+    // Existing storage without blockLabelMode smoothly defaults to session
+    bag.set(SESSION_CAL_UI_KEY, JSON.stringify({ span: 'week' }))
+    expect(loadScheduleUi(storage).blockLabelMode).toBe('session')
+
+    const saved = saveScheduleUi(storage, { ...DEFAULT_SCHEDULE_UI, blockLabelMode: 'workspace' })
+    expect(saved.blockLabelMode).toBe('workspace')
+    expect(loadScheduleUi(storage).blockLabelMode).toBe('workspace')
+
+    expect(MESSAGES.zh.optionsBlockLabelTitle).toBeTruthy()
+    expect(MESSAGES.zh.blockLabelSession).toBeTruthy()
+    expect(MESSAGES.zh.blockLabelWorkspace).toBeTruthy()
+    expect(MESSAGES.en.optionsBlockLabelTitle).toBeTruthy()
+    expect(MESSAGES.en.blockLabelSession).toBeTruthy()
+    expect(MESSAGES.en.blockLabelWorkspace).toBeTruthy()
+  })
+
+  it('renders dual-layer hover-swap labels on single & multi-message grid cards and deduplicates untitled sessions', () => {
+    // Named session in default 'session' mode -> primary=sessionTitle, alt=workspaceName
+    const multiSess = ScheduleGridCard(makeCardProps({ blockLabelMode: 'session' }))
+    const multiPrimary = collectElements(multiSess, (el) =>
+      String(el.props.className || '').includes('sc-swap-primary'),
+    )
+    const multiAlt = collectElements(multiSess, (el) =>
+      String(el.props.className || '').includes('sc-swap-alt'),
+    )
+    expect(multiPrimary.map(elementText)).toEqual(['Badge alignment test'])
+    expect(multiAlt.map(elementText)).toEqual(['dsh-session-cal'])
+
+    // Named single-message card in 'workspace' mode -> primary=workspaceName, alt=sessionTitle
+    const singleWs = ScheduleGridCard(
+      makeCardProps({ messages: [makeMessage(1)], blockLabelMode: 'workspace' }),
+    )
+    const singlePrimary = collectElements(singleWs, (el) =>
+      String(el.props.className || '').includes('sc-swap-primary'),
+    )
+    const singleAlt = collectElements(singleWs, (el) =>
+      String(el.props.className || '').includes('sc-swap-alt'),
+    )
+    expect(singlePrimary.map(elementText)).toEqual(['dsh-session-cal'])
+    expect(singleAlt.map(elementText)).toEqual(['Badge alignment test'])
+
+    // Untitled session (sessionTitle === title) -> deduplicates to workspaceName with no swap spans
+    const untitledProps = makeCardProps({ messages: [makeMessage(1)], blockLabelMode: 'session' })
+    untitledProps.block = { ...untitledProps.block, sessionTitle: untitledProps.block.title }
+    const untitledTree = ScheduleGridCard(untitledProps)
+    expect(
+      collectElements(untitledTree, (el) => String(el.props.className || '').includes('sc-swap-lbl')),
+    ).toHaveLength(0)
+    const wsSpans = collectElements(untitledTree, (el) =>
+      String(el.props.className || '').includes('sc-ev-ws'),
+    )
+    expect(wsSpans.map(elementText)).toEqual(['dsh-session-cal'])
+  })
+
+  it('triggers hover tooltip enter/move/leave and clears on click for single-message grid cards (including empty-messages fallback)', () => {
+    const onEnterMsgTooltip = vi.fn()
+    const onMoveMsgTooltip = vi.fn()
+    const onClearMsgTooltip = vi.fn()
+    const onOpenBlockDetail = vi.fn()
+    const onHoverGroup = vi.fn()
+    const onLeaveGroup = vi.fn()
+
+    const singleMsg = makeMessage(1)
+    const props = makeCardProps({
+      messages: [singleMsg],
+      partIdx: 1,
+      partTotal: 2,
+      displayStart: 600,
+      displayEnd: 645,
+      onEnterMsgTooltip,
+      onMoveMsgTooltip,
+      onClearMsgTooltip,
+      onOpenBlockDetail,
+      onHoverGroup,
+      onLeaveGroup,
+    })
+    const tree = ScheduleGridCard(props)
+    const rootProps = tree.props as Record<string, (...args: unknown[]) => void>
+    const fakeEv = { stopPropagation: vi.fn(), clientX: 120, clientY: 80 }
+
+    rootProps.onMouseEnter(fakeEv)
+    expect(onHoverGroup).toHaveBeenCalledWith(props.block.groupKey)
+    expect(onEnterMsgTooltip).toHaveBeenCalledTimes(1)
+    expect(onEnterMsgTooltip.mock.calls[0][0]).toMatchObject({ startMin: 600, endMin: 645 })
+    expect(onEnterMsgTooltip.mock.calls[0][1]).toBe(singleMsg)
+    expect(onEnterMsgTooltip.mock.calls[0][2]).toBe(fakeEv)
+
+    rootProps.onMouseMove(fakeEv)
+    expect(onMoveMsgTooltip).toHaveBeenCalledWith(fakeEv)
+
+    rootProps.onMouseLeave(fakeEv)
+    expect(onLeaveGroup).toHaveBeenCalledWith(props.block.groupKey)
+    expect(onClearMsgTooltip).toHaveBeenCalledTimes(1)
+
+    rootProps.onClick(fakeEv)
+    expect(onClearMsgTooltip).toHaveBeenCalledTimes(2)
+    expect(onOpenBlockDetail).toHaveBeenCalledTimes(1)
+
+    // Fallback when a legacy/synthetic single-message block has empty `messages: []`
+    const emptyEnter = vi.fn()
+    const emptyTree = ScheduleGridCard(
+      makeCardProps({ messages: [], displayStart: 610, displayEnd: 630, onEnterMsgTooltip: emptyEnter }),
+    )
+    const emptyRootProps = emptyTree.props as Record<string, (...args: unknown[]) => void>
+    emptyRootProps.onMouseEnter(fakeEv)
+    expect(emptyEnter).toHaveBeenCalledTimes(1)
+    expect(emptyEnter.mock.calls[0][1]).toMatchObject({ index: 1, startMin: 610, endMin: 630 })
+  })
+
+  it('defines GPU hover-swap label transitions, container-query specificity, flex guards, and reduced-motion rules', () => {
+    expect(SESSION_CAL_CSS).toContain('.sc-swap-lbl')
+    expect(SESSION_CAL_CSS).toContain('.sc-swap-primary')
+    expect(SESSION_CAL_CSS).toContain('.sc-swap-alt')
+    expect(SESSION_CAL_CSS).toContain('.sc-ev:hover .sc-ev-ws.sc-swap-lbl')
+    expect(SESSION_CAL_CSS).toContain('.sc-agenda-item:hover .sc-agenda-item-ws.sc-swap-lbl')
+    expect(SESSION_CAL_CSS).toContain('.sc-tp-cell-left:hover .sc-tp-row-ws.sc-swap-lbl')
+    expect(SESSION_CAL_CSS).toContain('.sc-tp-row.is-blk-expanded .sc-tp-row-ws')
+    expect(SESSION_CAL_CSS).toContain('.sc-hover-tip-sess')
+    // Narrow-card @container query must match `.sc-ev-ws.sc-swap-lbl` specificity
+    const narrowContainer = /@container\s+sc-evcard\s*\(max-width:\s*96px\)\s*\{[\s\S]*?\}\s*\}/.exec(
+      SESSION_CAL_CSS,
+    )
+    expect(narrowContainer?.[0] || '').toContain('.sc-ev-ws.sc-swap-lbl')
+    // Transposed `.sc-tp-row-mid` uses `flex: 1 1 0%` so long prompts never crush `.sc-tp-row-ws`
+    const tpMidRule = /\.sc-tp-row-mid\s*\{[^}]*\}/.exec(SESSION_CAL_CSS)
+    expect(tpMidRule?.[0] || '').toContain('flex: 1 1 0%')
+    // Agenda `.sc-agenda-item-left` uses `flex: 0 0 auto` so long session titles never overlap timestamps
+    const agLeftRule = /\.sc-agenda-item-left\s*\{[^}]*\}/.exec(SESSION_CAL_CSS)
+    expect(agLeftRule?.[0] || '').toContain('flex: 0 0 auto')
+    // Reduced motion disables transform & transition on swap spans
+    const reducedBlock = /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*$/.exec(SESSION_CAL_CSS)
+    expect(reducedBlock?.[0] || '').toContain('.sc-swap-primary')
+    expect(reducedBlock?.[0] || '').toContain('transform: none !important')
+  })
+})
