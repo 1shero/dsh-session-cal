@@ -27,6 +27,7 @@ export type ThemeMode = 'dark' | 'light'
 
 export type ScheduleSpan = 'day' | '3day' | 'week'
 export type ScheduleLayoutMode = 'vertical' | 'transposed'
+export type BlockLabelMode = 'session' | 'workspace'
 export type SideTab = 'agenda' | 'filter'
 export type AgendaGranularity = 'block' | 'message'
 export type WsSortKey = 'updatedAt' | 'createdAt' | 'name'
@@ -289,6 +290,8 @@ export interface ScheduleUiState {
   hideShortBlocks: boolean
   showMessageBadge: boolean
   hideWeekMsgTime: boolean
+  /** Preferred default text in block/agenda colored header slots (`'session'` swaps to workspace on hover). */
+  blockLabelMode: BlockLabelMode
   includeSidechat: boolean
   includeSubagent: boolean
   /** `null` follows Host `settings.hideInternalByDefault`; explicit `true`/`false` overrides it. */

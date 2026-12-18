@@ -18,6 +18,7 @@ import {
   toLocalIsoDate,
 } from './schedule-engine'
 import type {
+  BlockLabelMode,
   FoldedMessageSegment,
   LocaleId,
   ScheduleBlock,
@@ -1026,4 +1027,56 @@ export function formatAgendaDayLabel(iso: string, todayIso: string, locale: Loca
   if (diff === -1) return '昨天'
   if (diff === 1) return '明天'
   return formatWeekday(iso, 'zh')
+}
+
+export interface BlockLabelPair {
+  /** Default visible text in the colored block/agenda label slot. */
+  primary: string
+  /** Hover-reveal alternate text; empty string when no swap should occur. */
+  alternate: string
+  /** Whether hovering should smoothly swap `primary` <-> `alternate`. */
+  canSwap: boolean
+}
+
+/**
+ * Resolve the colored session title for tooltips & scrub popups.
+ * When a session has no independent title (`sessionTitle` is empty or identical to
+ * the block's opening message `title`), falls back to `workspaceName` so tooltips
+ * never duplicate the prompt body right underneath.
+ */
+export function resolveBlockSessionLabel(
+  block: Pick<ScheduleBlock, 'sessionTitle' | 'title' | 'workspaceName'>,
+): string {
+  const ws = String(block.workspaceName || '').trim()
+  const title = String(block.title || '').trim()
+  const sess = String(block.sessionTitle || '').trim()
+  if (!sess || sess === title) return ws || sess || title
+  return sess
+}
+
+/**
+ * Resolve the `(primary, alternate)` pair for a block's colored header/tag slot:
+ * - Untitled / duplicate sessions (`sessionTitle` empty or identical to `block.title`)
+ *   always fall back to `workspaceName` with `canSwap: false` (no duplicate prompt text).
+ * - Identical `sessionTitle` and `workspaceName` render as a single non-swapping label.
+ * - Otherwise swaps `sessionTitle <-> workspaceName` according to `mode`.
+ */
+export function resolveBlockLabelPair(
+  block: Pick<ScheduleBlock, 'sessionTitle' | 'title' | 'workspaceName'>,
+  mode: BlockLabelMode = 'session',
+): BlockLabelPair {
+  const ws = String(block.workspaceName || '').trim()
+  const title = String(block.title || '').trim()
+  const sess = String(block.sessionTitle || '').trim()
+  if (!sess || sess === title) {
+    const fallback = ws || sess || title
+    return { primary: fallback, alternate: '', canSwap: false }
+  }
+  if (!ws || sess === ws) {
+    return { primary: sess, alternate: '', canSwap: false }
+  }
+  if (mode === 'workspace') {
+    return { primary: ws, alternate: sess, canSwap: true }
+  }
+  return { primary: sess, alternate: ws, canSwap: true }
 }

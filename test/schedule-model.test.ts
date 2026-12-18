@@ -18,6 +18,8 @@ import {
   normalizeCustomHexColor,
   normalizeWsColorValue,
   resolveActiveMessagesAt,
+  resolveBlockLabelPair,
+  resolveBlockSessionLabel,
   resolveNextTempRevealedDates,
   resolveWsColorCss,
   scrubHighlightKey,
@@ -517,5 +519,94 @@ describe('schedule-model', () => {
     const customLight = resolveWsColorCss(ws, { 'ws-1': '#080814' }, 'light')
     expect(customLight.bgCss).toBe('rgba(8, 8, 20, 0.12)')
     expect(customLight.textCss).toBe('#080814')
+  })
+
+  it('resolves block label pairs and tooltip session labels with untitled deduplication', () => {
+    const named = sampleBlock({
+      sessionTitle: '抽离会话日程插件',
+      title: '把日程模块从旧仓库拆出来',
+      workspaceName: 'dsh-session-cal',
+    })
+    expect(resolveBlockLabelPair(named, 'session')).toEqual({
+      primary: '抽离会话日程插件',
+      alternate: 'dsh-session-cal',
+      canSwap: true,
+    })
+    expect(resolveBlockLabelPair(named, 'workspace')).toEqual({
+      primary: 'dsh-session-cal',
+      alternate: '抽离会话日程插件',
+      canSwap: true,
+    })
+    expect(resolveBlockSessionLabel(named)).toBe('抽离会话日程插件')
+
+    // Untitled session where sessionTitle fell back to block.title -> deduplicates to workspaceName
+    const untitled = sampleBlock({
+      sessionTitle: '确认 Node 26 加载 wasm 是否有警告',
+      title: '确认 Node 26 加载 wasm 是否有警告',
+      workspaceName: 'dsh-pinocchio',
+    })
+    expect(resolveBlockLabelPair(untitled, 'session')).toEqual({
+      primary: 'dsh-pinocchio',
+      alternate: '',
+      canSwap: false,
+    })
+    expect(resolveBlockLabelPair(untitled, 'workspace')).toEqual({
+      primary: 'dsh-pinocchio',
+      alternate: '',
+      canSwap: false,
+    })
+    expect(resolveBlockSessionLabel(untitled)).toBe('dsh-pinocchio')
+
+    // Empty sessionTitle -> falls back to workspaceName
+    const emptySess = sampleBlock({
+      sessionTitle: '   ',
+      title: 'Hello prompt',
+      workspaceName: 'pixel-town',
+    })
+    expect(resolveBlockLabelPair(emptySess, 'session')).toEqual({
+      primary: 'pixel-town',
+      alternate: '',
+      canSwap: false,
+    })
+    expect(resolveBlockSessionLabel(emptySess)).toBe('pixel-town')
+
+    // Identical sessionTitle and workspaceName -> single non-swapping label
+    const sameAsWs = sampleBlock({
+      sessionTitle: 'pixel-town',
+      title: 'Refine winter grain output',
+      workspaceName: 'pixel-town',
+    })
+    expect(resolveBlockLabelPair(sameAsWs, 'session')).toEqual({
+      primary: 'pixel-town',
+      alternate: '',
+      canSwap: false,
+    })
+    expect(resolveBlockSessionLabel(sameAsWs)).toBe('pixel-town')
+
+    // Missing workspaceName -> keeps distinct sessionTitle without swap
+    const noWs = sampleBlock({
+      sessionTitle: 'Standalone session',
+      title: 'First prompt',
+      workspaceName: '   ',
+    })
+    expect(resolveBlockLabelPair(noWs, 'session')).toEqual({
+      primary: 'Standalone session',
+      alternate: '',
+      canSwap: false,
+    })
+    expect(resolveBlockSessionLabel(noWs)).toBe('Standalone session')
+
+    // Both sessionTitle and workspaceName empty -> falls back to title without blank label
+    const allEmpty = sampleBlock({
+      sessionTitle: '',
+      title: 'Fallback prompt',
+      workspaceName: '',
+    })
+    expect(resolveBlockLabelPair(allEmpty, 'session')).toEqual({
+      primary: 'Fallback prompt',
+      alternate: '',
+      canSwap: false,
+    })
+    expect(resolveBlockSessionLabel(allEmpty)).toBe('Fallback prompt')
   })
 })

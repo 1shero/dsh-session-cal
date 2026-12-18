@@ -38,12 +38,15 @@ import {
   matchMessageSegment,
   parseIsoDate,
   resolveActiveMessagesAt,
+  resolveBlockLabelPair,
+  resolveBlockSessionLabel,
   resolveWsColorCss,
   scrubHighlightKey,
   type RectLike,
   type ScrubMessageHit,
 } from '../shared/schedule-model'
 import type {
+  BlockLabelMode,
   FoldedMessageSegment,
   LocaleId,
   ScheduleBlock,
@@ -51,6 +54,7 @@ import type {
   ThemeMode,
   WsColorValue,
 } from '../shared/types'
+import { renderSwapLabel } from './kit'
 import { MAX_TRANSPOSED_TABLE_WIDTH, MIN_TRANSPOSED_TABLE_WIDTH } from './state'
 import {
   cancelTrackedAnimations,
@@ -94,6 +98,7 @@ export interface ScheduleTransposedViewProps {
   hiddenWeekdaySet: ReadonlySet<number>
   tempRevealedSet: ReadonlySet<string>
   showMessageBadge: boolean
+  blockLabelMode: BlockLabelMode
   trimmedQuery: string
   selectedBlockId: string
   selectedMsgIndex: number
@@ -154,7 +159,7 @@ interface TransposedActions {
     hoverMin: number,
     hits: ScrubMessageHit[],
     ev: React.MouseEvent<HTMLElement>,
-    scopeLabel?: string,
+    scopeBlock?: ScheduleBlock | null,
   ) => void
   hideScrubTip: () => void
   onDismissOverlays: () => void
@@ -245,6 +250,7 @@ interface TransposedBlockGroupProps {
   isToday: boolean
   isExpanded: boolean
   showMessageBadge: boolean
+  blockLabelMode: BlockLabelMode
   trimmedQuery: string
   isParentSelected: boolean
   selectedMsgForBlock: number
@@ -264,6 +270,7 @@ function areBlockGroupPropsEqual(prev: TransposedBlockGroupProps, next: Transpos
     prev.isToday === next.isToday &&
     prev.isExpanded === next.isExpanded &&
     prev.showMessageBadge === next.showMessageBadge &&
+    prev.blockLabelMode === next.blockLabelMode &&
     prev.trimmedQuery === next.trimmedQuery &&
     prev.isParentSelected === next.isParentSelected &&
     prev.selectedMsgForBlock === next.selectedMsgForBlock &&
@@ -286,6 +293,7 @@ const TransposedBlockGroup = React.memo(function TransposedBlockGroup(
     isToday,
     isExpanded,
     showMessageBadge,
+    blockLabelMode,
     trimmedQuery,
     isParentSelected,
     selectedMsgForBlock,
@@ -330,13 +338,7 @@ const TransposedBlockGroup = React.memo(function TransposedBlockGroup(
         scrubLineRef.current.style.display = 'block'
         scrubLineRef.current.style.left = `${relX}px`
       }
-      actionsRef.current.showScrubTip(
-        b.date,
-        hoverMin,
-        hits,
-        ev,
-        t('tpScrubBlockScope', { workspace: b.workspaceName }),
-      )
+      actionsRef.current.showScrubTip(b.date, hoverMin, hits, ev, b)
     } else {
       clearTrack()
     }
@@ -380,7 +382,12 @@ const TransposedBlockGroup = React.memo(function TransposedBlockGroup(
       >
         <div
           className="sc-tp-cell-left"
-          title={isMulti ? t('tpToggleBlockTitle') : t('tpOpenSingleBlockTitle')}
+          title={isMulti ? t('tpToggleBlockTitle') : undefined}
+          onMouseEnter={
+            !isMulti && singleMsg ? (ev) => actionsRef.current.onEnterMsgTooltip(b, singleMsg, ev) : undefined
+          }
+          onMouseMove={!isMulti && singleMsg ? (ev) => actionsRef.current.onMoveMsgTooltip(ev) : undefined}
+          onMouseLeave={!isMulti && singleMsg ? () => actionsRef.current.onClearMsgTooltip() : undefined}
           onClick={(ev) => {
             ev.stopPropagation()
             const actions = actionsRef.current
@@ -394,6 +401,7 @@ const TransposedBlockGroup = React.memo(function TransposedBlockGroup(
               lastMultiClickRef.current = nowTs
               actions.onToggleBlockExpand(b, isExpanded)
             } else {
+              actions.onClearMsgTooltip()
               actions.onOpenBlockDetail(b, ev, null, 1)
             }
           }}
@@ -411,7 +419,7 @@ const TransposedBlockGroup = React.memo(function TransposedBlockGroup(
               </span>
             ) : null}
           </span>
-          <span className="sc-tp-row-ws">{b.workspaceName}</span>
+          {renderSwapLabel(resolveBlockLabelPair(b, blockLabelMode), 'sc-tp-row-ws')}
           {b.partTotal > 1 ? (
             <span className="sc-tp-part-pill">
               {b.partIdx}/{b.partTotal}
@@ -560,6 +568,7 @@ interface TransposedDayGroupProps {
   isTempRevealed: boolean
   axis: TransposedAxisConfig
   showMessageBadge: boolean
+  blockLabelMode: BlockLabelMode
   trimmedQuery: string
   selectedBlockId: string
   selectedMsgIndex: number
@@ -584,6 +593,7 @@ function areDayGroupPropsEqual(prev: TransposedDayGroupProps, next: TransposedDa
     prev.isTempRevealed !== next.isTempRevealed ||
     prev.axis !== next.axis ||
     prev.showMessageBadge !== next.showMessageBadge ||
+    prev.blockLabelMode !== next.blockLabelMode ||
     prev.trimmedQuery !== next.trimmedQuery ||
     prev.hasOpenOverlay !== next.hasOpenOverlay ||
     prev.actionsRef !== next.actionsRef
@@ -631,6 +641,7 @@ const TransposedDayGroup = React.memo(function TransposedDayGroup(
     isTempRevealed,
     axis,
     showMessageBadge,
+    blockLabelMode,
     trimmedQuery,
     selectedBlockId,
     selectedMsgIndex,
@@ -825,6 +836,7 @@ const TransposedDayGroup = React.memo(function TransposedDayGroup(
                 isToday={isToday}
                 isExpanded={isBlockExpanded}
                 showMessageBadge={showMessageBadge}
+                blockLabelMode={blockLabelMode}
                 trimmedQuery={trimmedQuery}
                 isParentSelected={isParentSelected}
                 selectedMsgForBlock={selectedMsgForBlock}
@@ -859,6 +871,7 @@ export function ScheduleTransposedView(props: ScheduleTransposedViewProps): Reac
     hiddenWeekdaySet,
     tempRevealedSet,
     showMessageBadge,
+    blockLabelMode,
     trimmedQuery,
     selectedBlockId,
     selectedMsgIndex,
@@ -1052,7 +1065,7 @@ export function ScheduleTransposedView(props: ScheduleTransposedViewProps): Reac
       hoverMin: number,
       hits: ScrubMessageHit[],
       ev: React.MouseEvent<HTMLElement>,
-      scopeLabel = '',
+      scopeBlock: ScheduleBlock | null = null,
     ) => {
       const tip = scrubTipRef.current
       if (!tip || hits.length === 0) {
@@ -1060,7 +1073,24 @@ export function ScheduleTransposedView(props: ScheduleTransposedViewProps): Reac
         return
       }
       const timeStr = formatMinuteHHMM(hoverMin)
-      const sig = `${iso}|${scopeLabel}|${timeStr}|${hits.map((h) => `${h.block.id}#${h.msgIdx}:${h.viaGap ? 1 : 0}`).join(',')}`
+      const scopeWs = scopeBlock
+        ? wsById.get(scopeBlock.workspaceId) || {
+            id: scopeBlock.workspaceId,
+            path: scopeBlock.workspacePath,
+          }
+        : null
+      const scopeCol = scopeWs ? resolveWsColorCss(scopeWs, wsColorMap, theme) : null
+      const scopeLabelText = scopeBlock ? resolveBlockSessionLabel(scopeBlock) : ''
+      const resolvedHits = hits.map((h) => {
+        const ws = wsById.get(h.block.workspaceId) || {
+          id: h.block.workspaceId,
+          path: h.block.workspacePath,
+        }
+        const col = resolveWsColorCss(ws, wsColorMap, theme)
+        const label = scopeBlock ? '' : resolveBlockSessionLabel(h.block)
+        return { h, col, label }
+      })
+      const sig = `${iso}|${locale}|${scopeBlock ? `${scopeBlock.id}:${scopeLabelText}:${scopeCol?.textCss || ''}` : ''}|${theme}|${timeStr}|${resolvedHits.map(({ h, col, label }) => `${h.block.id}#${h.msgIdx}:${h.viaGap ? 1 : 0}:${label}:${col.barCss}:${col.textCss}`).join(',')}`
       if (sig !== lastTipSigRef.current) {
         lastTipSigRef.current = sig
         const frag = document.createDocumentFragment()
@@ -1068,9 +1098,19 @@ export function ScheduleTransposedView(props: ScheduleTransposedViewProps): Reac
         const head = document.createElement('div')
         head.className = 'sc-scrub-tip-head'
         const leftSpan = document.createElement('span')
-        leftSpan.textContent = scopeLabel
-          ? `${scopeLabel} · ${timeStr}`
-          : `${iso} ${formatWeekday(iso, locale)} · ${timeStr}`
+        leftSpan.className = 'sc-scrub-tip-head-left'
+        if (scopeBlock && scopeCol) {
+          const titleSpan = document.createElement('span')
+          titleSpan.className = 'sc-scrub-tip-scope-title'
+          titleSpan.style.color = scopeCol.textCss
+          titleSpan.textContent = scopeLabelText
+          const timePart = document.createElement('span')
+          timePart.className = 'sc-scrub-tip-scope-time'
+          timePart.textContent = `· ${timeStr}`
+          leftSpan.append(titleSpan, timePart)
+        } else {
+          leftSpan.textContent = `${iso} ${formatWeekday(iso, locale)} · ${timeStr}`
+        }
         const rightSpan = document.createElement('span')
         rightSpan.className = 'sc-scrub-tip-cnt'
         rightSpan.textContent = t('tpScrubActiveMsgs', { count: hits.length })
@@ -1079,13 +1119,7 @@ export function ScheduleTransposedView(props: ScheduleTransposedViewProps): Reac
 
         const list = document.createElement('div')
         list.className = 'sc-scrub-tip-list'
-        for (const h of hits) {
-          const ws = wsById.get(h.block.workspaceId) || {
-            id: h.block.workspaceId,
-            path: h.block.workspacePath,
-          }
-          const col = resolveWsColorCss(ws, wsColorMap, theme)
-
+        for (const { h, col, label } of resolvedHits) {
           const item = document.createElement('div')
           item.className = 'sc-scrub-tip-item'
 
@@ -1098,13 +1132,16 @@ export function ScheduleTransposedView(props: ScheduleTransposedViewProps): Reac
 
           const meta = document.createElement('div')
           meta.className = 'sc-scrub-tip-meta'
-          const wsSpan = document.createElement('span')
-          wsSpan.className = 'sc-scrub-tip-ws'
-          wsSpan.style.color = col.textCss
-          wsSpan.textContent = h.block.workspaceName
+          if (!scopeBlock) {
+            const sessSpan = document.createElement('span')
+            sessSpan.className = 'sc-scrub-tip-ws'
+            sessSpan.style.color = col.textCss
+            sessSpan.textContent = label
+            meta.appendChild(sessSpan)
+          }
           const tmSpan = document.createElement('span')
           tmSpan.textContent = `#${h.msgIdx} · ${formatMinuteHHMM(h.msg.startMin)}–${formatMinuteHHMM(Math.max(h.msg.endMin || h.msg.startMin + 5, h.msg.startMin + 1))}`
-          meta.append(wsSpan, tmSpan)
+          meta.appendChild(tmSpan)
           if (h.viaGap) {
             const gapTag = document.createElement('span')
             gapTag.className = 'sc-scrub-tip-gap'
@@ -1397,6 +1434,7 @@ export function ScheduleTransposedView(props: ScheduleTransposedViewProps): Reac
                 isTempRevealed={isTempRevealed}
                 axis={axis}
                 showMessageBadge={showMessageBadge}
+                blockLabelMode={blockLabelMode}
                 trimmedQuery={trimmedQuery}
                 selectedBlockId={selectedBlockId}
                 selectedMsgIndex={selectedMsgIndex}

@@ -24,6 +24,7 @@ import {
   getSwatchLabel,
   matchMessageSegment,
   normalizeCustomHexColor,
+  resolveBlockLabelPair,
   resolveWsColorCss,
   resolveWsDefaultSwatch,
   sortWorkspaces,
@@ -40,7 +41,7 @@ import type {
   WsColorValue,
   WsSortKey,
 } from '../shared/types'
-import { animToggleClass, renderIcon, type AnimState } from './kit'
+import { animToggleClass, renderIcon, renderSwapLabel, type AnimState } from './kit'
 
 export interface ScheduleSidebarProps {
   locale: LocaleId
@@ -130,6 +131,7 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
   const wsColorMap = scheduleUi.wsColorMap || {}
   const sideTab = scheduleUi.sideTab || 'agenda'
   const granularity = scheduleUi.agendaGranularity || 'block'
+  const blockLabelMode = scheduleUi.blockLabelMode || 'session'
 
   const miniCells = React.useMemo(() => getMiniMonthCells(miniYear, miniMonth), [miniYear, miniMonth])
   const miniLabel = formatMiniMonthLabel(miniYear, miniMonth, locale)
@@ -189,9 +191,9 @@ export function ScheduleSidebar(props: ScheduleSidebarProps): React.ReactElement
             ) : null}
             {schedTag ? <span className="sc-agenda-trigger-tag">{schedTag}</span> : null}
           </span>
-          <span className="sc-agenda-item-ws" style={{ color: col.textCss }}>
-            {block.workspaceName}
-          </span>
+          {renderSwapLabel(resolveBlockLabelPair(block, blockLabelMode), 'sc-agenda-item-ws', {
+            color: col.textCss,
+          })}
         </div>
         <div className="sc-agenda-item-title">{title}</div>
       </button>

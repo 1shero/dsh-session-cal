@@ -570,10 +570,10 @@ export const SESSION_CAL_CSS = `
   color: var(--sc-ink-3);
 }
 .sc-agenda-item-left {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  min-width: 0;
 }
 .sc-agenda-item-time {
   font-family: var(--sc-font-mono);
@@ -610,12 +610,29 @@ export const SESSION_CAL_CSS = `
   flex: 0 0 auto;
 }
 .sc-agenda-item-ws {
+  flex: 1 1 0%;
+  min-width: 0;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 110px;
   text-align: right;
+}
+.sc-agenda-item-ws.sc-swap-lbl {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+}
+.sc-agenda-item-ws.sc-swap-lbl > span {
+  max-width: 100%;
+}
+.sc-agenda-item:hover .sc-agenda-item-ws.sc-swap-lbl .sc-swap-primary {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.sc-agenda-item:hover .sc-agenda-item-ws.sc-swap-lbl .sc-swap-alt {
+  opacity: 1;
+  transform: translateY(0);
 }
 .sc-agenda-item-title {
   width: 100%;
@@ -1796,6 +1813,7 @@ export const SESSION_CAL_CSS = `
   line-height: 1.2;
 }
 .sc-ev-meta {
+  flex: 1 1 auto;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -1818,12 +1836,58 @@ export const SESSION_CAL_CSS = `
   color: var(--sc-ink-2);
 }
 .sc-ev-ws {
+  flex: 1 1 0%;
   min-width: 0;
   font-size: 10.5px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.sc-ev-ws.sc-swap-lbl {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+}
+.sc-ev-ws.sc-swap-lbl > span {
+  max-width: 100%;
+}
+.sc-ev:hover .sc-ev-ws.sc-swap-lbl .sc-swap-primary {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.sc-ev:hover .sc-ev-ws.sc-swap-lbl .sc-swap-alt {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Pure CSS GPU Hover-Swap Dual-Layer Label (Session Title <-> Workspace Name) */
+.sc-swap-lbl {
+  position: relative;
+  display: inline-grid;
+  align-items: center;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.sc-swap-primary,
+.sc-swap-alt {
+  grid-area: 1 / 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition:
+    opacity 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sc-swap-primary {
+  opacity: 1;
+  transform: translateY(0);
+}
+.sc-swap-alt {
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
 }
 .sc-ev-badges {
   flex: 0 0 auto;
@@ -1984,6 +2048,7 @@ export const SESSION_CAL_CSS = `
 }
 @container sc-evcard (max-width: 96px) {
   .sc-ev-ws,
+  .sc-ev-ws.sc-swap-lbl,
   .sc-msg-time {
     display: none;
   }
@@ -2004,9 +2069,26 @@ export const SESSION_CAL_CSS = `
   gap: 4px;
 }
 .sc-hover-tip-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
   font-family: var(--sc-font-mono);
   font-size: 10.5px;
   color: var(--sc-ink-3);
+}
+.sc-hover-tip-time,
+.sc-hover-tip-fold {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.sc-hover-tip-sess {
+  font-family: var(--sc-font);
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .sc-hover-tip-title {
   font-size: 12.5px;
@@ -3063,7 +3145,7 @@ export const SESSION_CAL_CSS = `
 
 /* Middle slot cross-fades Title <-> End-time & Total-duration on expand with zero jump */
 .sc-tp-row-mid {
-  flex: 1 1 auto;
+  flex: 1 1 0%;
   min-width: 0;
   position: relative;
   display: flex;
@@ -3110,12 +3192,31 @@ export const SESSION_CAL_CSS = `
   background: var(--sc-bg-subtle);
   border: 1px solid var(--sc-bd-2);
 }
+.sc-tp-row.is-blk-expanded .sc-tp-row-mid {
+  flex: 0 0 auto;
+}
 .sc-tp-row.is-blk-expanded .sc-tp-row-title {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  transform: translateY(-50%);
   opacity: 0;
   pointer-events: none;
+  transition: none;
 }
 .sc-tp-row.is-blk-expanded .sc-tp-row-exp-meta {
+  position: relative;
+  top: auto;
+  bottom: auto;
+  left: 0;
+  right: auto;
+  margin-left: -5px;
   opacity: 1;
+}
+.sc-tp-row.is-blk-expanded .sc-tp-row-ws {
+  flex: 1 1 0%;
+  max-width: none;
 }
 .sc-tp-row.is-blk-expanded .sc-tp-bar,
 .sc-tp-row.is-blk-expanded .sc-tp-scrub-line {
@@ -3134,11 +3235,29 @@ export const SESSION_CAL_CSS = `
   font-size: 10.5px;
   font-weight: 600;
   color: var(--sc-ev-text, var(--sc-ev-bar));
-  flex: 0 0 auto;
-  max-width: 96px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: clamp(72px, 26%, 156px);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  text-align: right;
+}
+.sc-tp-row-ws.sc-swap-lbl {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: end;
+}
+.sc-tp-row-ws.sc-swap-lbl > span {
+  max-width: 100%;
+}
+.sc-tp-cell-left:hover .sc-tp-row-ws.sc-swap-lbl .sc-swap-primary {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+.sc-tp-cell-left:hover .sc-tp-row-ws.sc-swap-lbl .sc-swap-alt {
+  opacity: 1;
+  transform: translateY(0);
 }
 .sc-tp-count-pill {
   border: 1px solid var(--sc-bd-2);
@@ -3262,12 +3381,33 @@ export const SESSION_CAL_CSS = `
   color: var(--sc-ink-2);
   margin-bottom: 6px;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
+}
+.sc-scrub-tip-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.sc-scrub-tip-scope-title {
+  font-family: var(--sc-font);
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sc-scrub-tip-scope-time {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .sc-scrub-tip-cnt {
   color: var(--sc-accent);
   white-space: nowrap;
+  flex: 0 0 auto;
 }
 .sc-scrub-tip-list {
   display: flex;
@@ -3303,6 +3443,10 @@ export const SESSION_CAL_CSS = `
 .sc-scrub-tip-ws {
   font-family: var(--sc-font);
   font-weight: 700;
+  max-width: 185px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .sc-scrub-tip-gap {
   font-size: 9px;
@@ -3335,8 +3479,14 @@ export const SESSION_CAL_CSS = `
   .sc-tp-row-exp-meta,
   .sc-tp-count-chev,
   .sc-tp-bar,
-  .sc-tp-msg-span {
+  .sc-tp-msg-span,
+  .sc-swap-primary,
+  .sc-swap-alt {
     transition: none !important;
+  }
+  .sc-swap-primary,
+  .sc-swap-alt {
+    transform: none !important;
   }
 }
 `

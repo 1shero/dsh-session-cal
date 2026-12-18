@@ -8,6 +8,7 @@
 import { normalizeWsColorValue } from '../shared/schedule-model'
 import type {
   AgendaGranularity,
+  BlockLabelMode,
   GapMinutes,
   ScheduleLayoutMode,
   ScheduleSpan,
@@ -22,7 +23,7 @@ export const SESSION_CAL_UI_KEY = 'dsh.session-cal.ui.v1'
 
 export const MIN_TRANSPOSED_TABLE_WIDTH = 240
 export const MAX_TRANSPOSED_TABLE_WIDTH = 560
-export const DEFAULT_TRANSPOSED_TABLE_WIDTH = 360
+export const DEFAULT_TRANSPOSED_TABLE_WIDTH = 400
 
 const MAX_WS_COLOR_ENTRIES = 200
 const MAX_HIDDEN_WS_ENTRIES = 200
@@ -38,6 +39,7 @@ export const DEFAULT_SCHEDULE_UI: Readonly<ScheduleUiState> = Object.freeze({
   hideShortBlocks: false,
   showMessageBadge: true,
   hideWeekMsgTime: true,
+  blockLabelMode: 'session',
   includeSidechat: false,
   includeSubagent: false,
   includeInternal: null,
@@ -119,6 +121,7 @@ export function sanitizeScheduleUi(raw: unknown): ScheduleUiState {
       ? src.wsSortKey
       : 'updatedAt'
   const wsSortDir: WsSortDir = src.wsSortDir === 'asc' ? 'asc' : 'desc'
+  const blockLabelMode: BlockLabelMode = src.blockLabelMode === 'workspace' ? 'workspace' : 'session'
 
   return {
     span,
@@ -131,6 +134,7 @@ export function sanitizeScheduleUi(raw: unknown): ScheduleUiState {
     hideShortBlocks: src.hideShortBlocks === true,
     showMessageBadge: src.showMessageBadge !== false,
     hideWeekMsgTime: src.hideWeekMsgTime !== false,
+    blockLabelMode,
     includeSidechat: src.includeSidechat === true,
     includeSubagent: src.includeSubagent === true,
     includeInternal: typeof src.includeInternal === 'boolean' ? src.includeInternal : null,

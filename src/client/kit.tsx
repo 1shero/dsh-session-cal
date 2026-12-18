@@ -11,6 +11,7 @@
  */
 
 import React from 'react'
+import type { BlockLabelPair } from '../shared/schedule-model'
 
 export type ScheduleIconName =
   | 'calendar'
@@ -386,4 +387,30 @@ export function useDshTheme(anchorRef?: React.RefObject<HTMLElement | null>): 'd
   }, [])
 
   return theme
+}
+
+/**
+ * Render a colored block/agenda header label that smoothly cross-fades between
+ * `primary` and `alternate` on CSS `:hover` (zero React re-renders, zero layout shift).
+ */
+export function renderSwapLabel(
+  pair: BlockLabelPair,
+  className: string,
+  style?: React.CSSProperties,
+): React.ReactElement {
+  if (!pair.canSwap) {
+    return (
+      <span className={className} style={style}>
+        {pair.primary}
+      </span>
+    )
+  }
+  return (
+    <span className={`${className} sc-swap-lbl`} style={style}>
+      <span className="sc-swap-primary">{pair.primary}</span>
+      <span className="sc-swap-alt" aria-hidden="true">
+        {pair.alternate}
+      </span>
+    </span>
+  )
 }
