@@ -5,7 +5,32 @@ All notable changes to `dsh-session-cal` will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-18
+
+### Added
+
+- **Default Session-Title Block Labels & Smooth GPU Hover-Swap (`src/shared/schedule-model.ts`, `src/client/kit.tsx`, `src/client/ScheduleGridCard.tsx`, `src/client/ScheduleSidebar.tsx`, `src/client/ScheduleTransposedView.tsx`, `src/client/ScheduleView.tsx`, `src/client/styles.ts`, `docs/demo/index.html`)**:
+  - Added a 2-option segmented toggle in the Options dropdown (**Default Block Label / 时间块默认标签**: `Session Title` | `Workspace`, persisted as `blockLabelMode`, defaulting to `'session'` since workspaces are already distinguished by the 16-color palette).
+  - Implemented pure-CSS GPU vertical cross-fade hover swapping (`160ms`, zero React re-renders, `prefers-reduced-motion` aware) across Standard Vertical Grid cards (`.sc-ev:hover`), Agenda Sidebar items in both block and message granularities (`.sc-agenda-item:hover`), and Transposed View left session cells (`.sc-tp-cell-left:hover`).
+  - Automatically deduplicates untitled sessions (`sessionTitle` empty or identical to `block.title`) by falling back cleanly to `workspaceName` with no redundant swap, and preserves horizontal readability in Transposed View (`DEFAULT_TRANSPOSED_TABLE_WIDTH` raised `360px → 400px`, collapsed right tag capped at `clamp(72px, 26%, 156px)` with `flex: 1 1 0%` message column, and automatic full-width expansion when a multi-message block is unfolded).
+- **Single-Message Block Hover Tooltips (`src/client/ScheduleGridCard.tsx`, `src/client/ScheduleTransposedView.tsx`, `src/client/ScheduleView.tsx`, `docs/demo/index.html`)**:
+  - Enabled message hover tooltips on single-message cards in Standard Vertical View (full-card hover, cleared on click) and on single-message left cells in Transposed View (removing the conflicting native browser `title` tooltip), matching multi-message and child-row hover ergonomics.
+
+### Changed
+
+- **Session-Title-First Hover & Scrub Tooltips (`src/client/ScheduleView.tsx`, `src/client/ScheduleTransposedView.tsx`, `docs/demo/index.html`)**:
+  - Updated message hover tooltips (`sc-hover-tip`) to always display the workspace-colored session title (falling back to workspace name only for untitled sessions); single-message blocks omit redundant `#1` and display block duration (`HH:mm–HH:mm (12m) · Session Title`), while multi-message blocks keep `#N`.
+  - Updated Transposed View **Block Scrub Tooltips** to show the colored session title in the top-left header and omit repeated per-item workspace names (keeping only the workspace color dot), and updated **Day Scrub Tooltips** to show colored session titles beside each color dot.
+
+### Docs
+
+- Refreshed 1080p dual-theme README showcase screenshots (`demo-schedule-*.jpg`, `demo-transposed-*.jpg`) to reflect default session-title labels and `400px` transposed layout, updated `docs/wiki/user-guide.md`, and expanded the Vitest suite to 79 tests across 9 suites.
+
 ## [0.2.0] - 2026-12-18
+
+### Credits
+
+- Special thanks to [@girlsleague](https://github.com/girlsleague) for suggesting the **Transposed View** layout and **Weekday / 5-Day Workweek selection** features!
 
 ### Added
 
@@ -107,6 +132,7 @@ First public open-source release of **`dsh-session-cal`** — a standalone TypeS
   - Interactive zero-backend playground (`docs/demo/index.html`) synced with all v0.1.0 features.
   - 9 Vitest test suites (43 tests), zero-BOM manifest guard (`scripts/check-manifests.mjs`), offline release packager (`scripts/build-release.mjs`), GitHub Actions CI & Release workflows, and bilingual documentation.
 
+[0.2.1]: https://github.com/1shero/dsh-session-cal/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/1shero/dsh-session-cal/compare/v0.1.3...v0.2.0
 [0.1.3]: https://github.com/1shero/dsh-session-cal/compare/v0.1.2...v0.1.3
 [0.1.2]: https://github.com/1shero/dsh-session-cal/compare/v0.1.1...v0.1.2

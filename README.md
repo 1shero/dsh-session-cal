@@ -9,7 +9,7 @@
 <br />
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version: 0.2.0](https://img.shields.io/badge/version-0.2.0-10b981.svg)](CHANGELOG.md)
+[![Version: 0.2.1](https://img.shields.io/badge/version-0.2.1-10b981.svg)](CHANGELOG.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6.svg)](tsconfig.json)
 [![DeepSeek Harness 0.2.2 / 0.3.0](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5%20%7C%200.3.0--rc.2-0969da.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![CI](https://github.com/1shero/dsh-session-cal/actions/workflows/ci.yml/badge.svg)](https://github.com/1shero/dsh-session-cal/actions/workflows/ci.yml)
@@ -78,7 +78,8 @@
 - **转置视图三级渐进展开与纯 GPU 动效**：左栏表格（可拖拽调宽）与右栏横向时间轴联动，支持「**日期汇总行 → 会话块行 → 逐条子消息行**」三级折叠展开；日期汇总条与会话块条均支持消息级悬浮扫读（点击直达高亮对应消息），展开后自动隐藏重复汇总条并将空白轨道转为折叠热区，配合纯 CSS 网格、WAAPI FLIP 与幕布平滑收起保持零卡顿。
 - **周视图任意隐藏星期（5 天工作日）与临时唤出**：在选项下拉中可按需隐藏任意 1–6 天（内置一键隐藏周六/周日的 5 天工作日预设），顶栏实时显示 `N天` 胶囊、迷你月历同步淡化隐藏列；点击隐藏日或滚动清单至有记录的隐藏日时自动临时展开该天。
 - **静默间隔自动拆段 + 块内用户消息分块**：按可调静默阈值（15 / 30 / 60 分钟）把长会话拆分为连续时间块，并在卡片内部按真实时间顺序直接展示用户消息（支持周视图默认隐藏逐条前缀时间与显示 `N条` 消息计数徽章）；自动将 `subagent-settled` / `tool-jobs` / `goal` / `agent-message` 等系统续跑折叠进前一条人工消息，同时独立标注 `cron` / `schedule` / `webhook` 外部触发与进行中（Live）脉动状态。
-- **块内滚动、零重渲染悬浮提示与净投入统计**：多消息长卡片支持点击解锁块内滚动查看全部用户消息，鼠标悬停即弹出零重渲染悬浮摘要；顶栏实时展示当前窗口扣除并行重叠后的**并集净投入时长**，默认聚焦 `08:00–20:00` 并在有清晨/深夜记录时一键展开 24 小时全天网格。
+- **默认会话标题标签 + 悬浮平滑互切**：由于工作区已通过 16 色色板直观区分，时间块、左侧清单与转置视图默认在彩色标签位展示**会话标题**（可在选项中一键切回「工作区名」），鼠标悬浮时以纯 GPU 垂直微位移淡入淡出自动切换为另一种（未命名会话自动去重回退工作区名）。
+- **块内滚动、单/多消息全覆盖悬浮提示与净投入统计**：多消息长卡片支持点击解锁块内滚动查看全部用户消息，单消息与多消息时间块均支持鼠标悬停零重渲染悬浮摘要（以工作区主题色展示会话标题、时长/序号、回复预览与折叠唤醒计数）；顶栏实时展示当前窗口扣除并行重叠后的**并集净投入时长**，默认聚焦 `08:00–20:00` 并在有清晨/深夜记录时一键展开 24 小时全天网格。
 
 ### 2. 三端双向联动、双粒度清单与 16 色自定义色板
 
@@ -141,7 +142,7 @@ dsh plugin --profile web add github:1shero/dsh-session-cal
 
 ### 方式二：GitHub Releases 离线压缩包安装（无网络 / 兜底方式）
 
-1. 前往 [GitHub Releases](https://github.com/1shero/dsh-session-cal/releases) 下载最新离线包（例如 `dsh-session-cal-v0.2.0.zip`），解压到本地父目录（例如 `D:\Plugins\`）——压缩包内已自带顶层目录 `dsh-session-cal-0.2.0\`（内置 `dist/` 与最小化 `node_modules/sql.js/`，解压即用，请勿先建同名文件夹以免双层嵌套）。
+1. 前往 [GitHub Releases](https://github.com/1shero/dsh-session-cal/releases) 下载最新离线包（例如 `dsh-session-cal-v0.2.1.zip`），解压到本地父目录（例如 `D:\Plugins\`）——压缩包内已自带顶层目录 `dsh-session-cal-0.2.1\`（内置 `dist/` 与最小化 `node_modules/sql.js/`，解压即用，请勿先建同名文件夹以免双层嵌套）。
 2. 将直接包含 `package.json` 的目录路径交给 DSH 中的 AI 助手，请它调用 `plugin_manager` 的 `install_bundle` 安装该目录；或参照解压目录内附带的 `INSTALL.md` 手动安装。
 3. **完整退出并重新启动 DSH**。
 
@@ -173,7 +174,7 @@ dsh-session-cal/
 │   └── client/                # React 客户端（时间网格、双粒度清单侧栏、定向浮窗、设置页与样式）
 ├── locale/                    # 插件元信息中英文词典（zh.json / en.json，严格无 UTF-8 BOM）
 ├── scripts/                   # esbuild 构建、本地安装、Manifest 无 BOM 守卫与 Release 离线打包脚本
-├── test/                      # Vitest 单元测试与契约/生命周期集成测试（9 个套件 / 74 项测试）
+├── test/                      # Vitest 单元测试与契约/生命周期集成测试（9 个套件 / 79 项测试）
 ├── docs/wiki/                 # 正式技术文档（架构、Host 传输与鉴权、用户使用指南）
 ├── docs/demo/                 # 零后端单文件交互式试玩页（支持 GitHub Pages，不打入发行包）
 ├── docs/assets/               # README 双主题矢量 Banner 与 1080p 界面截图（不打入发行包）
