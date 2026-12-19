@@ -13,9 +13,11 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178c6.svg)](tsconfig.json)
 [![DeepSeek Harness 0.2.2 / 0.3.0](https://img.shields.io/badge/DeepSeek%20Harness-0.2.2--rc.5%20%7C%200.3.0--rc.2-0969da.svg)](https://github.com/deepseek-ai/deepseek-harness)
 [![CI](https://github.com/1shero/dsh-session-cal/actions/workflows/ci.yml/badge.svg)](https://github.com/1shero/dsh-session-cal/actions/workflows/ci.yml)
+[![Bilibili 演示视频](https://img.shields.io/badge/Bilibili-演示视频-fb7299.svg?logo=bilibili&logoColor=white)](https://www.bilibili.com/video/BV1ezULzrEnv)
 [![LINUX DO](https://img.shields.io/badge/LINUX%20DO-社区-f59e0b.svg)](https://linux.do/)
 
 <p>
+  <a href="https://www.bilibili.com/video/BV1ezULzrEnv"><b>B 站演示视频</b></a> ·
   <a href="https://1shero.github.io/dsh-session-cal/demo/"><b>在线交互试玩页</b></a> ·
   <a href="#为什么独立提取">设计理念</a> ·
   <a href="#核心能力">核心能力</a> ·
@@ -42,7 +44,8 @@
 - **全程零 Token**：不发起任何 LLM 调用，不依赖模型配置或章节摘要，直接从 DSH 原生会话事件流确定性提取每一轮真实用户消息与触及文件，并将派生索引缓存在纯 WASM SQLite 中。
 - **单插件极简依赖**：唯一运行时依赖只有 `sql.js`（纯 WebAssembly SQLite，无原生 `.node` 编译门槛），可与 `dsh-pinocchio` **完全并行共存、零冲突**（独立 HTTP 路由 `/api/session-cal/rpc`、独立数据目录、独立 `.sc-*` 样式作用域与独立本地存储键）。
 
-> **零后端交互式试玩页（无需安装即可点击体验）**
+> **宣传演示视频 & 零后端交互式试玩页（无需安装即可了解与体验）**
+> - B 站实机演示视频（3 分钟完整功能展示）：**[https://www.bilibili.com/video/BV1ezULzrEnv](https://www.bilibili.com/video/BV1ezULzrEnv)**
 > - 在线体验（开启 GitHub Pages 后直接访问）：**[https://1shero.github.io/dsh-session-cal/demo/](https://1shero.github.io/dsh-session-cal/demo/)**（支持 `?theme=light` / `?lang=en` / `?layout=transposed&span=week&hideDays=0,6` / `?shot=1`）
 > - 本地离线体验：克隆仓库后直接用浏览器打开 [`docs/demo/index.html`](docs/demo/index.html)（单文件零外链静态 HTML）。
 

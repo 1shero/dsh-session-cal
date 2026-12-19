@@ -2,6 +2,8 @@ node_modules/
 coverage/
 release/
 prototypes/
+/tools/
+docs/superpowers/
 *.tsbuildinfo
 *.log
 .DS_Store
